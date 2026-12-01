@@ -1,6 +1,6 @@
 # Changelog
 
-## cer (development version)
+## cer 0.2.1
 
 - [`cer_qcmr()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr.md)
   works again. In late November 2026 the Clean Energy Regulator stopped
