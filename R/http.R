@@ -64,6 +64,21 @@ cer_download_cached <- function(url, cache = TRUE) {
   file
 }
 
+#' Fetch a CER page's HTML
+#'
+#' @param page_url Page URL.
+#' @return The page HTML as a string, or `NA` when the request fails or
+#'   returns an HTTP error status, so an error page is never searched
+#'   for links.
+#' @noRd
+cer_page_html <- function(page_url) {
+  tryCatch({
+    resp <- cer_request(page_url) |> httr2::req_perform()
+    if (httr2::resp_status(resp) >= 400L) NA_character_
+    else httr2::resp_body_string(resp)
+  }, error = function(e) NA_character_)
+}
+
 #' Scrape document links from a CER landing page matching a pattern
 #'
 #' Several CER data pages host the XLSX under a slug that shifts
@@ -78,12 +93,7 @@ cer_download_cached <- function(url, cache = TRUE) {
 #'   (absolute). Empty if nothing matches.
 #' @noRd
 cer_scrape_links <- function(page_url, pattern) {
-  html <- tryCatch(
-    cer_request(page_url) |>
-      httr2::req_perform() |>
-      httr2::resp_body_string(),
-    error = function(e) NA_character_
-  )
+  html <- cer_page_html(page_url)
   if (is.na(html)) return(character(0L))
   cer_document_links(html, pattern)
 }
