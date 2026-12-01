@@ -1,6 +1,20 @@
 # Changelog
 
+## cer (development version)
+
+- [`cer_qcmr()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr.md)
+  works again. In late November 2026 the Clean Energy Regulator stopped
+  linking the Quarterly Carbon Market Report data workbooks from its
+  reports page and moved each one onto that quarter’s own report page,
+  so every call failed, for `"latest"` and for named quarters alike. The
+  lookup now follows the quarter’s report page, ignores the infographics
+  that share the `qcmr` name, and still uses direct links if the CER
+  restores them. When the reports page cannot be loaded, the error now
+  says so instead of reporting that no workbook was found.
+
 ## cer 0.2.0
+
+CRAN release: 2026-11-01
 
 Data-correctness release. A live audit found functions returning web
 pages and truncated files as data, and three bundled reference tables

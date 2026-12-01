@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,12 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.0" id="cer-020">cer 0.2.0<a class="anchor" aria-label="anchor" href="#cer-020"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="cer-development-version">cer (development version)<a class="anchor" aria-label="anchor" href="#cer-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/cer_qcmr.html">cer_qcmr()</a></code> works again. In late November 2026 the Clean Energy Regulator stopped linking the Quarterly Carbon Market Report data workbooks from its reports page and moved each one onto that quarter’s own report page, so every call failed, for <code>"latest"</code> and for named quarters alike. The lookup now follows the quarter’s report page, ignores the infographics that share the <code>qcmr</code> name, and still uses direct links if the CER restores them. When the reports page cannot be loaded, the error now says so instead of reporting that no workbook was found.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="cer-020">cer 0.2.0<a class="anchor" aria-label="anchor" href="#cer-020"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <p>Data-correctness release. A live audit found functions returning web pages and truncated files as data, and three bundled reference tables whose values did not match their stated sources. Every bundled table is now built by a script in <code>data-raw/</code> from the published source, and records that source row by row.</p>
 <div class="section level3">
 <h3 id="functions-that-returned-the-wrong-data-0-2-0">Functions that returned the wrong data<a class="anchor" aria-label="anchor" href="#functions-that-returned-the-wrong-data-0-2-0"></a></h3>
