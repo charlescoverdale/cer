@@ -1,4 +1,4 @@
-# cer (development version)
+# cer 0.2.1
 
 * `cer_qcmr()` works again. In late November 2026 the Clean Energy
   Regulator stopped linking the Quarterly Carbon Market Report data
