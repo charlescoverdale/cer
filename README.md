@@ -213,7 +213,7 @@ The package returns cleaned snake_case tables so most use falls under the second
 |---|---|
 | [`aemo`](https://github.com/charlescoverdale/aemo) | Australian Energy Market Operator (NEM prices, demand, dispatch, FCAS, gas) |
 | [`carbondata`](https://github.com/charlescoverdale/carbondata) | Global carbon markets (EU ETS, UK ETS, RGGI, California, Verra, Gold Standard, ACR, CAR) |
-| [`climatekit`](https://github.com/charlescoverdale/climatekit) | 35 climate indices (temperature, precipitation, drought) |
+| [`climatekit`](https://github.com/charlescoverdale/climatekit) | 54 climate indices (temperature, precipitation, drought) |
 | [`readnoaa`](https://github.com/charlescoverdale/readnoaa) | NOAA climate and weather data |
 | [`ato`](https://github.com/charlescoverdale/ato) | Australian Taxation Office data (Australian gov data peer) |
 | [`readabs`](https://github.com/mattcowgill/readabs) | Australian Bureau of Statistics |
