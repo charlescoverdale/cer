@@ -2,6 +2,8 @@
 
 ## cer 0.2.1
 
+CRAN release: 2026-12-02
+
 - [`cer_qcmr()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr.md)
   works again. In late November 2026 the Clean Energy Regulator stopped
   linking the Quarterly Carbon Market Report data workbooks from its
