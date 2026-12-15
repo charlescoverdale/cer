@@ -1,0 +1,49 @@
+# cer
+
+> Fetch Australian Clean Energy Regulator data on carbon credits, safeguard mechanism facilities, renewable energy certificates, and greenhouse gas reporting. Install with `install.packages("cer")`.
+
+Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/cer/main/llms-full.txt
+
+Version: 0.2.1. License: MIT.
+
+## Functions
+
+- [`cer_accu_aggregate()`](https://charlescoverdale.github.io/cer/reference/cer_accu_aggregate.html): Integrity-weighted ACCU aggregation
+- [`cer_accu_contracts()`](https://charlescoverdale.github.io/cer/reference/cer_accu_contracts.html): ACCU Carbon Abatement Contract register
+- [`cer_accu_issuances()`](https://charlescoverdale.github.io/cer/reference/cer_accu_issuances.html): ACCU issuances by project
+- [`cer_accu_methods()`](https://charlescoverdale.github.io/cer/reference/cer_accu_methods.html): Approved ACCU Scheme methods
+- [`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.html): ACCU Scheme project register
+- [`cer_accu_relinquishments()`](https://charlescoverdale.github.io/cer/reference/cer_accu_relinquishments.html): ACCU relinquishments by project
+- [`cer_cache_info()`](https://charlescoverdale.github.io/cer/reference/cer_cache_info.html): Inspect the local cer cache
+- [`cer_cite()`](https://charlescoverdale.github.io/cer/reference/cer_cite.html): Cite a cer_tbl or URL in BibTeX, plain-text, or APA form
+- [`cer_clear_cache()`](https://charlescoverdale.github.io/cer/reference/cer_clear_cache.html): Clear the cer cache
+- [`cer_deposit_zenodo()`](https://charlescoverdale.github.io/cer/reference/cer_deposit_zenodo.html): Prepare a Zenodo deposit payload for the session manifest
+- [`cer_international_comparator()`](https://charlescoverdale.github.io/cer/reference/cer_international_comparator.html): Bundled international carbon market comparator
+- [`cer_legislative_instrument()`](https://charlescoverdale.github.io/cer/reference/cer_legislative_instrument.html): Build a Federal Register of Legislation URL
+- [`cer_lgc_power_stations()`](https://charlescoverdale.github.io/cer/reference/cer_lgc_power_stations.html): LRET accredited power stations
+- [`cer_manifest()`](https://charlescoverdale.github.io/cer/reference/cer_manifest.html): Return the session manifest of fetched CER datasets
+- [`cer_manifest_clear()`](https://charlescoverdale.github.io/cer/reference/cer_manifest_clear.html): Clear the session manifest
+- [`cer_manifest_write()`](https://charlescoverdale.github.io/cer/reference/cer_manifest_write.html): Write the session manifest to a file
+- [`cer_method_determination()`](https://charlescoverdale.github.io/cer/reference/cer_method_determination.html): Federal Register URL for an ACCU method determination
+- [`cer_method_integrity()`](https://charlescoverdale.github.io/cer/reference/cer_method_integrity.html): ACCU method integrity scorecard
+- [`cer_nger_climate_active()`](https://charlescoverdale.github.io/cer/reference/cer_nger_climate_active.html): Translate NGER scope columns to Climate Active categories
+- [`cer_nger_corporate()`](https://charlescoverdale.github.io/cer/reference/cer_nger_corporate.html): NGER corporate emissions and energy data
+- [`cer_nger_electricity()`](https://charlescoverdale.github.io/cer/reference/cer_nger_electricity.html): NGER electricity sector facility emissions
+- [`cer_nger_scope()`](https://charlescoverdale.github.io/cer/reference/cer_nger_scope.html): Select NGER columns by scope with explicit errors
+- [`cer_qcmr()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr.html): Quarterly Carbon Market Report data workbook
+- [`cer_qcmr_reference()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr_reference.html): QCMR headline reference totals
+- [`cer_reconcile()`](https://charlescoverdale.github.io/cer/reference/cer_reconcile.html): Reconcile an aggregate against the QCMR headline figure
+- [`cer_safeguard_baseline_trajectory()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_baseline_trajectory.html): Default Safeguard baseline emissions intensity trajectory
+- [`cer_safeguard_facilities()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_facilities.html): Safeguard Mechanism facility-level data
+- [`cer_safeguard_industry_baselines()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_industry_baselines.html): Safeguard default emissions intensities by production variable
+- [`cer_safeguard_teba_facilities()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_teba_facilities.html): Trade-exposed baseline-adjusted (TEBA) facility list
+- [`cer_sha256()`](https://charlescoverdale.github.io/cer/reference/cer_sha256.html): Compute the SHA-256 digest of a file
+- [`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.html): Pin or inspect the session snapshot date
+- [`cer_sres_installations()`](https://charlescoverdale.github.io/cer/reference/cer_sres_installations.html): SRES small-scale installations by postcode
+- [`cer_to_carbondata()`](https://charlescoverdale.github.io/cer/reference/cer_to_carbondata.html): Remap an ACCU project data frame to the carbondata voluntary-
+
+## Documentation
+
+- [Full reference](https://charlescoverdale.github.io/cer/reference/)
+- [GitHub](https://github.com/charlescoverdale/cer)
+- [CRAN](https://CRAN.R-project.org/package=cer)
