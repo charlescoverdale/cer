@@ -13,9 +13,13 @@ Invisibly returns \code{NULL}.
 Deletes all locally cached files. The next call to any data
 function will re-download from the Clean Energy Regulator.
 }
+\details{
+In a folder set with \code{options(cer.cache_dir = )}, only files that cer
+downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(cer.cache_dir = tempdir())
+op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
 cer_clear_cache()
 options(op)
 }

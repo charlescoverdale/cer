@@ -29,8 +29,8 @@ test_that("cer_cache_info counts files correctly", {
   on.exit(options(op), add = TRUE)
 
   dir.create(tmp, recursive = TRUE)
-  writeLines("a", file.path(tmp, "a.csv"))
-  writeLines("ab", file.path(tmp, "b.csv"))
+  writeLines("a", file.path(tmp, "0000000001_0100.csv"))
+  writeLines("ab", file.path(tmp, "0000000002_0100.csv"))
 
   info <- cer_cache_info()
   expect_equal(info$n_files, 2L)
@@ -44,11 +44,11 @@ test_that("cer_clear_cache removes cached files silently", {
   on.exit(options(op), add = TRUE)
 
   dir.create(tmp, recursive = TRUE)
-  writeLines("x", file.path(tmp, "x.csv"))
-  expect_true(file.exists(file.path(tmp, "x.csv")))
+  writeLines("x", file.path(tmp, "0000000001_0100.csv"))
+  expect_true(file.exists(file.path(tmp, "0000000001_0100.csv")))
 
   expect_invisible(cer_clear_cache())
-  expect_false(file.exists(file.path(tmp, "x.csv")))
+  expect_false(file.exists(file.path(tmp, "0000000001_0100.csv")))
 })
 
 test_that("cer_format_bytes formats across SI thresholds", {

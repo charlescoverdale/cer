@@ -1,3 +1,12 @@
+# cer (development version)
+
+## Bug fixes
+
+* `cer_clear_cache()` deletes only files that cer downloaded. If you had
+  pointed `options(cer.cache_dir = )` at a folder that held your own work,
+  it deleted everything in it, including subfolders. The default cache
+  folder was never affected. `cer_cache_info()` counts the same files.
+
 # cer 0.2.1
 
 * `cer_qcmr()` works again. In late November 2026 the Clean Energy

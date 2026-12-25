@@ -18,7 +18,7 @@ a per-file summary. Useful for deciding whether to call
 }
 \examples{
 \donttest{
-op <- options(cer.cache_dir = tempdir())
+op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
 cer_cache_info()
 options(op)
 }
