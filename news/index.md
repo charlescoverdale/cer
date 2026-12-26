@@ -1,5 +1,30 @@
 # Changelog
 
+## cer (development version)
+
+### Corrected references
+
+Every reference in the help pages was looked up. Several could not be
+found, or were not what they claimed to be, and are gone:
+
+- Four papers and reports could not be traced: “The emperor’s new
+  clothes: assessing the integrity of ACCUs”, “Response to the Chubb
+  Review”, “Carbon Market Indicators: methodology and data dictionary”,
+  and an issues paper for the 2026 ACCU review. A paper on fire in
+  northern Australia, a review of the Safeguard Mechanism, and planning
+  documents that do not bear on the functions citing them have been
+  removed too. `citation("cer")` included the first; if you copied it,
+  please take it out.
+- [`cer_method_determination()`](https://charlescoverdale.github.io/cer/reference/cer_method_determination.md)
+  linked 18 of 19 methods to unrelated laws. It now links each to its
+  own law, looked up on the Federal Register of Legislation.
+- [`cer_method_integrity()`](https://charlescoverdale.github.io/cer/reference/cer_method_integrity.md)
+  and the integrity guide misreported the Independent Review of ACCUs.
+  The Review looked at four methods, not five, and made no
+  recommendation on soil carbon or plantings. `chubb_affected` and
+  `chubb_recommendation_applies` now follow its report. The integrity
+  tiers are this package’s own judgement, and the help now says so.
+
 ## cer 0.2.1
 
 CRAN release: 2026-12-02
@@ -163,8 +188,8 @@ discipline, QCMR reconciliation, and a full reproducibility spine.
 
 - [`cer_method_integrity()`](https://charlescoverdale.github.io/cer/reference/cer_method_integrity.md):
   bundled 19-method scorecard with integrity tier (high / standard /
-  contested), Chubb 2022 affected flag, academic-critique references,
-  and Federal Register instrument IDs.
+  contested), Chubb 2022 affected flag, and Federal Register instrument
+  IDs.
 - [`cer_method_determination()`](https://charlescoverdale.github.io/cer/reference/cer_method_determination.md):
   Federal Register URL for a method identifier.
 - [`cer_accu_aggregate()`](https://charlescoverdale.github.io/cer/reference/cer_accu_aggregate.md):
@@ -247,10 +272,8 @@ discipline, QCMR reconciliation, and a full reproducibility spine.
 - `@references` section on every exported function citing governing Acts
   (Carbon Farming Initiative Act 2011, NGER Act 2007, Renewable Energy
   (Electricity) Act 2000, Safeguard Mechanism (Crediting) Amendment Act
-  2023), the Chubb Review (2022), Macintosh et al. (2022), and Climate
-  Change Authority reviews.
-- `inst/CITATION` with bibentries for the Chubb Review, Macintosh et
-  al., and the `carbondata` companion package.
+  2023), the Chubb Review (2022) and Climate Change Authority reviews.
+- `inst/CITATION` with a bibentry for the Chubb Review.
 
 ### International comparator
 

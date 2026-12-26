@@ -40,9 +40,6 @@ A `cer_tbl` with the requested sheet's contents.
 Clean Energy Regulator (quarterly). *Quarterly Carbon Market Report*.
 Methodology notes accompany each release.
 
-Clean Energy Regulator (2024). *Carbon Market Indicators: methodology
-and data dictionary*.
-
 ## Examples
 
 ``` r

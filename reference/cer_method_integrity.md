@@ -40,6 +40,12 @@ use it. Register methods that no pattern matches are reported as
 
 ## Details
 
+`integrity_tier` and `status` are this package's own judgement. The
+Independent Review did not rank methods. It looked at four of them:
+human-induced regeneration, avoided deforestation, landfill gas, and
+carbon capture and storage (which has no row here). `chubb_affected` is
+`TRUE` for the first three.
+
 Use this to filter or weight ACCU aggregates, or to annotate a chart
 with integrity context. For example, an analyst reporting "185 million
 ACCUs issued to date" should, at minimum, break the total down by
@@ -47,21 +53,24 @@ ACCUs issued to date" should, at minimum, break the total down by
 
 ## References
 
-Chubb, I. (2022). *Independent Review of Australian Carbon Credit
-Units*. Commonwealth of Australia, Department of Climate Change, Energy,
-the Environment and Water.
+Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
+*Independent Review of ACCUs: Final Report*. Department of Climate
+Change, Energy, the Environment and Water, Canberra.
+<https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus>
 
-Macintosh, A., Butler, D., Larraondo, P., Evans, M.C., Ansell, D.,
-Gibbons, P., Lindenmayer, D., Waschka, M. and Fisher, R. (2022). "The
-emperor's new clothes: assessing the integrity of ACCUs." Australian
-National University working paper series.
+Macintosh, A., Butler, D., Evans, M.C., Waschka, M. and Ansell, D.
+(2023). *Tortured recommendations, incomplete and unsubstantiated
+findings: an analysis of the report of the Independent Review of
+Australian Carbon Credit Units*. Australian National University.
+<https://law.anu.edu.au/files/2023-10/analysis_of_the_report_of_the_independent_review_of_australian_carbon_credit_units_final_150223.pdf>
 
-Butler, D., Macintosh, A. and Pouliot, M. (2023). "Response to the Chubb
-Review." Australian National University.
-
-Ansell, D. *et al.* (2020). "Contemporary fire regimes of northern
-Australia: a review of current patterns, impacts and challenges."
-*Environmental Research Reviews*.
+On human-induced regeneration, see also Macintosh *et al.* (2024),
+[doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x)
+, the comment on it by Moore *et al.* (2025),
+[doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z)
+, and the authors' reply,
+[doi:10.1038/s43247-025-02726-y](https://doi.org/10.1038/s43247-025-02726-y)
+.
 
 ## See also
 

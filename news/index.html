@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,18 @@
       <small>Source: <a href="https://github.com/charlescoverdale/cer/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="cer-development-version">cer (development version)<a class="anchor" aria-label="anchor" href="#cer-development-version"></a></h2>
+<div class="section level3">
+<h3 id="corrected-references-development-version">Corrected references<a class="anchor" aria-label="anchor" href="#corrected-references-development-version"></a></h3>
+<p>Every reference in the help pages was looked up. Several could not be found, or were not what they claimed to be, and are gone:</p>
+<ul><li>Four papers and reports could not be traced: “The emperor’s new clothes: assessing the integrity of ACCUs”, “Response to the Chubb Review”, “Carbon Market Indicators: methodology and data dictionary”, and an issues paper for the 2026 ACCU review. A paper on fire in northern Australia, a review of the Safeguard Mechanism, and planning documents that do not bear on the functions citing them have been removed too. <code>citation("cer")</code> included the first; if you copied it, please take it out.</li>
+<li>
+<code><a href="../reference/cer_method_determination.html">cer_method_determination()</a></code> linked 18 of 19 methods to unrelated laws. It now links each to its own law, looked up on the Federal Register of Legislation.</li>
+<li>
+<code><a href="../reference/cer_method_integrity.html">cer_method_integrity()</a></code> and the integrity guide misreported the Independent Review of ACCUs. The Review looked at four methods, not five, and made no recommendation on soil carbon or plantings. <code>chubb_affected</code> and <code>chubb_recommendation_applies</code> now follow its report. The integrity tiers are this package’s own judgement, and the help now says so.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="cer-021">cer 0.2.1<a class="anchor" aria-label="anchor" href="#cer-021"></a></h2><p class="text-muted">CRAN release: 2026-12-02</p>
 <ul><li>
@@ -90,7 +102,7 @@
 <div class="section level4">
 <h4 id="accu-integrity-layer-post-chubb-0-1-0">ACCU integrity layer (post-Chubb)<a class="anchor" aria-label="anchor" href="#accu-integrity-layer-post-chubb-0-1-0"></a></h4>
 <ul><li>
-<code><a href="../reference/cer_method_integrity.html">cer_method_integrity()</a></code>: bundled 19-method scorecard with integrity tier (high / standard / contested), Chubb 2022 affected flag, academic-critique references, and Federal Register instrument IDs.</li>
+<code><a href="../reference/cer_method_integrity.html">cer_method_integrity()</a></code>: bundled 19-method scorecard with integrity tier (high / standard / contested), Chubb 2022 affected flag, and Federal Register instrument IDs.</li>
 <li>
 <code><a href="../reference/cer_method_determination.html">cer_method_determination()</a></code>: Federal Register URL for a method identifier.</li>
 <li>
@@ -146,9 +158,9 @@
 <ul><li>
 <code><a href="../reference/cer_legislative_instrument.html">cer_legislative_instrument()</a></code>: Federal Register URL resolver.</li>
 <li>
-<code>@references</code> section on every exported function citing governing Acts (Carbon Farming Initiative Act 2011, NGER Act 2007, Renewable Energy (Electricity) Act 2000, Safeguard Mechanism (Crediting) Amendment Act 2023), the Chubb Review (2022), Macintosh et al. (2022), and Climate Change Authority reviews.</li>
+<code>@references</code> section on every exported function citing governing Acts (Carbon Farming Initiative Act 2011, NGER Act 2007, Renewable Energy (Electricity) Act 2000, Safeguard Mechanism (Crediting) Amendment Act 2023), the Chubb Review (2022) and Climate Change Authority reviews.</li>
 <li>
-<code>inst/CITATION</code> with bibentries for the Chubb Review, Macintosh et al., and the <code>carbondata</code> companion package.</li>
+<code>inst/CITATION</code> with a bibentry for the Chubb Review.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="international-comparator-0-1-0">International comparator<a class="anchor" aria-label="anchor" href="#international-comparator-0-1-0"></a></h3>

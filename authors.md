@@ -11,46 +11,25 @@ Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/cer/blob/main/inst/CITATION)
 
 Coverdale, C. (2026). cer: Download and Tidy Australian Clean Energy
-Regulator Data. R package version 0.2.1.
+Regulator Data. R package version 0.2.1.9000.
 https://cran.r-project.org/package=cer
 
     @Manual{,
       title = {cer: Download and Tidy Australian Clean Energy Regulator Data},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.2.1},
+      note = {R package version 0.2.1.9000},
       url = {https://cran.r-project.org/package=cer},
     }
 
-Chubb, I. (2022). Independent Review of Australian Carbon Credit Units.
-Commonwealth of Australia.
+Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
+Independent Review of ACCUs: Final Report. Department of Climate Change,
+Energy, the Environment and Water, Canberra.
 
     @TechReport{,
-      title = {Independent Review of Australian Carbon Credit Units},
-      author = {Ian Chubb},
-      institution = {Commonwealth of Australia},
+      title = {Independent Review of ACCUs: Final Report},
+      author = {Ian Chubb and Annabelle Bennett and Ariadne Gorring and Steve Hatfield-Dodds},
+      institution = {Department of Climate Change, Energy, the Environment and Water},
       year = {2022},
-    }
-
-Macintosh, A., Butler, D., Larraondo, P., Evans, M.C., Ansell, D.,
-Gibbons, P., Lindenmayer, D., Waschka, M. and Fisher, R. (2022). The
-emperor's new clothes: assessing the integrity of ACCUs. Australian
-National University.
-
-    @TechReport{,
-      title = {The emperor's new clothes: assessing the integrity of ACCUs},
-      author = {Andrew Macintosh and Don Butler and Pablo Larraondo and Megan C. Evans and Dean Ansell and Philip Gibbons and David Lindenmayer and Marie Waschka and Rod Fisher},
-      institution = {Australian National University},
-      year = {2022},
-    }
-
-Coverdale, C. (2026). carbondata: International carbon market data. R
-package. https://cran.r-project.org/package=carbondata
-
-    @Manual{,
-      title = {carbondata: International carbon market data},
-      author = {Charles Coverdale},
-      year = {2026},
-      note = {R package},
-      url = {https://cran.r-project.org/package=carbondata},
+      url = {https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus},
     }

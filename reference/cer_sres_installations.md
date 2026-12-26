@@ -48,10 +48,6 @@ capacity.
 Commonwealth of Australia. *Renewable Energy (Electricity) Act 2000*,
 Small-scale Renewable Energy Scheme provisions.
 
-Australian Energy Market Operator (2024). *Distributed PV Forecasting
-Methodology*. AEMO uses SRES installation data as input to ISP and ESOO
-forecasts.
-
 Best, R., Burke, P.J. and Nishitateno, S. (2019). "Understanding the
 determinants of rooftop solar installation: evidence from household
 surveys in Australia." *Australian Journal of Agricultural and Resource
