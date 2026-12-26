@@ -13,8 +13,8 @@ cer_nger_corporate(year = NULL)
 
 ## Source
 
-Clean Energy Regulator, NGER reporting data and registers,
-<https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
+Clean Energy Regulator, Annual NGER data publication,
+<https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication>.
 Licensed under CC BY 4.0.
 
 ## Arguments
