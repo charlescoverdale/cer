@@ -3,7 +3,7 @@
 # Each year has its own page, and the file is a link on it. The names of pages
 # and files differ between years, so both are looked up rather than built.
 
-NGER_PAGES <- paste0(CER_REPORTS, "/nger-reporting-data-and-registers")
+NGER_PAGES <- paste0(CER_REPORTS, "/annual-nger-data-publication")
 SAFEGUARD_PAGES <- paste0(CER_REPORTS, "/safeguard-data")
 
 # What each series is called on the CER's site. `%s` stands for "2024-25".

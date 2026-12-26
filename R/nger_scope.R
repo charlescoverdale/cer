@@ -29,8 +29,8 @@
 #' @return `x` as a data frame, with `emissions_t_co2e` (tonnes of carbon dioxide
 #'   equivalent), `scope` and `scope_source_column` added, and
 #'   `market_based_coverage` for `"2_market"`.
-#' @source Clean Energy Regulator, NGER reporting data and registers,
-#'   <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
+#' @source Clean Energy Regulator, Annual NGER data publication,
+#'   <https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication>.
 #' @family nger
 #' @export
 #' @examples

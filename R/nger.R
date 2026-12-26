@@ -43,8 +43,8 @@ NGER_CORPORATE_COLUMNS <- c(
 #'   * `important_notes`: the reason, if a company's figures are withheld;
 #'   * `financial_year`.
 #'
-#' @source Clean Energy Regulator, NGER reporting data and registers,
-#'   <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
+#' @source Clean Energy Regulator, Annual NGER data publication,
+#'   <https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication>.
 #'   Licensed under CC BY 4.0.
 #' @family nger
 #' @export
@@ -124,8 +124,8 @@ NGER_ELECTRICITY_COLUMNS <- c(
 #'
 #'   The files for 2012-13 and 2013-14 do not give the state, megawatt hours,
 #'   intensity, grid or fuel, which are missing for those years.
-#' @source Clean Energy Regulator, NGER reporting data and registers,
-#'   <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
+#' @source Clean Energy Regulator, Annual NGER data publication,
+#'   <https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication>.
 #'   Licensed under CC BY 4.0.
 #' @family nger
 #' @export

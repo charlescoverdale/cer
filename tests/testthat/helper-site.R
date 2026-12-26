@@ -6,7 +6,7 @@ cer_report <- function(path) paste0("https://cer.gov.au/markets/reports-and-data
 fixture <- function(name) testthat::test_path("fixtures", name)
 links <- function(...) paste0("<html>", paste0("<a href=\"", c(...), "\">x</a>", collapse = "\n"), "</html>")
 
-ngr <- "nger-reporting-data-and-registers"
+ngr <- "annual-nger-data-publication"
 qcmr_page <- "quarterly-carbon-market-reports"
 qcmr_report <- function(q) sprintf("%s/quarterly-carbon-market-report-%s", qcmr_page, q)
 

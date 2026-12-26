@@ -4,8 +4,8 @@
 \alias{cer_nger_electricity}
 \title{Emissions and output of power stations}
 \source{
-Clean Energy Regulator, NGER reporting data and registers,
-\url{https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers}.
+Clean Energy Regulator, Annual NGER data publication,
+\url{https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication}.
 Licensed under CC BY 4.0.
 }
 \usage{
