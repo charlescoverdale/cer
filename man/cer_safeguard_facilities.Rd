@@ -2,57 +2,95 @@
 % Please edit documentation in R/safeguard.R
 \name{cer_safeguard_facilities}
 \alias{cer_safeguard_facilities}
-\title{Safeguard Mechanism facility-level data}
+\title{Emissions and baselines of Safeguard facilities}
 \source{
-Clean Energy Regulator, Safeguard data:
+Clean Energy Regulator, Safeguard data,
 \url{https://cer.gov.au/markets/reports-and-data/safeguard-data}.
-Licensed under CC BY 4.0.
+Licensed under CC BY 4.0. The mechanism is set up by the \emph{National
+Greenhouse and Energy Reporting Act 2007} and the \emph{National Greenhouse and
+Energy Reporting (Safeguard Mechanism) Rule 2015}.
 }
 \usage{
-cer_safeguard_facilities(year = 2025)
+cer_safeguard_facilities(year = NULL)
 }
 \arguments{
-\item{year}{Integer. Reporting year ending 30 June (e.g. \code{2025}
-for 2024-25). Defaults to the most recently released year.}
+\item{year}{A financial year, as the year it ends in (\code{2025}) or as text
+(\code{"2024-25"}), from 2016-17. \code{NULL}, the default, gives the newest.}
 }
 \value{
-A \code{cer_tbl} with one row per facility.
+A \link[=print.cer_tbl]{cer_tbl} with one row per facility. If the
+operator changed during the year there is a row for each. Amounts are
+tonnes of carbon dioxide equivalent, or units (one unit is one tonne).
+\itemize{
+\item \code{facility_name}, \code{responsible_emitter}, \code{responsible_emitter_abn_acn}
+(to 2022-23), \code{state_territory_of_operation}, \code{anzsic} (industry, from
+2023-24);
+\item \code{type_of_baseline}: to 2022-23, in that year's own words;
+\item \code{erc}: the emissions reduction contribution, the factor by which the
+baseline has been scaled down, from 2023-24;
+\item \code{baseline_emissions_number}, \code{covered_emissions},
+\code{borrowing_adjustment_amount};
+\item \code{accus_issued}, \code{accus_deemed_surrendered}, \code{accus_surrendered},
+\code{smcs_surrendered};
+\item \code{net_emissions_number}: covered emissions plus ACCUs issued, less units
+surrendered or deemed surrendered;
+\item \code{net_position_number}: net emissions less the baseline, so a facility
+above its baseline has a positive number;
+\item \code{smcs_issued}, \code{units_relinquished};
+\item \code{mymp_baseline_number}, \code{cumulative_mymp_net_emissions_number},
+\code{cumulative_mymp_net_position_number}, \code{mymp_start_date},
+\code{mymp_end_date}: for multi-year monitoring periods;
+\item \code{excess_emissions_start_date}, \code{excess_emissions_end_date}: to 2022-23.
+The Regulator now publishes these in a separate table;
+\item \code{ghg_carbon_dioxide}, \code{ghg_methane}, \code{ghg_nitrous_oxide}, \code{ghg_other}:
+covered emissions by gas, from 2023-24;
+\item \code{notes}, \code{financial_year};
+\item \code{regime}: \code{"pre_reform"} or \code{"post_reform"};
+\item \code{eligible_only}: \code{TRUE} for a facility that is listed only because it can
+earn SMCs (section 58B of the Rule), which the Regulator says in \code{notes};
+\item \code{teba_declared}: whether the facility is in
+\code{\link[=cer_safeguard_teba_facilities]{cer_safeguard_teba_facilities()}} for that year.
+}
 }
 \description{
-Covered emissions, baselines, Safeguard Mechanism Credits (SMCs)
-issued or surrendered, and abatement information for facilities
-above the 100,000 tonne CO2e threshold.
+Covered emissions, baseline, credits and net position of each facility under
+the Safeguard Mechanism, for one financial year.
 }
-\details{
-Published annually by the CER on 15 April following each
-reporting year. The download URL is resolved dynamically from
-the CER's Safeguard landing page, so no slug changes here are
-required when new years publish.
+\section{Comparing years}{
+
+Every year has the same columns, so years can be stacked with \code{rbind()}.
+Columns the Regulator did not publish that year are missing throughout. The
+mechanism was reformed on 1 July 2023, and \code{regime} says which side of that
+a year is on. Baselines before and after are not comparable: they were set
+in different ways, and only the newer ones fall each year. Safeguard
+Mechanism Credits (SMCs) did not exist before.
 }
+
+\section{Adding up covered emissions}{
+
+From 2023-24 the table also lists facilities that are not covered that year
+but can still earn SMCs. The Regulator leaves them out of its own totals.
+Keep the rows where \code{eligible_only} is \code{FALSE} to do the same. In 2024-25
+that gives its 208 facilities and 132.8 million tonnes; all rows give 133.9.
+}
+
+\section{Multi-year monitoring periods}{
+
+A facility in such a period is held to its baseline over several years
+together. In 2017-18 to 2022-23 the Regulator gave no baseline or net
+emissions for the single year in that case, so both are missing.
+}
+
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
 try({
-  f <- cer_safeguard_facilities(year = 2025)
-  head(f)
+  s <- cer_safeguard_facilities(2025)
+  s <- s[order(-s$covered_emissions), ]
+  head(s[c("facility_name", "covered_emissions", "baseline_emissions_number")])
 })
 options(op)
 }
-}
-\references{
-Commonwealth of Australia. \emph{National Greenhouse and Energy
-Reporting Act 2007}.
-
-Commonwealth of Australia. \emph{National Greenhouse and Energy
-Reporting (Safeguard Mechanism) Rule 2015} (as amended).
-
-Commonwealth of Australia (2023). \emph{Safeguard Mechanism
-(Crediting) Amendment Act 2023}. Introduced declining industry
-baselines (4.9\% p.a. nominal) and Safeguard Mechanism Credits
-(SMCs).
-
-Climate Change Authority (2023). \emph{Review of the Safeguard
-Mechanism}.
 }
 \seealso{
 Other safeguard:

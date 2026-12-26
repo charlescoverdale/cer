@@ -2,44 +2,51 @@
 % Please edit documentation in R/reconcile.R
 \name{cer_reconcile}
 \alias{cer_reconcile}
-\title{Reconcile an aggregate against the QCMR headline figure}
+\title{Compare a total with the Regulator's headline total}
 \usage{
 cer_reconcile(value, quarter, measure, sum_column = NULL, warn_pct = 0.02)
 }
 \arguments{
-\item{value}{Numeric scalar or data frame. If a data frame, pass
-\code{sum_column} to pick which numeric column to sum.}
+\item{value}{One number, or a data frame with a column to add up.}
 
-\item{quarter}{Character, e.g. \code{"2024-Q4"} or \code{"2023-24"}.}
+\item{quarter}{One quarter, such as \code{"2024-Q4"}.}
 
-\item{measure}{Character, matching a \code{measure} value in
-\code{\link[=cer_qcmr_reference]{cer_qcmr_reference()}}. For example
-\code{"accu_cumulative_issuances"}, \code{"lgc_validations"},
-\code{"safeguard_accu_surrenders"}.}
+\item{measure}{One of the series in \code{\link[=cer_qcmr_reference]{cer_qcmr_reference()}}.}
 
-\item{sum_column}{Column name to sum when \code{value} is a data frame.}
+\item{sum_column}{The column to add up, if \code{value} is a data frame with more
+than one column of numbers.}
 
-\item{warn_pct}{Warn if |pct_diff| > this threshold. Default 0.02.}
+\item{warn_pct}{Warn if the difference is a larger share of the headline
+total than this. The default, 0.02, is 2 per cent.}
 }
 \value{
-A one-row data frame: \code{measure}, \code{quarter}, \code{value},
-\code{reference}, \code{diff}, \code{pct_diff}, \code{unit}, \code{source}.
+A data frame with one row: \code{measure}, \code{quarter}, \code{value},
+\code{reference} (the headline total), \code{diff} (\code{value} less \code{reference}),
+\code{pct_diff} (\code{diff} as a share of \code{reference}, so 0.01 is 1 per cent, or
+missing if \code{reference} is zero), \code{unit} and \code{source}.
 }
 \description{
-Compares a scalar or data-frame sum against the CER Quarterly
-Carbon Market Report headline for the same quarter and measure.
-Warns on absolute percentage gap > 2\% (default). Small gaps
-(sub-1\%) are expected because ACCU project registers are
-retroactively revised between QCMR releases.
+Checks a number of yours against \code{\link[=cer_qcmr_reference]{cer_qcmr_reference()}} and warns if they are
+far apart.
+}
+\details{
+Small differences are normal. The Regulator corrects its registers after a
+report has come out, and a register downloaded today includes what has
+happened since the quarter ended.
 }
 \examples{
-cer_reconcile(value = 158.4e6,
-              quarter = "2024-Q4",
-              measure = "accu_cumulative_issuances")
+cer_reconcile(158.4e6, "2024-Q4", "accu_cumulative_issuances")
+
+\donttest{
+op <- options(cer.cache_dir = tempdir())
+try({
+  # Everything issued up to today, so more than at the end of the quarter
+  projects <- cer_accu_projects()
+  cer_reconcile(projects, "2026-Q3", "accu_cumulative_issuances",
+                sum_column = "accus_total_units_issued", warn_pct = 0.1)
+})
+options(op)
 }
-\references{
-Clean Energy Regulator (quarterly). \emph{Quarterly Carbon Market
-Report}. \url{https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports}
 }
 \seealso{
 Other reconciliation:

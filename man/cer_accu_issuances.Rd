@@ -2,36 +2,42 @@
 % Please edit documentation in R/accu.R
 \name{cer_accu_issuances}
 \alias{cer_accu_issuances}
-\title{ACCU issuances by project}
+\title{ACCUs issued to each project}
 \source{
-Clean Energy Regulator ACCU project register (CC BY 4.0).
+Clean Energy Regulator, ACCU project and contract register,
+\url{https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register}.
+Licensed under CC BY 4.0.
 }
 \usage{
 cer_accu_issuances(method = NULL, project_id = NULL, from = NULL, to = NULL)
 }
 \arguments{
-\item{method}{Optional character vector of method substrings.}
+\item{method}{Text to look for in the method's title, ignoring case.}
 
-\item{project_id}{Optional character vector of ERF / EOP project
-identifiers.}
+\item{project_id}{Project identifiers, such as \code{"ERF101930"}.}
 
-\item{from, to}{Optional \code{Date} (or YYYY-MM-DD string) for
-crediting-period overlap filter. \code{NULL} returns all projects.}
+\item{from, to}{Dates. Projects whose crediting period overlaps the time
+between them are kept.}
 }
 \value{
-A \code{cer_tbl} with one row per project.
+A \link[=print.cer_tbl]{cer_tbl} with one row per project: \code{project_id}, \code{project_name},
+\code{project_proponent}, \code{method_name}, \code{method_type}, \code{project_location},
+\code{status}, \code{crediting_period_start_date}, \code{crediting_period_end_date},
+\code{accus_total_units_issued}, \code{accus_relinquished} and \code{accus_net}.
 }
 \description{
-Derived from the ACCU Scheme project register: returns one row
-per project with \code{accus_total_units_issued}, project metadata, and total
-issuance net of relinquishments. For method- or period-level
-issuance tracking, query \code{\link[=cer_accu_projects]{cer_accu_projects()}} directly.
+The project register cut down to who has been issued what: ACCUs issued,
+handed back, and the difference.
+}
+\details{
+\code{from} and \code{to} choose projects by their crediting period, not ACCUs by the
+date they were issued. For ACCUs issued in one year, use the
+\code{units_issued_in_financial_year} columns of \code{\link[=cer_accu_projects]{cer_accu_projects()}}.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-i <- cer_accu_issuances(method = "savanna")
-head(i)
+try(head(cer_accu_issuances(method = "savanna")))
 options(op)
 }
 }

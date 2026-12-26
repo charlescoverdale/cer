@@ -1,74 +1,87 @@
-# cer_tbl S3 class with provenance header
+# Data frames that know which file they came from.
 
-#' @noRd
-new_cer_tbl <- function(df, source = NULL, licence = "CC BY 4.0",
-                         retrieved = Sys.time(), title = NULL,
-                         sha256 = NA_character_,
-                         snapshot_date = cer_snapshot_str()) {
-  stopifnot(is.data.frame(df))
-  if (is.na(sha256) && !is.null(source) && nzchar(source)) {
-    d <- tryCatch(cer_cache_dir(), error = function(e) NULL)
-    if (!is.null(d)) {
-      ext <- tools::file_ext(source)
-      ext <- if (nzchar(ext)) paste0(".", ext) else ""
-      f <- file.path(d, paste0(cer_digest_url(source), ext))
-      if (file.exists(f)) sha256 <- cer_sha_read(f)
-    }
-  }
-  attr(df, "cer_source") <- source
-  attr(df, "cer_licence") <- licence
-  attr(df, "cer_retrieved") <- retrieved
+# `file` is what cer_file() returns, or a list with the same `url`,
+# `retrieved` and `sha256`.
+new_cer_tbl <- function(df, file, title, licence = CER_LICENCE) {
+  rownames(df) <- NULL
   attr(df, "cer_title") <- title
-  attr(df, "cer_sha256") <- sha256
-  attr(df, "cer_snapshot_date") <- snapshot_date
-  class(df) <- c("cer_tbl", class(df))
+  attr(df, "cer_source") <- file$url
+  attr(df, "cer_licence") <- licence
+  attr(df, "cer_retrieved") <- file$retrieved
+  attr(df, "cer_sha256") <- file$sha256
+  attr(df, "cer_snapshot_date") <- cer_snapshot_str()
+  class(df) <- unique(c("cer_tbl", class(df)))
   df
 }
 
 #' Print a cer_tbl
 #'
-#' Prints a provenance header (title, source URL, licence,
-#' retrieval time, dimensions) followed by the data frame.
+#' The package's functions return data frames of class `cer_tbl`, which print
+#' with where the data came from: the address of the file, its licence, when it
+#' was downloaded and the start of its SHA-256 digest. In every other way they
+#' are ordinary data frames. A selection of rows keeps the header; most other
+#' operations drop it.
 #'
-#' @param x A `cer_tbl` object.
-#' @param ... Passed to the next method.
-#' @return Invisibly returns `x`.
+#' @param x A `cer_tbl`.
+#' @param ... Passed on to the method for data frames.
+#' @return `x`, invisibly.
 #' @export
 #' @examples
-#' x <- data.frame(project_id = "ERF123", accus_issued = 4200)
-#' x <- structure(x, cer_title = "Demo", cer_source = "https://cer.gov.au",
-#'                cer_licence = "CC BY 4.0", cer_retrieved = Sys.time(),
-#'                class = c("cer_tbl", "data.frame"))
-#' print(x)
+#' cer_accu_methods(in_force = TRUE)[1:3, c("method", "year")]
 print.cer_tbl <- function(x, ...) {
-  title <- attr(x, "cer_title") %||% "Clean Energy Regulator data"
-  source <- attr(x, "cer_source") %||% "https://cer.gov.au"
-  licence <- attr(x, "cer_licence") %||% "CC BY 4.0"
+  line <- function(label, value) {
+    if (length(value) == 1L && !is.na(value) && nzchar(value)) {
+      cat("# ", formatC(label, width = -11), value, "\n", sep = "")
+    }
+  }
   retrieved <- attr(x, "cer_retrieved")
-  retrieved_str <- if (!is.null(retrieved)) {
-    format(retrieved, "%Y-%m-%d %H:%M %Z")
-  } else {
-    "-"
-  }
-
   sha <- attr(x, "cer_sha256")
-  snap <- attr(x, "cer_snapshot_date")
-  cat("# cer_tbl: ", title, "\n", sep = "")
-  cat("# Source:   ", source, "\n", sep = "")
-  cat("# Licence:  ", licence, "\n", sep = "")
-  cat("# Retrieved:", retrieved_str, "\n")
-  if (!is.null(snap) && !is.na(snap)) {
-    cat("# Snapshot: ", snap, "\n", sep = "")
+  if (!is.null(attr(x, "cer_title"))) {
+    line("Title:", attr(x, "cer_title"))
+    line("Source:", attr(x, "cer_source"))
+    line("Licence:", attr(x, "cer_licence"))
+    line("Retrieved:", if (!is.null(retrieved)) format(retrieved, "%Y-%m-%d"))
+    line("Snapshot:", attr(x, "cer_snapshot_date"))
+    line("SHA-256:", if (length(sha) == 1L && !is.na(sha)) paste0(substr(sha, 1L, 16L), "..."))
+    line("Size:", sprintf("%s rows, %d columns", format(nrow(x), big.mark = ","), ncol(x)))
+    cat("\n")
   }
-  if (!is.null(sha) && !is.na(sha) && nzchar(sha)) {
-    cat("# SHA-256:  ", substr(sha, 1, 16), "...\n", sep = "")
-  }
-  cat("# Rows: ", formatC(nrow(x), big.mark = ",", format = "d"),
-      "  Cols: ", ncol(x), "\n", sep = "")
-  cat("\n")
-
   y <- x
   class(y) <- setdiff(class(y), "cer_tbl")
   print(y, ...)
   invisible(x)
+}
+
+# --- Tables that come with the package ---------------------------------------
+
+# Where each one came from and when it was built. Written by data-raw/, never
+# by hand.
+bundled_path <- function(name) {
+  path <- system.file("extdata", name, package = "cer")
+  if (!nzchar(path)) {
+    cli::cli_abort("The package's {.file {name}} is missing. Reinstall {.pkg cer}.", call = NULL)
+  }
+  path
+}
+
+bundled_read <- function(name) {
+  utils::read.csv(bundled_path(name), colClasses = "character", check.names = FALSE,
+                  na.strings = "", encoding = "UTF-8")
+}
+
+bundled_tbl <- function(df, name) {
+  about <- bundled_read("sources.csv")
+  about <- about[about$file == name, ]
+  new_cer_tbl(df, list(url = about$url, retrieved = as.Date(about$built), sha256 = about$sha256), about$title)
+}
+
+# Used by the scripts in data-raw/.
+bundled_stamp <- function(name, url, title, sha256 = NA_character_) {
+  path <- file.path("inst", "extdata", "sources.csv")
+  row <- data.frame(file = name, title = title, url = url, built = format(Sys.Date()), sha256 = sha256)
+  if (file.exists(path)) {
+    old <- utils::read.csv(path, colClasses = "character", na.strings = "")
+    row <- rbind(old[old$file != name, ], row)
+  }
+  utils::write.csv(row[order(row$file), ], path, row.names = FALSE, na = "")
 }

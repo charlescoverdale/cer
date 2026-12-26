@@ -1,143 +1,142 @@
-# QCMR reconciliation: diff an aggregate against the authoritative
-# Quarterly Carbon Market Report headline figures.
-#
-# The CER publishes the QCMR each quarter with agreed totals
-# (cumulative ACCU issuances, surrenders, active projects, LGC and
-# STC volumes, Safeguard covered emissions, SMC issuances, SRES
-# installations). Because ACCU project registers are retroactively
-# revised, a live-fetched aggregate today may differ from the
-# published QCMR figure for the same quarter. This is the single
-# highest-value check in a carbon market research pipeline.
+# Comparing a total with the Regulator's own.
 
-#' QCMR headline reference totals
+#' Headline totals from the Quarterly Carbon Market Report
 #'
-#' Bundled quarterly Clean Energy Regulator QCMR headline figures
-#' for cross-validation of live-fetched aggregates.
+#' Ten series from the workbook behind the Regulator's quarterly report, for
+#' checking totals that you have worked out from its detailed files. They come
+#' with the package, so this works without a connection. The header says which
+#' report they are from. For a newer one, use [cer_qcmr()].
 #'
-#' Every value is read from the QCMR data workbook by
-#' `data-raw/qcmr_headline_totals.R`, and the `source` column names the
-#' workbook vintage, figure and column. Measures: `accu_issuances`,
-#' `accu_cumulative_issuances`, `accu_projects_registered`,
-#' `accu_cumulative_projects_registered`, `safeguard_accu_surrenders`,
-#' `safeguard_smc_surrenders`, `lgc_validations`,
-#' `lgc_cumulative_validations`, `sres_solar_installations` and
-#' `sres_cumulative_solar_installations`. Cumulative measures are
-#' running sums of the quarterly figures over the history the workbook
-#' covers.
+#' Each `cumulative` series is the sum of its quarters from the first one in the
+#' workbook. The Regulator revises earlier quarters, and these are the figures
+#' as they stood at the report named in the header.
 #'
-#' @param quarter Optional character filter (e.g. `"2024-Q4"`).
-#' @param measure Optional character filter (e.g.
-#'   `"accu_cumulative_issuances"`).
+#' @param quarter Quarters to keep, such as `"2024-Q4"`. `NULL` (the default)
+#'   keeps all of them.
+#' @param measure Series to keep:
+#'   * `accu_issuances`, `accu_cumulative_issuances`: Australian carbon credit
+#'     units (ACCUs) issued;
+#'   * `accu_projects_registered`, `accu_cumulative_projects_registered`:
+#'     projects registered under the ACCU Scheme. Projects that have since been
+#'     revoked are left out, so leave out those with the status `"revoked"` in
+#'     [cer_accu_projects()] before you compare;
+#'   * `safeguard_accu_surrenders`, `safeguard_smc_surrenders`: ACCUs and
+#'     Safeguard Mechanism credit units (SMCs) surrendered by Safeguard
+#'     facilities;
+#'   * `lgc_validations`, `lgc_cumulative_validations`: large-scale generation
+#'     certificates validated;
+#'   * `sres_solar_installations`, `sres_cumulative_solar_installations`:
+#'     small-scale rooftop solar systems installed.
 #'
-#' @return A `cer_tbl` of reference totals.
+#' @return A [cer_tbl][print.cer_tbl] with `quarter`, `measure`, `value`,
+#'   `unit`, `source` (the figure and its column) and `note`.
+#' @source Clean Energy Regulator, Quarterly Carbon Market Reports,
+#'   <https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports>.
 #' @family reconciliation
 #' @export
 #' @examples
-#' cer_qcmr_reference()
-#' cer_qcmr_reference(quarter = "2024-Q4")
+#' cer_qcmr_reference("2024-Q4")[, c("measure", "value", "unit")]
 cer_qcmr_reference <- function(quarter = NULL, measure = NULL) {
-  path <- system.file("extdata", "qcmr_headline_totals.csv",
-                       package = "cer")
-  df <- utils::read.csv(path, stringsAsFactors = FALSE,
-                         na.strings = c("", "NA"), check.names = FALSE)
-  if (!is.null(quarter)) {
-    df <- df[df$quarter %in% quarter, , drop = FALSE]
-  }
-  if (!is.null(measure)) {
-    df <- df[df$measure %in% measure, , drop = FALSE]
-  }
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = "https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports",
-              licence = "CC BY 4.0",
-              title = "QCMR headline reference totals")
+  df <- bundled_read("qcmr_headline_totals.csv")
+  df$value <- as.numeric(df$value)
+  keep <- rep(TRUE, nrow(df))
+  if (!is.null(quarter)) keep <- keep & df$quarter %in% reference_choice(quarter, df$quarter, "quarter")
+  if (!is.null(measure)) keep <- keep & df$measure %in% reference_choice(measure, df$measure, "measure")
+  bundled_tbl(df[keep, , drop = FALSE], "qcmr_headline_totals.csv")
 }
 
-#' Reconcile an aggregate against the QCMR headline figure
+reference_choice <- function(x, known, arg) {
+  known <- sort(unique(known))
+  if (arg == "quarter" && is.character(x)) x <- sub("^ *([0-9]{4})[- ]?[qQ]([1-4]) *$", "\\1-Q\\2", x)
+  bad <- if (is.character(x) && length(x) > 0L) x[!x %in% known] else x
+  if (length(bad) > 0L || length(x) == 0L) {
+    cli::cli_abort(c(
+      "There {cli::qty(length(bad))}{?is/are} no {arg}{?s} {.val {bad}} in the headline totals.",
+      "i" = if (arg == "quarter") "They run from {.val {known[1L]}} to {.val {known[length(known)]}}." else
+        "They are {.val {known}}."
+    ), call = NULL)
+  }
+  x
+}
+
+#' Compare a total with the Regulator's headline total
 #'
-#' Compares a scalar or data-frame sum against the CER Quarterly
-#' Carbon Market Report headline for the same quarter and measure.
-#' Warns on absolute percentage gap > 2% (default). Small gaps
-#' (sub-1%) are expected because ACCU project registers are
-#' retroactively revised between QCMR releases.
+#' Checks a number of yours against [cer_qcmr_reference()] and warns if they are
+#' far apart.
 #'
-#' @param value Numeric scalar or data frame. If a data frame, pass
-#'   `sum_column` to pick which numeric column to sum.
-#' @param quarter Character, e.g. `"2024-Q4"` or `"2023-24"`.
-#' @param measure Character, matching a `measure` value in
-#'   [cer_qcmr_reference()]. For example
-#'   `"accu_cumulative_issuances"`, `"lgc_validations"`,
-#'   `"safeguard_accu_surrenders"`.
-#' @param sum_column Column name to sum when `value` is a data frame.
-#' @param warn_pct Warn if |pct_diff| > this threshold. Default 0.02.
+#' Small differences are normal. The Regulator corrects its registers after a
+#' report has come out, and a register downloaded today includes what has
+#' happened since the quarter ended.
 #'
-#' @return A one-row data frame: `measure`, `quarter`, `value`,
-#'   `reference`, `diff`, `pct_diff`, `unit`, `source`.
+#' @param value One number, or a data frame with a column to add up.
+#' @param quarter One quarter, such as `"2024-Q4"`.
+#' @param measure One of the series in [cer_qcmr_reference()].
+#' @param sum_column The column to add up, if `value` is a data frame with more
+#'   than one column of numbers.
+#' @param warn_pct Warn if the difference is a larger share of the headline
+#'   total than this. The default, 0.02, is 2 per cent.
 #'
-#' @references
-#' Clean Energy Regulator (quarterly). \emph{Quarterly Carbon Market
-#'   Report}. \url{https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports}
-#'
+#' @return A data frame with one row: `measure`, `quarter`, `value`,
+#'   `reference` (the headline total), `diff` (`value` less `reference`),
+#'   `pct_diff` (`diff` as a share of `reference`, so 0.01 is 1 per cent, or
+#'   missing if `reference` is zero), `unit` and `source`.
 #' @family reconciliation
 #' @export
 #' @examples
-#' cer_reconcile(value = 158.4e6,
-#'               quarter = "2024-Q4",
-#'               measure = "accu_cumulative_issuances")
-cer_reconcile <- function(value, quarter, measure,
-                           sum_column = NULL,
-                           warn_pct = 0.02) {
-  if (is.data.frame(value)) {
-    cols <- names(value)[vapply(value, is.numeric, logical(1))]
-    if (is.null(sum_column)) {
-      if (length(cols) == 0L) {
-        cli::cli_abort("No numeric columns in {.arg value}.")
-      }
-      if (length(cols) > 1L) {
-        cli::cli_abort(c(
-          "Multiple numeric columns in {.arg value}.",
-          "i" = "Pass {.arg sum_column}: {.val {cols}}."
-        ))
-      }
-      sum_column <- cols
-    }
-    v <- sum(value[[sum_column]], na.rm = TRUE)
-  } else {
-    stopifnot(is.numeric(value), length(value) == 1L)
-    v <- value
+#' cer_reconcile(158.4e6, "2024-Q4", "accu_cumulative_issuances")
+#'
+#' \donttest{
+#' op <- options(cer.cache_dir = tempdir())
+#' try({
+#'   # Everything issued up to today, so more than at the end of the quarter
+#'   projects <- cer_accu_projects()
+#'   cer_reconcile(projects, "2026-Q3", "accu_cumulative_issuances",
+#'                 sum_column = "accus_total_units_issued", warn_pct = 0.1)
+#' })
+#' options(op)
+#' }
+cer_reconcile <- function(value, quarter, measure, sum_column = NULL, warn_pct = 0.02) {
+  if (!is.numeric(warn_pct) || length(warn_pct) != 1L || is.na(warn_pct) || warn_pct < 0) {
+    cli::cli_abort("{.arg warn_pct} must be a share of zero or more, such as 0.02.", call = NULL)
   }
-
-  ref <- as.data.frame(cer_qcmr_reference())
-  hit <- ref[ref$quarter == quarter & ref$measure == measure, ]
-  if (nrow(hit) == 0L) {
-    cli::cli_abort(c(
-      "No QCMR reference for {.val {measure}} in {.val {quarter}}.",
-      "i" = "Available measures: {.val {unique(ref$measure)}}.",
-      "i" = "Available quarters: {.val {unique(ref$quarter)}}."
-    ))
+  if (length(quarter) != 1L || length(measure) != 1L) {
+    cli::cli_abort("Give one {.arg quarter} and one {.arg measure}.", call = NULL)
   }
-  ref_v <- hit$value[1L]
-  diff <- v - ref_v
-  pct <- diff / ref_v
-
-  if (abs(pct) > warn_pct) {
+  if (is.data.frame(value)) value <- reconcile_sum(value, sum_column)
+  if (!is.numeric(value) || length(value) != 1L || !is.finite(value)) {
+    cli::cli_abort("{.arg value} must be one number, or a data frame.", call = NULL)
+  }
+  reference <- as.data.frame(cer_qcmr_reference(quarter, measure))
+  if (nrow(reference) != 1L) {
+    has <- sort(cer_qcmr_reference(measure = measure)$quarter)
+    cli::cli_abort(c("The CER gives no {.val {measure}} for {.val {quarter}}.",
+                     "i" = "The series runs from {.val {has[1L]}} to {.val {has[length(has)]}}."), call = NULL)
+  }
+  diff <- value - reference$value
+  share <- if (reference$value == 0) NA_real_ else diff / reference$value
+  if (if (is.na(share)) diff != 0 else abs(share) > warn_pct) {
+    show <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+    apart <- if (is.na(share)) "not zero" else paste0(format(abs(100 * share), digits = 2), "% ", if (diff > 0) "above" else "below")
     cli::cli_warn(c(
-      "Reconciliation gap {round(100 * pct, 2)}% for {.val {measure}} ({.val {quarter}}).",
-      "i" = "Live: {format(v, big.mark = ',', scientific = FALSE)}",
-      "i" = "QCMR reference: {format(ref_v, big.mark = ',', scientific = FALSE)}",
-      "i" = "CER data is retroactively revised; check for recent relinquishments or corrections."
+      "Your {.val {measure}} for {reference$quarter} is {apart}{if (is.na(share)) ', but the CER\\'s total is' else ' the CER\\'s total'}.",
+      "i" = "Yours is {show(value)} and the CER's is {show(reference$value)}."
     ))
   }
+  data.frame(measure = measure, quarter = reference$quarter, value = value, reference = reference$value,
+             diff = diff, pct_diff = share, unit = reference$unit, source = reference$source)
+}
 
-  data.frame(
-    measure   = measure,
-    quarter   = quarter,
-    value     = v,
-    reference = ref_v,
-    diff      = diff,
-    pct_diff  = pct,
-    unit      = hit$unit[1L],
-    source    = hit$source[1L],
-    stringsAsFactors = FALSE
-  )
+reconcile_sum <- function(x, column) {
+  numbers <- names(x)[vapply(x, is.numeric, NA)]
+  if (is.null(column) && length(numbers) == 1L) column <- numbers
+  if (!is.character(column) || length(column) != 1L || !column %in% numbers) {
+    cli::cli_abort(c(
+      if (length(numbers) == 0L) "{.arg value} has no column of numbers." else
+        "{.arg sum_column} must be one of {.val {numbers}}."
+    ), call = NULL)
+  }
+  if (nrow(x) == 0L) cli::cli_abort("{.arg value} has no rows to add up.", call = NULL)
+  lost <- sum(is.na(x[[column]]))
+  if (lost > 0L) cli::cli_inform(c("i" = "Left out {lost} missing value{?s} of {.field {column}}."))
+  sum(x[[column]], na.rm = TRUE)
 }

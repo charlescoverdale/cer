@@ -2,49 +2,29 @@
 % Please edit documentation in R/cite.R
 \name{cer_cite}
 \alias{cer_cite}
-\title{Cite a cer_tbl or URL in BibTeX, plain-text, or APA form}
+\title{Cite a table or a file of the Clean Energy Regulator}
 \usage{
 cer_cite(x, style = c("text", "bibtex", "apa"), doi = NULL)
 }
 \arguments{
-\item{x}{A \code{cer_tbl} (as returned by any \verb{cer_*} data function)
-or a character URL.}
+\item{x}{A table from this package, or the address of a file or page.}
 
-\item{style}{One of \code{"text"} (default), \code{"bibtex"}, or \code{"apa"}.}
+\item{style}{\code{"text"} (the default), \code{"bibtex"} or \code{"apa"}.}
 
-\item{doi}{Optional DOI (e.g. from \code{\link[=cer_deposit_zenodo]{cer_deposit_zenodo()}}) to
-include in BibTeX output as a \code{doi} field and APA suffix.}
+\item{doi}{The DOI of a copy you have deposited, for example with
+\code{\link[=cer_deposit_zenodo]{cer_deposit_zenodo()}}. Leave it out if there is none.}
 }
 \value{
-A character string.
+Text. For a table it gives the day the file was downloaded, the
+start of its SHA-256 digest, and the date set with \code{\link[=cer_snapshot]{cer_snapshot()}} if
+any. For an address it gives today's date as the day of access.
 }
 \description{
-Returns a citation suitable for footnotes, papers, and carbon
-market analysis reports. Uses the provenance attributes attached
-to every \code{cer_tbl}: source URL, licence, retrieval date, title,
-snapshot pin (from \code{\link[=cer_snapshot]{cer_snapshot()}}), and SHA-256 digest.
-}
-\details{
-For carbon market research, the BibTeX \code{note} field includes
-the snapshot date and first 12 hex characters of the SHA-256,
-which are the minimum provenance fields needed to defend a
-published figure against a reviewer.
+Cite a table or a file of the Clean Energy Regulator
 }
 \examples{
-x <- data.frame(a = 1)
-x <- structure(x,
-  cer_source = "https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register",
-  cer_licence = "CC BY 4.0",
-  cer_retrieved = as.POSIXct("2026-04-24 00:00:00", tz = "UTC"),
-  cer_title = "ACCU project register",
-  cer_sha256 = "abc123def456",
-  cer_snapshot_date = "2026-04-24",
-  class = c("cer_tbl", "data.frame"))
-cer_cite(x)
-cer_cite(x, style = "bibtex")
-# DOI style: supply any minted DOI (Zenodo, DataCite, etc.).
-# The placeholder below is illustrative only.
-cer_cite(x, style = "apa", doi = "10.5281/zenodo.XXXXXXXX")
+cer_cite(cer_accu_methods())
+cer_cite("https://cer.gov.au/schemes/safeguard-mechanism", style = "apa")
 }
 \seealso{
 Other reproducibility:

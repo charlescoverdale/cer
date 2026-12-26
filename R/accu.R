@@ -1,332 +1,237 @@
-# ACCU Scheme : project register, issuances, contracts, methods, relinquishments
+# ACCU Scheme: project register, contracts and relinquishments.
 
-#' @noRd
-ACCU_PROJECT_CSV <- "https://cer.gov.au/document/accu-scheme-project-register-0"
-
-#' @noRd
+ACCU_PROJECT_CSV  <- "https://cer.gov.au/document/accu-scheme-project-register-0"
 ACCU_CONTRACT_CSV <- "https://cer.gov.au/document/carbon-abatement-contract-register-0"
+
+# The register with numbers and dates converted, and four columns added:
+# `method_name`, `chubb_recommendation`, `status` and `accus_relinquished`.
+accu_register <- function() {
+  title <- "the ACCU Scheme project register"
+  file <- cer_file(ACCU_PROJECT_CSV, title)
+  df <- cer_read(file, header = "^Project ID$")
+  need <- function(column) cer_need(df, column, "The ACCU Scheme project register")
+
+  units <- grep("total_units_issued|units_issued_in_financial_year|units_relinquished", names(df), value = TRUE)
+  for (column in c(units, "nominated_permanence_period_if_applicable")) {
+    df[[column]] <- cer_number(need(column), column)
+  }
+  for (column in c("date_project_registered", "crediting_period_start_date", "crediting_period_end_date")) {
+    df[[column]] <- cer_date(need(column))
+  }
+
+  method <- accu_method_match(need("method"), need("method_url"))
+  df$method_name <- method$method
+  df$chubb_recommendation <- method$chubb_recommendation
+  revoked <- tolower(need("project_revoked")) %in% "yes"
+  ended <- !is.na(df$crediting_period_end_date) & df$crediting_period_end_date < Sys.Date()
+  df$status <- ifelse(revoked, "revoked", ifelse(ended, "completed", "active"))
+  df$accus_relinquished <- need("total_number_of_kaccus_units_relinquished") +
+    need("total_number_of_nkaccus_units_relinquished")
+  list(df = df, file = file)
+}
 
 #' ACCU Scheme project register
 #'
-#' Download and parse the Clean Energy Regulator's Australian
-#' Carbon Credit Unit ('ACCU') Scheme project register. Returns one
-#' row per project with proponent, method, state, crediting period,
-#' permanence period, and cumulative ACCUs issued and relinquished.
+#' Every project in the Clean Energy Regulator's register of the Australian
+#' Carbon Credit Unit (ACCU) Scheme, with its proponent, method, location,
+#' crediting period and the ACCUs issued to it in each financial year.
 #'
-#' The register is updated monthly by the CER, usually around the
-#' third week. Downloaded once per R session (or invalidate with
-#' [cer_clear_cache()]).
+#' The Regulator updates the register about once a month and keeps no earlier
+#' versions. The file is kept for a day and then downloaded again: see
+#' [cer_clear_cache()].
 #'
-#' @param state Optional character vector of Australian state
-#'   codes (e.g. `"NSW"`, `c("VIC", "QLD")`) to filter on. `NULL`
-#'   returns projects across all states.
-#' @param method Optional character vector of method name
-#'   substrings (case-insensitive, e.g. `"savanna"`, `"landfill"`,
-#'   `"vegetation"`).
-#' @param status Character. One of `"active"` (default), `"revoked"`,
-#'   `"completed"`, or `"all"`.
+#' @param state Australian states to keep, as codes or names (`"NSW"`,
+#'   `c("VIC", "Queensland")`). A project in several states is kept if any of
+#'   them matches. The 44 or so projects listed as "Nation Wide" are only in
+#'   the full register. `NULL` keeps everything.
+#' @param method Text to look for in the method's title, ignoring case, such as
+#'   `"savanna"` or `"landfill gas"`. Several are matched as "any of".
+#' @param status `"all"` (the default), `"active"`, `"completed"` or
+#'   `"revoked"`. The register marks revoked projects. This package calls the
+#'   others completed once their crediting period has ended, and active before
+#'   that.
 #'
-#' @return A `cer_tbl` (data frame) with one row per ACCU project.
+#' @return A [cer_tbl][print.cer_tbl] with one row per project. The columns are the register's
+#'   own, in lower case with underscores, plus:
+#'   * `method_name`: the method's name without its legal wrapping;
+#'   * `chubb_recommendation`: the number of the recommendation that the
+#'     Independent Review of ACCUs made about the method, if it made one (see
+#'     [cer_method_integrity()]);
+#'   * `status`: see above;
+#'   * `accus_relinquished`: ACCUs handed back, adding the two columns the
+#'     register gives for Kyoto and non-Kyoto units.
 #'
-#' @source Clean Energy Regulator, ACCU project and contract register:
+#'   Issued ACCUs are in `accus_total_units_issued`.
+#'
+#' @source Clean Energy Regulator, ACCU project and contract register,
 #'   <https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
-#'   Licensed under CC BY 4.0.
-#'
-#' @references
-#' Commonwealth of Australia. \emph{Carbon Credits (Carbon Farming
-#'   Initiative) Act 2011}. Enabling legislation for the ACCU Scheme.
-#'
-#' Chubb, I. (2022). \emph{Independent Review of Australian Carbon
-#'   Credit Units}. Commonwealth of Australia, Department of Climate
-#'   Change, Energy, the Environment and Water.
-#'
-#' Climate Change Authority (2024). \emph{2026 Review of the ACCU
-#'   Scheme: Issues paper}.
-#'
-#' Macintosh, A., Butler, D., Larraondo, P., Evans, M.C., Ansell, D.,
-#'   Gibbons, P., Lindenmayer, D., Waschka, M. and Fisher, R.
-#'   (2022). "The emperor's new clothes: assessing the integrity
-#'   of ACCUs." Australian National University working paper series.
+#'   Licensed under CC BY 4.0. The scheme is set up by the *Carbon Credits
+#'   (Carbon Farming Initiative) Act 2011*.
 #'
 #' @family accu
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(cer.cache_dir = tempdir())
-#' p <- cer_accu_projects(state = "NSW")
-#' head(p)
+#' try({
+#'   nt <- cer_accu_projects(state = "NT", method = "savanna")
+#'   sum(nt$accus_total_units_issued)
+#' })
 #' options(op)
 #' }
 cer_accu_projects <- function(state = NULL, method = NULL,
-                               status = c("active", "revoked", "completed", "all")) {
+                               status = c("all", "active", "completed", "revoked")) {
+  state <- cer_state_code(state)
   status <- match.arg(status)
-  df <- cer_fetch_csv(ACCU_PROJECT_CSV)
-
-  df <- cer_filter_in(df, "state", state)
-  df <- cer_filter_like(df, "method", method)
-
-  if (status != "all") {
-    status_col <- intersect(c("project_status", "status"), names(df))[1]
-    if (!is.na(status_col)) {
-      df <- df[tolower(df[[status_col]]) == status, , drop = FALSE]
-    }
-  }
-
-  # Attach post-Chubb integrity flag (under_review, suspended,
-  # superseded, expired, or active).
-  df <- cer_attach_chubb_flag(df)
-
-  # Warn when the user queried a suspended or under-review method.
-  if (!is.null(method)) {
-    flagged <- unique(df$chubb_flag[df$chubb_flag %in%
-                                     c("suspended", "under_review")])
-    if (length(flagged) > 0L) {
-      cli::cli_alert_warning(c(
-        "Method filter matches {.val {flagged}} methods.",
-        "i" = "Chubb (2022) flagged these; do not aggregate without disclosing the integrity tier.",
-        "i" = "See {.code cer_method_integrity()} for details."
-      ))
-    }
-  }
-
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = ACCU_PROJECT_CSV,
-              licence = "CC BY 4.0",
-              title = "ACCU Scheme project register")
+  reg <- accu_register()
+  df <- reg$df
+  keep <- cer_contains(df$method, method, "method") &
+    cer_contains(cer_need(df, "project_location", "The ACCU Scheme project register"),
+                 if (!is.null(state)) unname(CER_STATES[state]), "state")
+  if (status != "all") keep <- keep & df$status == status
+  new_cer_tbl(df[keep, , drop = FALSE], reg$file, "ACCU Scheme project register")
 }
 
-#' ACCU issuances by project
+#' ACCUs issued to each project
 #'
-#' Derived from the ACCU Scheme project register: returns one row
-#' per project with `accus_total_units_issued`, project metadata, and total
-#' issuance net of relinquishments. For method- or period-level
-#' issuance tracking, query [cer_accu_projects()] directly.
+#' The project register cut down to who has been issued what: ACCUs issued,
+#' handed back, and the difference.
 #'
-#' @param method Optional character vector of method substrings.
-#' @param project_id Optional character vector of ERF / EOP project
-#'   identifiers.
-#' @param from,to Optional `Date` (or YYYY-MM-DD string) for
-#'   crediting-period overlap filter. `NULL` returns all projects.
+#' `from` and `to` choose projects by their crediting period, not ACCUs by the
+#' date they were issued. For ACCUs issued in one year, use the
+#' `units_issued_in_financial_year` columns of [cer_accu_projects()].
 #'
-#' @return A `cer_tbl` with one row per project.
-#' @source Clean Energy Regulator ACCU project register (CC BY 4.0).
+#' @param method Text to look for in the method's title, ignoring case.
+#' @param project_id Project identifiers, such as `"ERF101930"`.
+#' @param from,to Dates. Projects whose crediting period overlaps the time
+#'   between them are kept.
+#'
+#' @return A [cer_tbl][print.cer_tbl] with one row per project: `project_id`, `project_name`,
+#'   `project_proponent`, `method_name`, `method_type`, `project_location`,
+#'   `status`, `crediting_period_start_date`, `crediting_period_end_date`,
+#'   `accus_total_units_issued`, `accus_relinquished` and `accus_net`.
+#' @source Clean Energy Regulator, ACCU project and contract register,
+#'   <https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
+#'   Licensed under CC BY 4.0.
 #' @family accu
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(cer.cache_dir = tempdir())
-#' i <- cer_accu_issuances(method = "savanna")
-#' head(i)
+#' try(head(cer_accu_issuances(method = "savanna")))
 #' options(op)
 #' }
 cer_accu_issuances <- function(method = NULL, project_id = NULL,
                                 from = NULL, to = NULL) {
-  df <- cer_fetch_csv(ACCU_PROJECT_CSV)
-  df <- cer_filter_like(df, "method", method)
-  df <- cer_filter_in(df, "project_id", project_id)
-
-  if (!is.null(from) || !is.null(to)) {
-    start_col <- intersect(c("crediting_period_start", "start_date"), names(df))[1]
-    end_col <- intersect(c("crediting_period_end", "end_date"), names(df))[1]
-    if (!is.na(start_col) && !is.na(end_col)) {
-      s <- suppressWarnings(as.Date(df[[start_col]]))
-      e <- suppressWarnings(as.Date(df[[end_col]]))
-      if (!is.null(from)) df <- df[is.na(e) | e >= as.Date(from), , drop = FALSE]
-      if (!is.null(to))   df <- df[is.na(s) | s <= as.Date(to), , drop = FALSE]
-    }
+  from <- cer_as_date(from, "from")
+  to <- cer_as_date(to, "to")
+  if (!is.null(from) && !is.null(to) && from > to) {
+    cli::cli_abort("{.arg from} ({from}) is after {.arg to} ({to}).", call = NULL)
   }
-
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = ACCU_PROJECT_CSV,
-              licence = "CC BY 4.0",
-              title = "ACCU issuances by project")
+  reg <- accu_register()
+  df <- reg$df
+  keep <- cer_contains(df$method, method, "method") & accu_ids(df$project_id, project_id)
+  if (!is.null(from)) keep <- keep & (is.na(df$crediting_period_end_date) | df$crediting_period_end_date >= from)
+  if (!is.null(to)) keep <- keep & !is.na(df$crediting_period_start_date) & df$crediting_period_start_date <= to
+  df$accus_net <- df$accus_total_units_issued - df$accus_relinquished
+  cols <- c("project_id", "project_name", "project_proponent", "method_name", "method_type",
+            "project_location", "status", "crediting_period_start_date", "crediting_period_end_date",
+            "accus_total_units_issued", "accus_relinquished", "accus_net")
+  new_cer_tbl(df[keep, cols, drop = FALSE], reg$file, "ACCUs issued by project")
 }
 
-#' ACCU Carbon Abatement Contract register
+# TRUE for the rows with one of the ids. An id that is not there is reported.
+accu_ids <- function(x, ids) {
+  if (is.null(ids)) return(rep(TRUE, length(x)))
+  ids <- toupper(trimws(as.character(ids)))
+  gone <- setdiff(ids, toupper(x))
+  if (length(gone) > 0L) cli::cli_warn("Not in the project register: {.val {gone}}.")
+  toupper(x) %in% ids
+}
+
+#' ACCUs handed back by each project
 #'
-#' Government purchase contracts under Emissions Reduction Fund
-#' auctions administered by the CER.
+#' Projects that have relinquished ACCUs, for example after a reversal of
+#' stored carbon or because too many were issued.
 #'
-#' @param auction Optional character vector of auction identifiers
-#'   (e.g. `"ERF Auction 18"`).
+#' @param project_id Project identifiers, or `NULL` for every project.
 #'
-#' @return A `cer_tbl` with one row per contract.
-#' @source Clean Energy Regulator Carbon Abatement Contract register
-#'   (CC BY 4.0).
+#' @return The same columns as [cer_accu_issuances()], for projects with
+#'   `accus_relinquished` above zero.
+#' @source Clean Energy Regulator, ACCU project and contract register,
+#'   <https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
+#'   Licensed under CC BY 4.0.
 #' @family accu
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(cer.cache_dir = tempdir())
-#' cer_accu_contracts()
-#' options(op)
-#' }
-cer_accu_contracts <- function(auction = NULL) {
-  df <- cer_fetch_csv(ACCU_CONTRACT_CSV)
-  df <- cer_filter_like(df, "auction", auction)
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = ACCU_CONTRACT_CSV,
-              licence = "CC BY 4.0",
-              title = "Carbon Abatement Contract register")
-}
-
-#' Approved ACCU Scheme methods
-#'
-#' A static table of ACCU Scheme methods grouped by sector
-#' (Agriculture, Energy Efficiency, Landfill and Waste,
-#' Mining/Oil/Gas, Vegetation, Savanna, Blue Carbon,
-#' Transport). Built from the CER methods index at build time.
-#'
-#' Because the CER publishes methods as per-method PDFs on the
-#' Federal Register of Legislation rather than a machine-readable
-#' index, this function returns a package-embedded lookup. The
-#' `status` column captures post-Chubb Review changes: methods
-#' are flagged as `"active"`, `"expired"`, `"suspended"`, or
-#' `"under_review"`. Run [cer_accu_projects()] then
-#' `unique(x$method)` to cross-check against currently-registered
-#' projects.
-#'
-#' @return A `cer_tbl` with columns `method`, `sector`,
-#'   `short_name`, `status`, `commenced`, and `source_url`.
-#' @source Clean Energy Regulator ACCU Scheme methods index
-#'   <https://cer.gov.au/schemes/australian-carbon-credit-unit-scheme/accu-scheme-methods>.
-#' @family accu
-#' @export
-#' @examples
-#' m <- cer_accu_methods()
-#' head(m)
-cer_accu_methods <- function() {
-  # Embedded via sysdata.rda : regenerated by data-raw/build_accu_methods.R
-  df <- get0("accu_methods", envir = asNamespace("cer"))
-  if (is.null(df)) {
-    # Fallback seed table so the function always works before
-    # sysdata has been built. Reflects the post-Chubb method
-    # landscape as of April 2026.
-    df <- data.frame(
-      method = c(
-        # Vegetation
-        "Human-induced regeneration of a permanent even-aged native forest",
-        "Avoided deforestation",
-        "Avoided clearing of native regrowth",
-        "Native forest from managed regrowth",
-        "Reforestation by environmental or mallee plantings (2014)",
-        "Reforestation by environmental or mallee plantings (FullCAM 2024)",
-        # Savanna
-        "Savanna fire management 2018 (emissions avoidance)",
-        "Savanna fire management 2018 (sequestration and emissions avoidance)",
-        "Savanna fire management 2026",
-        # Agriculture
-        "Beef cattle herd management",
-        "Piggery waste",
-        "Measurement of soil carbon sequestration in agricultural systems",
-        # Landfill and Waste
-        "Landfill gas",
-        "Alternative waste treatment",
-        # Mining / Oil / Gas
-        "Coal mine waste gas",
-        "Oil and gas fugitive emissions",
-        # Energy Efficiency
-        "Energy efficiency in commercial buildings",
-        "Industrial equipment upgrades",
-        # Blue carbon
-        "Tidal restoration of blue carbon ecosystems"
-      ),
-      sector = c(
-        rep("Vegetation", 6L),
-        rep("Savanna", 3L),
-        rep("Agriculture", 3L),
-        rep("Landfill and Waste", 2L),
-        rep("Mining/Oil/Gas", 2L),
-        rep("Energy Efficiency", 2L),
-        "Blue carbon"
-      ),
-      short_name = c(
-        "HIR", "AD", "AC native regrowth", "MNFR",
-        "Plantings 2014", "Plantings 2024",
-        "Savanna EA 2018", "Savanna EA+S 2018", "Savanna 2026",
-        "Beef cattle", "Piggery", "Soil measured",
-        "Landfill", "AWT",
-        "CMWG", "Oil and gas FE",
-        "Commercial", "Industrial",
-        "Blue carbon"
-      ),
-      # Status reflects post-Chubb Review changes (January 2023):
-      #  - "under_review": HIR pending IFLM replacement method
-      #  - "suspended":    Avoided Deforestation closed to new projects
-      #  - "expired":      Plantings 2014 expired 30 September 2024,
-      #                    superseded by Plantings 2024 FullCAM method
-      #  - "superseded":   Savanna 2018 methods superseded by
-      #                    Savanna Fire Management 2026
-      #  - "active":       everything else
-      status = c(
-        "under_review", "suspended", "active", "active",
-        "expired", "active",
-        "superseded", "superseded", "active",
-        "active", "active", "active",
-        "active", "active",
-        "active", "active",
-        "active", "active",
-        "active"
-      ),
-      commenced = as.Date(c(
-        "2013-07-01", "2015-04-01", "2015-04-01", "2015-07-01",
-        "2014-05-30", "2024-10-01",
-        "2018-05-01", "2018-05-01", "2026-01-01",
-        "2015-08-12", "2012-11-09", "2018-02-09",
-        "2012-08-24", "2015-07-01",
-        "2018-03-28", "2022-06-01",
-        "2013-07-01", "2015-07-01",
-        "2022-06-01"
-      )),
-      source_url = rep(
-        "https://cer.gov.au/schemes/australian-carbon-credit-unit-scheme/accu-scheme-methods",
-        19L
-      ),
-      stringsAsFactors = FALSE
-    )
-  }
-  new_cer_tbl(df,
-              source = "https://cer.gov.au/schemes/australian-carbon-credit-unit-scheme/accu-scheme-methods",
-              licence = "CC BY 4.0",
-              title = "ACCU Scheme methods (post-Chubb)")
-}
-
-#' ACCU relinquishments by project
-#'
-#' Returns projects with non-zero ACCU relinquishments. Useful for
-#' tracking voluntary cancellations and compliance obligations.
-#'
-#' @param project_id Optional character vector of project IDs.
-#'
-#' @return A `cer_tbl` with one row per project with
-#'   `accus_relinquished > 0`.
-#' @source Clean Energy Regulator ACCU project register (CC BY 4.0).
-#' @family accu
-#' @export
-#' @examples
-#' \donttest{
-#' op <- options(cer.cache_dir = tempdir())
-#' cer_accu_relinquishments()
+#' try(cer_accu_relinquishments())
 #' options(op)
 #' }
 cer_accu_relinquishments <- function(project_id = NULL) {
-  df <- cer_fetch_csv(ACCU_PROJECT_CSV)
-  df <- cer_filter_in(df, "project_id", project_id)
+  df <- cer_accu_issuances(project_id = project_id)
+  attr(df, "cer_title") <- "ACCUs relinquished by project"
+  df[df$accus_relinquished > 0, , drop = FALSE]
+}
 
-  rel_col <- intersect(
-    c("accus_relinquished", "relinquished_accus", "relinquishments"),
-    names(df)
-  )[1]
-  if (!is.na(rel_col)) {
-    vals <- suppressWarnings(as.numeric(df[[rel_col]]))
-    df <- df[!is.na(vals) & vals > 0, , drop = FALSE]
+#' Carbon abatement contract register
+#'
+#' The Commonwealth's contracts to buy ACCUs, from the auctions held since
+#' April 2015.
+#'
+#' @param auction Auctions to keep, by the month they were held: `"2023-03"`,
+#'   `"Mar-23"` or `"March 2023"`. The register gives no auction numbers.
+#'   `NULL` keeps everything.
+#'
+#' @return A [cer_tbl][print.cer_tbl] with one row per contract. Volumes are in ACCUs and
+#'   periods in years. `auction_date` is the first of the month, since the
+#'   register gives only the month.
+#' @source Clean Energy Regulator, ACCU project and contract register,
+#'   <https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
+#'   Licensed under CC BY 4.0.
+#' @family accu
+#' @export
+#' @examples
+#' \donttest{
+#' op <- options(cer.cache_dir = tempdir())
+#' try({
+#'   k <- cer_accu_contracts(auction = "2023-03")
+#'   sum(k$original_volume_of_abatement_committed_under_contract)
+#' })
+#' options(op)
+#' }
+cer_accu_contracts <- function(auction = NULL) {
+  months <- accu_auction_months(auction)
+  title <- "the carbon abatement contract register"
+  file <- cer_file(ACCU_CONTRACT_CSV, title)
+  df <- cer_read(file, header = "Contract ID$")
+  for (column in grep("volume|years|contract_length|actual_contract_duration", names(df), value = TRUE)) {
+    df[[column]] <- cer_number(df[[column]], column)
   }
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = ACCU_PROJECT_CSV,
-              licence = "CC BY 4.0",
-              title = "ACCU relinquishments by project")
+  df$actual_contract_end_date <- cer_date(cer_need(df, "actual_contract_end_date", "The contract register"))
+  df$auction_date <- cer_month(cer_need(df, "auction_date", "The contract register"))
+  if (!is.null(months)) {
+    gone <- months[!months %in% df$auction_date]
+    if (length(gone) > 0L) {
+      held <- format(sort(unique(df$auction_date)), "%Y-%m")
+      cli::cli_warn(c("No auction was held in {.val {format(gone, '%Y-%m')}}.",
+                      "i" = "The register has {.val {held}}."))
+    }
+    df <- df[df$auction_date %in% months, , drop = FALSE]
+  }
+  new_cer_tbl(df, file, "Carbon abatement contract register")
+}
+
+accu_auction_months <- function(auction) {
+  if (is.null(auction)) return(NULL)
+  x <- trimws(as.character(auction))
+  out <- cer_month(x)
+  iso <- grepl("^[0-9]{4}-(0[1-9]|1[0-2])(-[0-9]{2})?$", x)
+  if (any(iso)) out[iso] <- as.Date(paste0(substr(x[iso], 1L, 7L), "-01"))
+  if (length(out) == 0L || anyNA(out)) {
+    cli::cli_abort(c("{.arg auction} must be the month of an auction, such as {.val 2023-03}.",
+                     "x" = "Not a month: {.val {x[is.na(out)]}}."), call = NULL)
+  }
+  out
 }

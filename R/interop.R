@@ -1,108 +1,47 @@
-# International comparator and carbondata interop.
-
-#' Remap an ACCU project data frame to the carbondata voluntary-
-#' project schema
+#' ACCU projects in the columns of OffsetsDB
 #'
-#' The `carbondata` R package exposes Verra, Gold Standard, ACR,
-#' and CAR voluntary projects under a unified schema. This function
-#' renames ACCU register columns to match, so an analyst can
-#' compare ACCU issuance patterns against international voluntary
-#' markets on a consistent basis.
+#' OffsetsDB, by CarbonPlan, puts the projects of the large voluntary carbon
+#' registries in one table. The function `co2_offsets_db()` of the
+#' \CRANpkg{carbondata} package downloads it. It does not cover Australia. This
+#' gives the ACCU Scheme's projects the same column names, so that the two can
+#' be stacked.
 #'
-#' Schema mapping is lossy: ACCU-specific fields (Chubb flag,
-#' permanence period, crediting-period dates) pass through with
-#' original names.
+#' The names match but the categories do not: `project_type` is the Clean Energy
+#' Regulator's grouping of methods (`"Vegetation"`, `"Waste"`), and `status` is
+#' the one from [cer_accu_projects()].
 #'
-#' @param x A `cer_tbl` from [cer_accu_projects()].
+#' @param x Projects from [cer_accu_projects()].
+#' @return A data frame with one row per project: `project_id`, `name`,
+#'   `registry`, `proponent`, `project_type`, `status`, `country`, `listed_at`
+#'   (when it was registered), `issued` and `retired`, and also `method_name`,
+#'   which OffsetsDB does not have.
 #'
-#' @return A data frame with carbondata-style columns:
-#'   `project_id`, `project_name`, `methodology`, `project_type`,
-#'   `country`, `registry`, `issued_credits_to_date`,
-#'   `retired_credits_to_date`.
-#'
+#'   `retired` is missing. The register does not say which project the ACCUs
+#'   that are surrendered or cancelled came from. ACCUs relinquished are
+#'   something else: they are given back when carbon is lost or was credited by
+#'   mistake.
+#' @source The columns of OffsetsDB are listed at
+#'   <https://github.com/carbonplan/offsets-db-data/blob/main/offsets_db_data/models.py>.
 #' @family interop
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(cer.cache_dir = tempdir())
-#' try({
-#'   ccy <- cer_accu_projects()
-#'   carb <- cer_to_carbondata(ccy)
-#'   head(carb)
-#' })
+#' try(head(cer_to_carbondata(cer_accu_projects(state = "NT"))))
 #' options(op)
 #' }
 cer_to_carbondata <- function(x) {
-  df <- as.data.frame(x, stringsAsFactors = FALSE)
-
-  rename_first <- function(df, candidates, target) {
-    hit <- intersect(candidates, names(df))
-    if (length(hit) > 0L) names(df)[names(df) == hit[1L]] <- target
-    df
+  need <- c("project_id", "project_name", "project_proponent", "method_name", "method_type",
+            "status", "date_project_registered", "accus_total_units_issued")
+  if (!is.data.frame(x) || !all(need %in% names(x))) {
+    cli::cli_abort("{.arg x} must be projects from {.fn cer_accu_projects}.", call = NULL)
   }
-
-  df <- rename_first(df, c("project_id", "era_project_id", "erf_project_id"),
-                     "project_id")
-  df <- rename_first(df, c("project_name", "name"), "project_name")
-  df <- rename_first(df, c("method"), "methodology")
-  df <- rename_first(df, c("sector", "method_sector"), "project_type")
-  df <- rename_first(df, c("accus_total_units_issued", "accus_issued", "issued"),
-                     "issued_credits_to_date")
-  df <- rename_first(df, c("accus_surrendered", "accus_relinquished",
-                           "relinquished"),
-                     "retired_credits_to_date")
-
-  df$country <- "Australia"
-  df$registry <- "Clean Energy Regulator (ACCU)"
-  df
-}
-
-#' Bundled international carbon market comparator
-#'
-#' Returns headline price/volume figures for comparison between
-#' ACCU (Australia) and major international markets: EU ETS, New
-#' Zealand ETS, California-Quebec (WCI), Verra VCUs, and Gold
-#' Standard. Values are indicative snapshots. For live data use
-#' the companion `carbondata` package.
-#'
-#' @return A `cer_tbl` of indicative comparator data.
-#'
-#' @references
-#' International Carbon Action Partnership (annual). \emph{Emissions
-#'   Trading Worldwide: Status Report}. \url{https://icapcarbonaction.com/en}
-#'
-#' World Bank (annual). \emph{State and Trends of Carbon Pricing}.
-#'
-#' @family interop
-#' @export
-#' @examples
-#' cer_international_comparator()
-cer_international_comparator <- function() {
-  df <- data.frame(
-    market = c("ACCU", "EU_ETS", "NZ_ETS", "WCI",
-               "Verra_VCU", "Gold_Standard_VER"),
-    jurisdiction = c("Australia", "European Union", "New Zealand",
-                      "California+Quebec", "International",
-                      "International"),
-    unit_name = c("ACCU", "EUA", "NZU", "CCA",
-                   "VCU", "VER"),
-    instrument_type = c("Offset (government-purchased or voluntary)",
-                         "Compliance allowance",
-                         "Compliance unit (hybrid cap and offset)",
-                         "Compliance allowance",
-                         "Voluntary offset",
-                         "Voluntary offset"),
-    indicative_price_2024_usd = c(22, 75, 35, 40, 5, 10),
-    reference = c("QCMR Q4 2024",
-                   "EEX secondary market",
-                   "NZEA auction clearing price",
-                   "WCI Joint Auction",
-                   "Berkeley VROD",
-                   "Gold Standard registry"),
-    stringsAsFactors = FALSE
+  n <- nrow(x)
+  data.frame(
+    project_id = x$project_id, name = x$project_name, registry = rep("clean-energy-regulator", n),
+    proponent = x$project_proponent, project_type = x$method_type, status = x$status,
+    country = rep("Australia", n),
+    listed_at = as.POSIXct(format(x$date_project_registered), tz = "UTC"),
+    issued = x$accus_total_units_issued, retired = rep(NA_real_, n), method_name = x$method_name
   )
-  new_cer_tbl(df,
-              source = "https://icapcarbonaction.com/en",
-              licence = "Mixed (see reference column)",
-              title = "International carbon market comparator (indicative)")
 }

@@ -2,61 +2,74 @@
 % Please edit documentation in R/lret_sres.R
 \name{cer_sres_installations}
 \alias{cer_sres_installations}
-\title{SRES small-scale installations by postcode}
+\title{Rooftop solar, batteries and water heaters by postcode}
 \source{
-Clean Energy Regulator, Small-scale installation
-postcode data:
+Clean Energy Regulator, Small-scale installation postcode data,
 \url{https://cer.gov.au/markets/reports-and-data/small-scale-installation-postcode-data}.
-Licensed under CC BY 4.0.
+Licensed under CC BY 4.0. The scheme is set up by the \emph{Renewable Energy
+(Electricity) Act 2000}.
 }
 \usage{
 cer_sres_installations(
-  technology = c("solar_pv", "swh", "heat_pump", "battery"),
+  technology = c("solar_pv", "swh", "heat_pump", "battery", "wind", "hydro"),
   postcode = NULL,
-  measure = c("installations", "capacity")
+  measure = c("installations", "capacity"),
+  by = c("month", "total")
 )
 }
 \arguments{
-\item{technology}{Character. One of \code{"solar_pv"} (default), \code{"swh"}
-(solar water heater), \code{"heat_pump"}, or \code{"battery"}.}
+\item{technology}{One of \code{"solar_pv"} (solar panels, the default), \code{"swh"}
+(solar water heaters), \code{"heat_pump"} (air source heat pump water heaters),
+\code{"battery"} (from July 2025), \code{"wind"} or \code{"hydro"}.}
 
-\item{postcode}{Optional character vector of 4-digit Australian
-postcodes to filter on.}
+\item{postcode}{Postcodes to keep. They are text of four digits, and \code{800} is
+read as \code{"0800"}. \code{NULL} keeps all.}
 
-\item{measure}{Character. \code{"installations"} (default, counts) or
-\code{"capacity"} (total kW installed).}
+\item{measure}{\code{"installations"} (the default) for the number of systems, or
+\code{"capacity"}. The Regulator gives no capacity for water heaters and heat
+pumps.}
+
+\item{by}{\code{"month"} (the default), or \code{"total"} for one row per postcode.}
 }
 \value{
-A \code{cer_tbl}. For \code{measure = "installations"} columns
-include postcode and per-month install counts. For
-\code{measure = "capacity"}, per-month kW capacity.
+A \link[=print.cer_tbl]{cer_tbl}. With \code{by = "month"} it has one row per
+postcode and month: \code{postcode}, \code{month} (its first day) and the figure. With
+\code{by = "total"} it has one row per postcode: \code{postcode}, \code{period_2001_2010}
+(which the Regulator only gives as a total) and the figure for all years.
+
+The name of the figure says what it is: \code{installations}, \code{capacity_kw}, or
+for batteries \code{capacity_kwh}, the energy they can store. For wind and hydro,
+months with no installations anywhere in Australia are left out. A few
+systems are under postcode \code{"0000"}, which is not a real one.
 }
 \description{
-Monthly Small-scale Renewable Energy Scheme ('SRES') installation
-counts or capacity by postcode. Covers rooftop solar PV, solar
-water heaters, air-source heat pumps, and small batteries.
+Small systems installed under the Small-scale Renewable Energy Scheme (SRES)
+in each postcode and month since January 2011, as a number of systems or as
+capacity.
 }
+\section{What the figures count}{
+
+A system is counted once certificates have been created for it. The Regulator
+says that this includes upgrades and replacements, and that systems no longer
+in use are not taken off, so a total is not the number of systems working
+today. Owners have 12 months to create certificates, so figures for this year
+and last year will go on rising.
+}
+
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-inst <- cer_sres_installations(postcode = c("2000", "3000"))
-head(inst)
+try({
+  solar <- cer_sres_installations("solar_pv", by = "total")
+  head(solar[order(-solar$installations), ])
+
+  cer_sres_installations("battery", postcode = "2000", measure = "capacity")
+})
 options(op)
 }
 }
-\references{
-Commonwealth of Australia. \emph{Renewable Energy (Electricity)
-Act 2000}, Small-scale Renewable Energy Scheme provisions.
-
-Australian Energy Market Operator (2024). \emph{Distributed PV
-Forecasting Methodology}. AEMO uses SRES installation data
-as input to ISP and ESOO forecasts.
-
-Best, R., Burke, P.J. and Nishitateno, S. (2019).
-"Understanding the determinants of rooftop solar
-installation: evidence from household surveys in Australia."
-\emph{Australian Journal of Agricultural and Resource
-Economics}, 63(4), 922-939.
-\doi{10.1111/1467-8489.12319}
+\seealso{
+Other renewable energy:
+\code{\link[=cer_lgc_power_stations]{cer_lgc_power_stations()}}
 }
-\concept{sres}
+\concept{renewable energy}

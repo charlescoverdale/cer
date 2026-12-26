@@ -2,28 +2,26 @@
 % Please edit documentation in R/manifest.R
 \name{cer_manifest_write}
 \alias{cer_manifest_write}
-\title{Write the session manifest to a file}
+\title{Save the session manifest}
 \usage{
 cer_manifest_write(path, format = c("auto", "csv", "yaml", "json"))
 }
 \arguments{
-\item{path}{Output file path. Extension determines format when
-\code{format = "auto"}.}
+\item{path}{The file to write. It is replaced if it exists.}
 
-\item{format}{One of \code{"auto"}, \code{"csv"}, \code{"yaml"}, \code{"json"}.}
+\item{format}{\code{"csv"}, \code{"yaml"} or \code{"json"}, or \code{"auto"} (the default) to go
+by the end of the file name.}
 }
 \value{
-Invisibly, the absolute path written.
+The full path of the file, invisibly.
 }
 \description{
-Write the session manifest to a file
+Save the session manifest
 }
 \examples{
-\donttest{
-p <- tempfile(fileext = ".csv")
-cer_manifest_clear()
-cer_manifest_write(p)
-}
+path <- tempfile(fileext = ".csv")
+cer_manifest_write(path)
+unlink(path)
 }
 \seealso{
 Other reproducibility:

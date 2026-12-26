@@ -2,26 +2,22 @@
 % Please edit documentation in R/cache.R
 \name{cer_cache_info}
 \alias{cer_cache_info}
-\title{Inspect the local cer cache}
+\title{Files this package has downloaded}
 \usage{
 cer_cache_info()
 }
 \value{
-A list with elements \code{dir}, \code{n_files}, \code{size_bytes},
-\code{size_human}, and \code{files} (a data frame with \code{name},
-\code{size_bytes}, \code{modified}).
+A list: \code{dir} (the folder), \code{n_files}, \code{size_bytes}, \code{size_human}
+(the size as text) and \code{files}, a data frame with the \code{name}, \code{size_bytes}
+and \code{modified} time of each file, largest first.
 }
 \description{
-Returns the cache directory, number of files, total size, and
-a per-file summary. Useful for deciding whether to call
-\code{\link[=cer_clear_cache]{cer_clear_cache()}}.
+Files this package has downloaded
 }
 \examples{
-\donttest{
 op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
-cer_cache_info()
+cer_cache_info()$n_files
 options(op)
-}
 }
 \seealso{
 Other configuration:

@@ -1,36 +1,31 @@
-#' cer: Australian Clean Energy Regulator Data
+#' cer: data from the Australian Clean Energy Regulator
 #'
-#' Tidy R access to data published by the Australian Clean Energy
-#' Regulator on carbon credits, the Safeguard Mechanism, renewable
-#' energy certificates, and greenhouse gas reporting.
+#' Downloads the Regulator's registers and yearly files, and returns data frames
+#' with numbers as numbers and dates as dates. No account or key is needed.
 #'
-#' @section Main function families:
-#' - [cer_accu_projects()], [cer_accu_issuances()],
-#'   [cer_accu_contracts()], [cer_accu_methods()],
-#'   [cer_accu_relinquishments()]: Australian Carbon Credit Unit
-#'   ('ACCU') Scheme.
-#' - [cer_safeguard_facilities()]: Safeguard Mechanism covered
-#'   emissions, baselines, and SMC issuance.
-#' - [cer_nger_corporate()], [cer_nger_electricity()]: National
-#'   Greenhouse and Energy Reporting ('NGER') scheme.
-#' - [cer_lgc_power_stations()]: Large-scale Renewable Energy Target
-#'   ('LRET') accredited power stations.
-#' - [cer_sres_installations()]: Small-scale Renewable Energy Scheme
-#'   ('SRES') postcode installation data.
-#' - [cer_qcmr()]: Quarterly Carbon Market Report data workbook.
-#' - [cer_cache_info()], [cer_clear_cache()]: cache management.
+#' * Australian carbon credit units (ACCUs): [cer_accu_projects()],
+#'   [cer_accu_issuances()], [cer_accu_contracts()],
+#'   [cer_accu_relinquishments()], [cer_accu_methods()].
+#' * The Safeguard Mechanism: [cer_safeguard_facilities()],
+#'   [cer_safeguard_baseline_trajectory()],
+#'   [cer_safeguard_industry_baselines()], [cer_safeguard_teba_facilities()].
+#' * National Greenhouse and Energy Reporting (NGER): [cer_nger_corporate()],
+#'   [cer_nger_electricity()], [cer_nger_scope()].
+#' * The Renewable Energy Target: [cer_lgc_power_stations()],
+#'   [cer_sres_installations()].
+#' * The Quarterly Carbon Market Report: [cer_qcmr()], and
+#'   [cer_reconcile()] to check your totals against it.
 #'
-#' @section Data source:
-#' All data is published by the Clean Energy Regulator at
-#' <https://cer.gov.au/markets/reports-and-data> under a Creative
-#' Commons Attribution 4.0 International licence.
+#' Every table prints with the address of the file it came from, when it was
+#' downloaded and its SHA-256 digest. [cer_manifest()] lists the files used in a
+#' session and [cer_cite()] gives a citation for one.
+#'
+#' Downloads are kept for a day in the folder that [cer_cache_info()] shows. The
+#' options `cer.cache_ttl` (in hours) and `cer.cache_dir` change that.
+#'
+#' The data are published at <https://cer.gov.au/markets/reports-and-data> under
+#' a Creative Commons Attribution 4.0 licence. The package is not connected with
+#' the Regulator.
 #'
 #' @keywords internal
-#' @concept Australian climate policy
-#' @concept carbon markets
-#' @concept ACCU
-#' @concept Safeguard Mechanism
-#' @concept NGER
 "_PACKAGE"
-
-utils::globalVariables(c("accu_methods"))

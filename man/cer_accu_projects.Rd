@@ -4,66 +4,66 @@
 \alias{cer_accu_projects}
 \title{ACCU Scheme project register}
 \source{
-Clean Energy Regulator, ACCU project and contract register:
+Clean Energy Regulator, ACCU project and contract register,
 \url{https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register}.
-Licensed under CC BY 4.0.
+Licensed under CC BY 4.0. The scheme is set up by the \emph{Carbon Credits
+(Carbon Farming Initiative) Act 2011}.
 }
 \usage{
 cer_accu_projects(
   state = NULL,
   method = NULL,
-  status = c("active", "revoked", "completed", "all")
+  status = c("all", "active", "completed", "revoked")
 )
 }
 \arguments{
-\item{state}{Optional character vector of Australian state
-codes (e.g. \code{"NSW"}, \code{c("VIC", "QLD")}) to filter on. \code{NULL}
-returns projects across all states.}
+\item{state}{Australian states to keep, as codes or names (\code{"NSW"},
+\code{c("VIC", "Queensland")}). A project in several states is kept if any of
+them matches. The 44 or so projects listed as "Nation Wide" are only in
+the full register. \code{NULL} keeps everything.}
 
-\item{method}{Optional character vector of method name
-substrings (case-insensitive, e.g. \code{"savanna"}, \code{"landfill"},
-\code{"vegetation"}).}
+\item{method}{Text to look for in the method's title, ignoring case, such as
+\code{"savanna"} or \code{"landfill gas"}. Several are matched as "any of".}
 
-\item{status}{Character. One of \code{"active"} (default), \code{"revoked"},
-\code{"completed"}, or \code{"all"}.}
+\item{status}{\code{"all"} (the default), \code{"active"}, \code{"completed"} or
+\code{"revoked"}. The register marks revoked projects. This package calls the
+others completed once their crediting period has ended, and active before
+that.}
 }
 \value{
-A \code{cer_tbl} (data frame) with one row per ACCU project.
+A \link[=print.cer_tbl]{cer_tbl} with one row per project. The columns are the register's
+own, in lower case with underscores, plus:
+\itemize{
+\item \code{method_name}: the method's name without its legal wrapping;
+\item \code{chubb_recommendation}: the number of the recommendation that the
+Independent Review of ACCUs made about the method, if it made one (see
+\code{\link[=cer_method_integrity]{cer_method_integrity()}});
+\item \code{status}: see above;
+\item \code{accus_relinquished}: ACCUs handed back, adding the two columns the
+register gives for Kyoto and non-Kyoto units.
+}
+
+Issued ACCUs are in \code{accus_total_units_issued}.
 }
 \description{
-Download and parse the Clean Energy Regulator's Australian
-Carbon Credit Unit ('ACCU') Scheme project register. Returns one
-row per project with proponent, method, state, crediting period,
-permanence period, and cumulative ACCUs issued and relinquished.
+Every project in the Clean Energy Regulator's register of the Australian
+Carbon Credit Unit (ACCU) Scheme, with its proponent, method, location,
+crediting period and the ACCUs issued to it in each financial year.
 }
 \details{
-The register is updated monthly by the CER, usually around the
-third week. Downloaded once per R session (or invalidate with
-\code{\link[=cer_clear_cache]{cer_clear_cache()}}).
+The Regulator updates the register about once a month and keeps no earlier
+versions. The file is kept for a day and then downloaded again: see
+\code{\link[=cer_clear_cache]{cer_clear_cache()}}.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-p <- cer_accu_projects(state = "NSW")
-head(p)
+try({
+  nt <- cer_accu_projects(state = "NT", method = "savanna")
+  sum(nt$accus_total_units_issued)
+})
 options(op)
 }
-}
-\references{
-Commonwealth of Australia. \emph{Carbon Credits (Carbon Farming
-Initiative) Act 2011}. Enabling legislation for the ACCU Scheme.
-
-Chubb, I. (2022). \emph{Independent Review of Australian Carbon
-Credit Units}. Commonwealth of Australia, Department of Climate
-Change, Energy, the Environment and Water.
-
-Climate Change Authority (2024). \emph{2026 Review of the ACCU
-Scheme: Issues paper}.
-
-Macintosh, A., Butler, D., Larraondo, P., Evans, M.C., Ansell, D.,
-Gibbons, P., Lindenmayer, D., Waschka, M. and Fisher, R.
-(2022). "The emperor's new clothes: assessing the integrity
-of ACCUs." Australian National University working paper series.
 }
 \seealso{
 Other accu:

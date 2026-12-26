@@ -2,27 +2,27 @@
 % Please edit documentation in R/cache.R
 \name{cer_clear_cache}
 \alias{cer_clear_cache}
-\title{Clear the cer cache}
+\title{Delete the files this package has downloaded}
 \usage{
 cer_clear_cache()
 }
 \value{
-Invisibly returns \code{NULL}.
+\code{NULL}, invisibly.
 }
 \description{
-Deletes all locally cached files. The next call to any data
-function will re-download from the Clean Energy Regulator.
+Downloaded files are kept for a day and then downloaded again. Use this to
+get the newest data now, or to free the space. Set another time, in hours,
+with \code{options(cer.cache_ttl = 1)}, and another folder with
+\code{options(cer.cache_dir = "data/cer")}.
 }
 \details{
-In a folder set with \code{options(cer.cache_dir = )}, only files that cer
-downloaded are deleted. Anything else there is left alone.
+Only files that this package wrote are deleted. Anything else in the folder
+is left alone.
 }
 \examples{
-\donttest{
 op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
 cer_clear_cache()
 options(op)
-}
 }
 \seealso{
 Other configuration:

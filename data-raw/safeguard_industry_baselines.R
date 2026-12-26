@@ -1,74 +1,82 @@
-# Build inst/extdata/safeguard_industry_baselines.csv from Schedule 1 of
-# the National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule
-# 2015 (F2015L01637).
+# Build inst/extdata/safeguard_industry_baselines.csv from Schedule 1 of the
+# National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule 2015
+# (F2015L01637).
 #
-# Every production variable in Schedule 1 that has a default emissions
-# intensity is written out with its section number, the value, and the
-# unit text exactly as the Rule states it. Production variables whose
-# default is "yet to be calculated" are omitted. Nothing is typed in by
-# hand, so re-running against a new compilation picks up any amendment.
+# Each section of Schedule 1 sets out one production variable. Every section is
+# accounted for: it has a number, or it is listed below as having none. The
+# script stops if one is left over, so an amendment cannot be missed.
 #
-# The compilation is located through legislation.gov.au's "latest"
-# address, which redirects to the current compilation.
+# Rscript data-raw/safeguard_industry_baselines.R
+
+devtools::load_all(quiet = TRUE)
 
 latest <- "https://www.legislation.gov.au/F2015L01637/latest/text"
 page <- paste(readLines(latest, warn = FALSE), collapse = "\n")
 rel <- regmatches(page, regexpr(
-  "F2015L01637/[0-9-]+/[0-9-]+/text/original/epub/OEBPS/document_1/document_1\\.html",
-  page
+  "F2015L01637/[0-9-]+/[0-9-]+/text/original/epub/OEBPS/document_1/document_1\\.html", page
 ))
 stopifnot(length(rel) == 1L)
 compilation <- sub("F2015L01637/([0-9-]+)/.*", "\\1", rel)
-url <- paste0("https://www.legislation.gov.au/", rel)
-message("Using compilation of ", compilation)
+message("Using the compilation of ", compilation)
 
-html <- paste(readLines(url, warn = FALSE, encoding = "UTF-8"), collapse = " ")
-txt <- gsub("<[^>]+>", " ", html)
-txt <- xml2::xml_text(xml2::read_html(paste0("<p>", txt, "</p>")))
-# Collapse all whitespace, including the non-breaking spaces the Rule uses
-# between headings and their numbers.
-txt <- gsub("[\\s\u00a0]+", " ", txt, perl = TRUE)
+doc <- xml2::read_html(paste0("https://www.legislation.gov.au/", rel))
+node <- xml2::xml_find_all(doc, "//p | //li")
+class <- xml2::xml_attr(node, "class")
+text <- xml2::xml_text(node)
+# Non-breaking spaces and hyphens, dashes and minus signs to plain ones.
+text <- gsub("[\\s\u00a0]+", " ", text, perl = TRUE)
+text <- trimws(gsub("[\u2010-\u2015\u2212]", "-", text))
 
-# Schedule 1 body: from its last heading (the first is the contents
-# list) to the start of Schedule 2.
-s1 <- gregexpr("Schedule 1 ?— ?Production variables", txt)[[1]]
-body <- substr(txt, s1[length(s1)], nchar(txt))
-s2 <- regexpr("Schedule 2 ?—", body)
-if (s2 > 0) body <- substr(body, 1, s2 - 1)
+is <- function(k) !is.na(class) & class == k
+start <- which(is("ActHead1") & grepl("^Schedule 1", text))
+end <- which(is("ActHead1") & grepl("^Schedule 2", text))
+stopifnot(length(start) == 1L, length(end) == 1L)
+heads <- which(is("ActHead5"))
+heads <- heads[heads > start & heads < end]
 
-heading_rx <- paste0(
-  "(?<![(\\w])(\\d{1,3}[A-Z]?) ",
-  "([A-Z][A-Za-z0-9 ,‑–—'’()%/&-]{2,160}?) \\(1\\)"
-)
-heads <- gregexpr(heading_rx, body, perl = TRUE)[[1]]
-head_txt <- regmatches(body, list(heads))[[1]]
-
-default_rx <- paste0(
-  "The default emissions intensity is ([0-9.]+) t CO 2 ‑ e per ([^.]+?)\\."
-)
-
-rows <- lapply(seq_along(heads), function(i) {
-  from <- heads[i]
-  to <- if (i < length(heads)) heads[i + 1L] - 1L else nchar(body)
-  seg <- substr(body, from, to)
-  m <- regmatches(seg, regexec(default_rx, seg))[[1]]
-  if (length(m) == 0L) return(NULL)
-  h <- regmatches(head_txt[i], regexec(heading_rx, head_txt[i], perl = TRUE))[[1]]
+read_section <- function(i) {
+  last <- c(heads[-1L] - 1L, end - 1L)[match(i, heads)]
+  body <- gsub("\u00d7", "x", paste(text[(i + 1L):last], collapse = " "))
+  # Electricity is per megawatt hour generated or exported, set out as (a) and
+  # (b), with one number for both.
+  body <- sub("(intensity is [0-9.]+ t CO2-e): \\(a\\) if .{0,60}?-per megawatt hour of electricity generated; and \\(b\\) if .{0,60}?-per megawatt hour of electricity exported from the facility",
+              "\\1 per megawatt hour of electricity generated, or exported from the facility where subsection (1)(b) applies", body, perl = TRUE)
+  number <- "([0-9.]+(?: x 10 ?- ?[0-9]+)?|zero)"
+  m <- regmatches(body, gregexpr(
+    paste0("[Tt]he default emissions intensity is ", number, " t CO2-e per ([^.;]+)"),
+    body, perl = TRUE
+  ))[[1L]]
+  value <- sub(paste0(".*?intensity is ", number, " t CO2.*"), "\\1", m, perl = TRUE)
+  value <- sub("^zero$", "0", gsub(" ", "", sub(" x 10", "e", value)))
   data.frame(
-    section = h[2],
-    # Non-breaking hyphens and em dashes become ASCII hyphens so the
-    # bundled CSV reads the same on every platform.
-    production_variable = trimws(gsub("[‑—]", "-", h[3])),
-    default_emissions_intensity = as.numeric(m[2]),
-    unit = paste0("t CO2-e per ", trimws(gsub("[‑—]", "-", m[3]))),
-    source = sprintf("Safeguard Mechanism Rule 2015, Schedule 1, section %s (compilation %s)",
-                     h[2], compilation),
-    stringsAsFactors = FALSE
+    section = sub(" .*", "", text[i]),
+    production_variable = sub("^[^ ]+ ", "", text[i]),
+    n = length(m),
+    default_emissions_intensity = if (length(m) == 1L) as.numeric(value) else NA_real_,
+    unit = if (length(m) == 1L) paste("t CO2-e per", trimws(sub(".*? t CO2-e per ", "", m, perl = TRUE))) else NA,
+    why = if (length(m) == 1L) NA else if (grepl("default emissions intensity .{0,60}yet to be calculated", body)) {
+      "not set yet"
+    } else if (!grepl("default emissions intensity", body)) {
+      paste("no default mentioned:", substr(body, 1L, 400L))
+    } else {
+      sub(".*?([^.]{0,60}default emissions intensity.{0,250}).*", "\\1", body, perl = TRUE)
+    }
   )
-})
-out <- do.call(rbind, rows)
-stopifnot(nrow(out) > 50L, !anyDuplicated(out$section))
+}
+all <- do.call(rbind, lapply(heads, read_section))
 
-write.csv(out, "inst/extdata/safeguard_industry_baselines.csv",
-          row.names = FALSE)
-message(nrow(out), " production variables written")
+# Sections looked at and left out, with the reason.
+left_out <- all[is.na(all$default_emissions_intensity), ]
+print(left_out[c("section", "production_variable", "n", "why")], right = FALSE)
+if (!interactive() && !identical(commandArgs(TRUE), "write")) {
+  stop("Look at the sections above. If each has a good reason, run this again with 'write'.")
+}
+
+out <- all[!is.na(all$default_emissions_intensity), c("section", "production_variable", "default_emissions_intensity", "unit")]
+out$source <- sprintf("Safeguard Mechanism Rule 2015, Schedule 1, section %s (compilation %s)",
+                      out$section, compilation)
+stopifnot(!anyDuplicated(out$section), nrow(out) >= 81L)
+utils::write.csv(out, "inst/extdata/safeguard_industry_baselines.csv", row.names = FALSE)
+bundled_stamp("safeguard_industry_baselines.csv", latest,
+              sprintf("Safeguard Mechanism default emissions intensities (Schedule 1, compilation of %s)", compilation))
+message(nrow(out), " of ", nrow(all), " production variables have a default")

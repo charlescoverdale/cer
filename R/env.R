@@ -1,10 +1,8 @@
-# Package-level environment for session state (manifest registry,
-# snapshot pin). Created at load time by .onLoad().
-
-#' @noRd
+# What the package remembers during a session: the files used, the pages read,
+# and the date set by cer_snapshot().
 .cer_env <- new.env(parent = emptyenv())
+.cer_env$manifest <- list()
+.cer_env$pages <- list()
+.cer_env$snapshot_date <- NULL
 
-.onLoad <- function(libname, pkgname) {
-  .cer_env$manifest <- list()
-  invisible(NULL)
-}
+`%||%` <- function(x, y) if (is.null(x)) y else x

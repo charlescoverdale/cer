@@ -1,90 +1,89 @@
-# Build inst/extdata/qcmr_headline_totals.csv from the CER Quarterly
-# Carbon Market Report data workbook.
+# Builds inst/extdata/qcmr_headline_totals.csv from the newest Quarterly Carbon
+# Market Report workbook, and its row in inst/extdata/sources.csv.
 #
-# Every value is read from the published workbook; nothing is typed in by
-# hand. Quarterly flows come straight from a figure's "Total" (or named)
-# column, and cumulative series are their running sums from the first
-# quarter the figure covers. Re-run each quarter: the workbook carries the
-# full history as revised to that release, so the whole table is rebuilt
-# rather than appended to.
+#   Rscript data-raw/qcmr_headline_totals.R          # shows, writes nothing
+#   Rscript data-raw/qcmr_headline_totals.R write
 #
-# Source: https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports
+# The figures are looked up by their titles, because their numbers change from
+# one report to the next. The workbook holds the whole history as it stood at
+# that report, so the table is rebuilt, not added to.
 
-library(readxl)
+write <- "write" %in% commandArgs(trailingOnly = TRUE)
+suppressMessages(devtools::load_all(quiet = TRUE))
 
-devtools::load_all(quiet = TRUE)
-url <- qcmr_url("latest")
-vintage <- sub(".*qcmr-data-workbook-", "", url)
-message("Using ", url)
+figures <- cer_qcmr("latest")
+report <- sub("^Figures in the ", "", attr(figures, "cer_title"))
+message(report)
 
-path <- tempfile(fileext = ".xlsx")
-download.file(url, path, mode = "wb", quiet = TRUE)
+# One row per series: the start of the figure's title, the column, and so on.
+series <- list(
+  list("Australian carbon credit units (ACCUs) issued by method type", "total",
+       "accu_issuances", "accu_cumulative_issuances", "accus"),
+  list("Registered Australian Carbon Credit Unit (ACCU) Scheme projects by method type", "total",
+       "accu_projects_registered", "accu_cumulative_projects_registered", "projects"),
+  list("Australian carbon credit unit (ACCU) and Safeguard Mechanism credit unit (SMC) safeguard surrenders", "accus_surrendered",
+       "safeguard_accu_surrenders", NA, "accus"),
+  list("Australian carbon credit unit (ACCU) and Safeguard Mechanism credit unit (SMC) safeguard surrenders", "smcs_surrendered",
+       "safeguard_smc_surrenders", NA, "smcs"),
+  list("Large-scale generation certificates (LGCs) validated by technology type", "total",
+       "lgc_validations", "lgc_cumulative_validations", "lgcs"),
+  list("Small-scale rooftop solar installations and installed capacity", "installations",
+       "sres_solar_installations", "sres_cumulative_solar_installations", "installations")
+)
 
-read_quarterly <- function(sheet) {
-  x <- as.data.frame(suppressMessages(
-    read_excel(path, sheet = sheet, skip = 3, .name_repair = "minimal")
-  ))
-  x <- x[grepl("^[0-9]{4}$", x$Year) & grepl("^Q[1-4]$", x$Quarter), ]
-  x$quarter <- paste0(x$Year, "-", x$Quarter)
-  x
-}
+build <- function(s) {
+  hit <- which(startsWith(tolower(figures$title), tolower(s[[1L]])))
+  if (length(hit) != 1L) {
+    print(as.data.frame(figures)[c("figure", "title")])
+    stop("The title matches ", length(hit), " figures: ", s[[1L]])
+  }
+  figure <- suppressWarnings(cer_qcmr("latest", figures$figure[hit]))
+  value <- figure[[s[[2L]]]]
+  quarter <- paste0(figure$year, "-", figure$quarter)
+  expected <- paste0(rep(2000:2099, each = 4), "-Q", 1:4)
+  at <- match(quarter, expected)
+  stopifnot(is.numeric(value), !anyNA(at), all(diff(at) == 1L))
 
-num <- function(v) {
-  v <- trimws(as.character(v))
-  v[v %in% c("-", "")] <- "0"
-  out <- suppressWarnings(as.numeric(v))
-  stopifnot(!anyNA(out))
+  # The Regulator gives its own total for each year, in the last quarter shown.
+  annual <- grep("^annual_total", names(figure), value = TRUE)[1L]
+  if (s[[2L]] %in% c("total", "installations") && !is.na(annual)) {
+    ours <- tapply(value, figure$year, sum, na.rm = TRUE)
+    theirs <- tapply(figure[[annual]], figure$year, function(x) if (all(is.na(x))) NA else max(x, na.rm = TRUE))
+    off <- which(ours != theirs)
+    message(s[[3L]], ": ", length(theirs), " annual totals, ", sum(is.na(theirs)), " not given, ",
+            length(off), " different", if (length(off)) paste0(" (", paste(names(off), ours[off], theirs[off], collapse = "; "), ")"))
+  }
+
+  # A dash means that there is no figure for that quarter.
+  given <- !is.na(value)
+  source <- sprintf("%s, %s, column '%s'", report, figures$figure[hit], s[[2L]])
+  message("  dashes: ", sum(!given), " of ", length(value), if (any(!given)) paste0(" (", paste(range(quarter[!given]), collapse = " to "), ")"))
+  row <- function(measure, value, note) data.frame(
+    quarter = quarter[given], measure = measure, value = value, unit = s[[5L]], source = source, note = note)
+  out <- row(s[[3L]], value[given], NA)
+  if (!is.na(s[[4L]])) {
+    out <- rbind(out, row(s[[4L]], cumsum(value[given]), sprintf("Sum of the quarters from %s", quarter[given][1L])))
+  }
+  if (s[[5L]] == "projects") {
+    stopifnot(any(grepl("Revoked projects are excluded", attr(figure, "notes"))))
+    out$note <- paste0(ifelse(is.na(out$note), "", paste0(out$note, ". ")), "Projects revoked since are left out")
+  }
   out
 }
 
-measure_rows <- function(x, column, measure, unit, sheet, cumulative = FALSE,
-                         note = NA_character_) {
-  v <- num(x[[column]])
-  if (cumulative) v <- cumsum(v)
-  data.frame(
-    quarter = x$quarter,
-    measure = measure,
-    value   = v,
-    unit    = unit,
-    source  = sprintf("QCMR data workbook (%s), %s, column '%s'",
-                      vintage, sheet, column),
-    note    = note,
-    stringsAsFactors = FALSE
-  )
+table <- do.call(rbind, lapply(series, build))
+table <- table[order(table$measure, table$quarter), ]
+print(table[table$quarter == max(table$quarter), c("quarter", "measure", "value", "source")], row.names = FALSE)
+
+old <- utils::read.csv("inst/extdata/qcmr_headline_totals.csv")
+both <- merge(old, table, by = c("quarter", "measure"), suffixes = c("_old", "_new"), all = TRUE)
+message(nrow(old), " rows before, ", nrow(table), " now; ",
+        sum(both$value_old != both$value_new, na.rm = TRUE), " values changed; left out now: ",
+        sum(is.na(both$value_new)), " (all zero before: ", all(both$value_old[is.na(both$value_new)] == 0), ")")
+
+if (write) {
+  write.csv(table, "inst/extdata/qcmr_headline_totals.csv", row.names = FALSE, na = "")
+  bundled_stamp("qcmr_headline_totals.csv", attr(figures, "cer_source"),
+                paste0("Headline totals from the ", report), attr(figures, "cer_sha256"))
+  message("Written.")
 }
-
-f12 <- read_quarterly("Figure 1.2")
-f13 <- read_quarterly("Figure 1.3")
-f17 <- read_quarterly("Figure 1.7")
-f21 <- read_quarterly("Figure 2.1")
-f37 <- read_quarterly("Figure 3.7")
-
-out <- rbind(
-  measure_rows(f12, "Total", "accu_issuances", "accus", "Figure 1.2"),
-  measure_rows(f12, "Total", "accu_cumulative_issuances", "accus",
-               "Figure 1.2", cumulative = TRUE,
-               note = "Running sum of quarterly issuances from 2012-Q1"),
-  measure_rows(f13, "Total", "accu_projects_registered", "projects",
-               "Figure 1.3"),
-  measure_rows(f13, "Total", "accu_cumulative_projects_registered", "projects",
-               "Figure 1.3", cumulative = TRUE,
-               note = "Running sum of registrations; not net of revocations"),
-  measure_rows(f17, "ACCUs surrendered", "safeguard_accu_surrenders", "accus",
-               "Figure 1.7"),
-  measure_rows(f17, "SMCs surrendered", "safeguard_smc_surrenders", "smcs",
-               "Figure 1.7"),
-  measure_rows(f21, "Total", "lgc_validations", "lgcs", "Figure 2.1"),
-  measure_rows(f21, "Total", "lgc_cumulative_validations", "lgcs",
-               "Figure 2.1", cumulative = TRUE,
-               note = "Running sum of quarterly validations from 2001-Q2"),
-  measure_rows(f37, "Installations", "sres_solar_installations",
-               "installations", "Figure 3.7"),
-  measure_rows(f37, "Installations", "sres_cumulative_solar_installations",
-               "installations", "Figure 3.7", cumulative = TRUE,
-               note = "Running sum of quarterly installations from 2001-Q2")
-)
-
-out <- out[order(out$measure, out$quarter), ]
-write.csv(out, "inst/extdata/qcmr_headline_totals.csv", row.names = FALSE,
-          na = "")
-message(nrow(out), " rows written")

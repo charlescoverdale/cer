@@ -2,60 +2,70 @@
 % Please edit documentation in R/zenodo.R
 \name{cer_deposit_zenodo}
 \alias{cer_deposit_zenodo}
-\title{Prepare a Zenodo deposit payload for the session manifest}
+\title{Deposit the files used in this session on Zenodo}
+\source{
+Zenodo's interface: \url{https://developers.zenodo.org/}.
+}
 \usage{
 cer_deposit_zenodo(
   title = NULL,
   description = NULL,
-  creators = list(list(name = "Anonymous")),
-  keywords = c("Clean Energy Regulator", "carbon markets", "Australia", "ACCU",
-    "Safeguard", "reproducibility"),
+  creators = NULL,
+  keywords = c("Clean Energy Regulator", "Australia", "carbon markets"),
   upload = FALSE,
   sandbox = FALSE,
-  token = Sys.getenv("ZENODO_TOKEN")
+  token = NULL
 )
 }
 \arguments{
-\item{title}{Deposit title. Defaults to a snapshot-date string.}
+\item{title, description}{The deposit's title and description. By default
+they say what the files are and when they were downloaded.}
 
-\item{description}{Free-text description. Defaults to a short
-auto-generated summary of datasets fetched.}
+\item{creators}{Who is making the deposit, as a list of lists: each has a
+\code{name} ("Family name, Given names") and may have an \code{affiliation} and an
+\code{orcid}. Needed for an upload.}
 
-\item{creators}{List of creator records.}
+\item{keywords}{Keywords, as text.}
 
-\item{keywords}{Character vector of keywords.}
+\item{upload}{\code{TRUE} to make the draft. \code{FALSE} (the default) only prepares
+it.}
 
-\item{upload}{Logical. If \code{TRUE}, POSTs to Zenodo.}
+\item{sandbox}{\code{TRUE} to use Zenodo's test site, which has its own accounts
+and tokens.}
 
-\item{sandbox}{Logical. If \code{TRUE}, uses Zenodo Sandbox for tests.}
-
-\item{token}{Zenodo personal access token. Defaults to
-\code{Sys.getenv("ZENODO_TOKEN")}.}
+\item{token}{A Zenodo access token that may write deposits. By default it is
+read from the environment variable \code{ZENODO_TOKEN}, or
+\code{ZENODO_SANDBOX_TOKEN} with \code{sandbox = TRUE}.}
 }
 \value{
-A list with \code{payload}, \code{manifest_path}, and (on upload)
-\code{deposit_id}, \code{doi_prereserve}, \code{url}.
+Invisibly, a list: \code{payload} (what Zenodo is told about the deposit)
+and \code{files}, a data frame with the \code{path} of each file and its \code{name} in
+the deposit. After an upload also \code{deposit_id}, \code{doi} (reserved, and in use
+once you publish) and \code{url}, the address of the draft.
 }
 \description{
-Builds Zenodo-shaped metadata for a data deposit using the
-current \code{\link[=cer_manifest]{cer_manifest()}} and the snapshot pin set via
-\code{\link[=cer_snapshot]{cer_snapshot()}}. Dry run by default; pass \code{upload = TRUE} and
-a token to actually deposit.
+The Regulator overwrites most of its files and keeps no old versions. A copy
+on Zenodo, with its own DOI, lets others repeat an analysis on the same data.
+This collects the files in \code{\link[=cer_manifest]{cer_manifest()}}, together with the manifest, and
+can upload them as a draft.
 }
 \details{
-Because CER data is revised retroactively, Zenodo DOIs are the
-strongest reproducibility artefact available: they freeze the
-exact bytes of the ACCU project register, Safeguard facility
-file, or QCMR workbook at the date of analysis.
+By default nothing is sent: look at the result first. With \code{upload = TRUE} it
+makes a draft on Zenodo. A draft is private and can be deleted. You publish
+it yourself, on Zenodo's website, and that cannot be undone.
+
+The Regulator's files are under CC BY 4.0, which allows this as long as it is
+credited. The description does that.
 }
 \examples{
 \donttest{
-cer_snapshot("2026-04-24")
-cer_deposit_zenodo(
-  title = "CER data snapshot for working paper v1",
-  creators = list(list(name = "Author, A.")),
-  upload = FALSE
-)
+op <- options(cer.cache_dir = tempdir())
+try({
+  cer_accu_contracts()
+  d <- cer_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
+  d$files$name
+})
+options(op)
 }
 }
 \seealso{

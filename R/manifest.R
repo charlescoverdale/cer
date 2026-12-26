@@ -1,92 +1,63 @@
-# Session-level manifest: every fetch appends a row recording URL,
-# SHA-256, timestamp, snapshot pin, and dataset title. Export for
-# paper appendix or Zenodo deposit.
+# The session manifest: which files were used, exactly.
 
-#' @noRd
-.cer_manifest_append <- function(url, file = NA_character_,
-                                  title = NA_character_,
-                                  licence = NA_character_) {
-  sha <- if (!is.na(file) && file.exists(file)) cer_sha256(file) else NA_character_
-  size <- if (!is.na(file) && file.exists(file)) {
-    as.numeric(file.info(file)$size)
-  } else {
-    NA_real_
-  }
-  row <- data.frame(
-    url            = url,
-    title          = title,
-    licence        = licence,
-    sha256         = sha,
-    size_bytes     = size,
-    retrieved      = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
-    snapshot_date  = cer_snapshot_str(),
-    r_version      = as.character(getRversion()),
-    cer_version    = as.character(utils::packageVersion("cer")),
-    stringsAsFactors = FALSE
+# Called by cer_file() each time a data function reads a file.
+cer_manifest_add <- function(file) {
+  .cer_env$manifest[[file$url]] <- data.frame(
+    url = file$url, title = file$title, licence = CER_LICENCE, sha256 = file$sha256,
+    size_bytes = file.size(file$path),
+    retrieved = format(file$retrieved, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+    snapshot_date = cer_snapshot_str(),
+    r_version = as.character(getRversion()),
+    cer_version = as.character(utils::packageVersion("cer"))
   )
-  key <- url
-  existing <- .cer_env$manifest %||% list()
-  existing[[key]] <- row
-  .cer_env$manifest <- existing
-  invisible(row)
+  invisible(NULL)
 }
 
-#' Return the session manifest of fetched CER datasets
+#' The files used in this session
 #'
-#' Every call to a data function appends one row to the session
-#' manifest, recording URL, dataset title, SHA-256 of the cached
-#' file, size, retrieval timestamp, and the snapshot pin set via
-#' [cer_snapshot()]. Duplicate URLs within a session are
-#' deduplicated (last fetch wins).
+#' Every file that a function of this package has read since R was started, or
+#' since [cer_manifest_clear()]. A file read several times is listed once.
 #'
-#' For carbon market research this is the minimum artefact needed
-#' for reproducibility: ACCU project registers and Safeguard
-#' releases change retroactively, so a citation that points to a
-#' URL alone is not enough. The manifest plus SHA-256 fixes the
-#' exact bytes analysed.
+#' The Regulator overwrites most of its files without keeping old versions, so
+#' an address alone does not say which data were used. The SHA-256 digest does:
+#' two files with the same digest are the same file. Keep the files themselves
+#' if you will need them again: [cer_cache_info()] says where they are.
 #'
-#' @param format One of `"df"` (default), `"yaml"`, or `"json"`.
-#' @return A data frame, YAML string, or JSON string.
+#' @param format `"df"` for a data frame (the default), `"yaml"` or `"json"`
+#'   for text. JSON needs the jsonlite package.
+#' @return One row or entry per file: `url`, `title`, `licence`, `sha256`,
+#'   `size_bytes`, `retrieved` (when it was downloaded, in UTC),
+#'   `snapshot_date` (see [cer_snapshot()]), `r_version` and `cer_version`.
 #' @family reproducibility
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(cer.cache_dir = tempdir())
-#' cer_manifest_clear()
-#' cer_snapshot("2026-04-24")
 #' cer_manifest()
-#' options(op)
-#' }
 cer_manifest <- function(format = c("df", "yaml", "json")) {
   format <- match.arg(format)
-  rows <- .cer_env$manifest %||% list()
+  rows <- .cer_env$manifest
   if (length(rows) == 0L) {
-    df <- data.frame(
-      url = character(0), title = character(0),
-      licence = character(0), sha256 = character(0),
-      size_bytes = numeric(0), retrieved = character(0),
-      snapshot_date = character(0), r_version = character(0),
-      cer_version = character(0),
-      stringsAsFactors = FALSE
-    )
+    df <- data.frame(url = character(), title = character(), licence = character(),
+                     sha256 = character(), size_bytes = numeric(), retrieved = character(),
+                     snapshot_date = character(), r_version = character(), cer_version = character())
   } else {
-    df <- do.call(rbind, rows)
-    rownames(df) <- NULL
+    df <- do.call(rbind, unname(rows))
   }
-  if (format == "df") return(df)
-  if (format == "json") {
-    if (!requireNamespace("jsonlite", quietly = TRUE)) {
-      cli::cli_abort("JSON output requires the {.pkg jsonlite} package.")
+  switch(format,
+    df = df,
+    yaml = cer_to_yaml(df),
+    json = {
+      need_package("jsonlite", "The JSON form")
+      as.character(jsonlite::toJSON(df, pretty = TRUE, na = "null", digits = NA))
     }
-    return(jsonlite::toJSON(df, pretty = TRUE, auto_unbox = TRUE,
-                            na = "null"))
-  }
-  cer_to_yaml(df)
+  )
 }
 
-#' Clear the session manifest
+#' Forget the files used so far
 #'
-#' @return Invisibly `NULL`.
+#' Empties [cer_manifest()]. Downloaded files stay where they are: to delete
+#' those, use [cer_clear_cache()].
+#'
+#' @return `NULL`, invisibly.
 #' @family reproducibility
 #' @export
 #' @examples
@@ -96,60 +67,72 @@ cer_manifest_clear <- function() {
   invisible(NULL)
 }
 
-#' Write the session manifest to a file
+#' Save the session manifest
 #'
-#' @param path Output file path. Extension determines format when
-#'   `format = "auto"`.
-#' @param format One of `"auto"`, `"csv"`, `"yaml"`, `"json"`.
-#' @return Invisibly, the absolute path written.
+#' @param path The file to write. It is replaced if it exists.
+#' @param format `"csv"`, `"yaml"` or `"json"`, or `"auto"` (the default) to go
+#'   by the end of the file name.
+#' @return The full path of the file, invisibly.
 #' @family reproducibility
 #' @export
 #' @examples
-#' \donttest{
-#' p <- tempfile(fileext = ".csv")
-#' cer_manifest_clear()
-#' cer_manifest_write(p)
-#' }
-cer_manifest_write <- function(path,
-                                format = c("auto", "csv", "yaml", "json")) {
+#' path <- tempfile(fileext = ".csv")
+#' cer_manifest_write(path)
+#' unlink(path)
+cer_manifest_write <- function(path, format = c("auto", "csv", "yaml", "json")) {
   format <- match.arg(format)
   if (format == "auto") {
     ext <- tolower(tools::file_ext(path))
-    format <- switch(ext,
-      csv = "csv",
-      yaml = "yaml", yml = "yaml",
-      json = "json",
-      "csv"
-    )
+    format <- switch(ext, csv = "csv", yaml = , yml = "yaml", json = "json", {
+      cli::cli_abort(c("Cannot tell the format from {.file {basename(path)}}.",
+                       "i" = "End the name in .csv, .yaml or .json, or use {.arg format}."), call = NULL)
+    })
   }
   if (format == "csv") {
-    utils::write.csv(cer_manifest("df"), path, row.names = FALSE)
-  } else if (format == "yaml") {
-    writeLines(cer_manifest("yaml"), path)
+    utils::write.csv(cer_manifest(), path, row.names = FALSE, na = "")
   } else {
-    writeLines(cer_manifest("json"), path)
+    writeLines(cer_manifest(format), path, useBytes = TRUE)
   }
-  invisible(normalizePath(path, mustWork = FALSE))
+  invisible(normalizePath(path))
 }
 
-#' @noRd
+# Text goes in double quotes, with quotes and backslashes escaped, which is
+# valid YAML whatever it contains.
 cer_to_yaml <- function(df) {
-  if (nrow(df) == 0L) return("# empty manifest\n")
-  entries <- vapply(seq_len(nrow(df)), function(i) {
-    lines <- vapply(names(df), function(k) {
-      v <- df[i, k, drop = TRUE]
-      v <- if (is.na(v)) "null" else {
-        s <- as.character(v)
-        if (grepl("[:#\\-\\[\\]{}!&*]|^ | $", s)) {
-          paste0("\"", gsub("\"", "\\\"", s, fixed = TRUE), "\"")
-        } else {
-          s
-        }
-      }
-      sprintf("  %s: %s", k, v)
-    }, character(1))
-    paste0("- ", sub("^  ", "", lines[1]), "\n",
-           paste(lines[-1], collapse = "\n"))
-  }, character(1))
-  paste(entries, collapse = "\n")
+  if (nrow(df) == 0L) return("[]")
+  value <- function(v) {
+    if (is.na(v)) return("null")
+    if (is.numeric(v)) return(format(v, scientific = FALSE, trim = TRUE))
+    paste0("\"", gsub("([\"\\\\])", "\\\\\\1", v), "\"")
+  }
+  entry <- vapply(seq_len(nrow(df)), function(i) {
+    lines <- paste0(names(df), ": ", vapply(df, function(column) value(column[i]), ""))
+    paste0(rep(c("- ", "  "), c(1L, length(lines) - 1L)), lines, collapse = "\n")
+  }, "")
+  paste(entry, collapse = "\n")
+}
+
+need_package <- function(package, what) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    cli::cli_abort("{what} needs the {.pkg {package}} package.", call = NULL)
+  }
+}
+
+#' SHA-256 digest of a file
+#'
+#' @param file Path of a file.
+#' @return The digest as 64 characters, or `NA` if there is no such file.
+#' @family reproducibility
+#' @export
+#' @examples
+#' path <- tempfile()
+#' writeBin(charToRaw("abc"), path)
+#' cer_sha256(path)
+#' unlink(path)
+cer_sha256 <- function(file) {
+  if (!is.character(file) || length(file) != 1L || is.na(file)) {
+    cli::cli_abort("{.arg file} must be the path of one file.", call = NULL)
+  }
+  if (!file.exists(file)) return(NA_character_)
+  cli::hash_file_sha256(file)
 }

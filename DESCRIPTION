@@ -4,45 +4,41 @@ Version: 0.2.1.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Fetch Australian Clean Energy Regulator data on carbon
-    credits, safeguard mechanism facilities, renewable energy
-    certificates, and greenhouse gas reporting. Provides tidy access
-    to the Australian Carbon Credit Unit (ACCU) Scheme project
-    register, Safeguard Mechanism baselines and covered emissions,
-    Large-scale Renewable Energy Target (LRET) power station
-    accreditations, Small-scale Renewable Energy Scheme (SRES)
-    installation data, the National Greenhouse and Energy Reporting
-    (NGER) scheme, and Quarterly Carbon Market Reports
-    <https://cer.gov.au/markets/reports-and-data>. Includes a
-    post-Chubb ACCU integrity layer (Chubb 2022 Independent Review),
-    Safeguard reform handling (declining industry baselines from
-    July 2023), National Greenhouse and Energy Reporting scope
-    discipline (Scope 1 / Scope 2 market vs location / Climate
-    Active), reconciliation against the Quarterly Carbon Market
-    Report, and reproducibility helpers (snapshot pinning,
-    SHA-256 cache integrity, session manifest, optional Zenodo
-    deposit). Data is published by the Clean Energy Regulator
-    under a Creative Commons Attribution 4.0 International licence.
-Depends: R (>= 4.1.0)
+Description: Downloads data published by the Australian Clean Energy
+    Regulator <https://cer.gov.au/markets/reports-and-data> and returns
+    data frames with numbers and dates converted. Covers the project and
+    contract registers of the Australian Carbon Credit Unit (ACCU)
+    Scheme, the baselines and covered emissions of Safeguard Mechanism
+    facilities, corporate and electricity sector emissions from the
+    National Greenhouse and Energy Reporting (NGER) scheme, accredited
+    renewable power stations, small-scale installations by postcode, and
+    the workbooks behind the Quarterly Carbon Market Report. Also gives
+    the laws behind each ACCU method, the Safeguard Mechanism's default
+    emissions intensities, a check of totals against the Regulator's own,
+    and a record of the files used. The data are licensed under Creative
+    Commons Attribution 4.0 International.
 License: MIT + file LICENSE
-Encoding: UTF-8
-Language: en-US
-Roxygen: list(markdown = TRUE)
+URL: https://charlescoverdale.github.io/cer/, https://github.com/charlescoverdale/cer
+BugReports: https://github.com/charlescoverdale/cer/issues
+Depends:
+    R (>= 4.1.0)
 Imports:
     cli (>= 3.6.0),
-    httr2 (>= 1.0.0),
+    httr2 (>= 1.2.2),
     readxl (>= 1.4.0),
+    stats,
     tools,
     utils
 Suggests:
-    digest,
     jsonlite,
     knitr,
-    openssl,
     rmarkdown,
-    testthat (>= 3.0.0)
-Config/testthat/edition: 3
-VignetteBuilder: knitr
-URL: https://charlescoverdale.github.io/cer/, https://github.com/charlescoverdale/cer
-BugReports: https://github.com/charlescoverdale/cer/issues
+    testthat (>= 3.2.0),
+    withr
+VignetteBuilder:
+    knitr
 Config/roxygen2/version: 8.1.0
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-US
+Roxygen: list(markdown = TRUE)

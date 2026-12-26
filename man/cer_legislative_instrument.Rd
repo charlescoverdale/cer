@@ -2,32 +2,30 @@
 % Please edit documentation in R/legislative.R
 \name{cer_legislative_instrument}
 \alias{cer_legislative_instrument}
-\title{Build a Federal Register of Legislation URL}
+\title{Address of a law on the Federal Register of Legislation}
 \usage{
 cer_legislative_instrument(instrument)
 }
 \arguments{
-\item{instrument}{Character identifier (e.g. \code{"F2024L01292"}).
-Case-insensitive.}
+\item{instrument}{The number, such as \code{"F2024L01473"}. An instrument has an
+L, a compilation of one a C, and an Act is like \code{"C2011A00101"}.}
 }
 \value{
-A length-1 character URL string.
+The address of its newest text.
 }
 \description{
-Given a Legislative Instrument identifier (e.g. \code{"F2024L01292"}
-for the Environmental Plantings 2024 method), return the stable
-URL on the Federal Register of Legislation. This is the
-authoritative source of truth for ACCU methods, Safeguard Rule
-amendments, and NGER Determinations.
+Builds the address of a law from its number there. Methods of the ACCU
+Scheme, the Safeguard Rule and the NGER determinations are all on the
+Register. For a method, \code{\link[=cer_method_determination]{cer_method_determination()}} finds the number too.
+}
+\details{
+The number is not looked up, only checked for its form, and the Register
+opens a page even for a number that does not exist. Follow the link and read
+the title.
 }
 \examples{
-cer_legislative_instrument("F2024L01292")
-cer_legislative_instrument("F2015L00398")
-}
-\references{
-Commonwealth of Australia. \emph{Legislation Act 2003} establishes
-the Federal Register of Legislation as the authoritative
-source for Legislative Instruments.
+# Reforestation by Environmental or Mallee Plantings (FullCAM), 2024
+cer_legislative_instrument("F2024L01473")
 }
 \seealso{
 Other reproducibility:

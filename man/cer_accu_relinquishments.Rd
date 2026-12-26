@@ -2,28 +2,30 @@
 % Please edit documentation in R/accu.R
 \name{cer_accu_relinquishments}
 \alias{cer_accu_relinquishments}
-\title{ACCU relinquishments by project}
+\title{ACCUs handed back by each project}
 \source{
-Clean Energy Regulator ACCU project register (CC BY 4.0).
+Clean Energy Regulator, ACCU project and contract register,
+\url{https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register}.
+Licensed under CC BY 4.0.
 }
 \usage{
 cer_accu_relinquishments(project_id = NULL)
 }
 \arguments{
-\item{project_id}{Optional character vector of project IDs.}
+\item{project_id}{Project identifiers, or \code{NULL} for every project.}
 }
 \value{
-A \code{cer_tbl} with one row per project with
-\code{accus_relinquished > 0}.
+The same columns as \code{\link[=cer_accu_issuances]{cer_accu_issuances()}}, for projects with
+\code{accus_relinquished} above zero.
 }
 \description{
-Returns projects with non-zero ACCU relinquishments. Useful for
-tracking voluntary cancellations and compliance obligations.
+Projects that have relinquished ACCUs, for example after a reversal of
+stored carbon or because too many were issued.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-cer_accu_relinquishments()
+try(cer_accu_relinquishments())
 options(op)
 }
 }

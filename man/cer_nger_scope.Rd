@@ -2,51 +2,70 @@
 % Please edit documentation in R/nger_scope.R
 \name{cer_nger_scope}
 \alias{cer_nger_scope}
-\title{Select NGER columns by scope with explicit errors}
+\title{Choose a scope of emissions}
+\source{
+Clean Energy Regulator, NGER reporting data and registers,
+\url{https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers}.
+}
 \usage{
 cer_nger_scope(
   x,
-  scope = c("1_plus_2", "1", "2_market", "2_location"),
+  scope = c("1_plus_2", "1", "2_location", "2_market"),
   col_pattern = NULL
 )
 }
 \arguments{
-\item{x}{A \code{cer_tbl} or data frame from \code{\link[=cer_nger_corporate]{cer_nger_corporate()}}.}
+\item{x}{A table from \code{\link[=cer_nger_corporate]{cer_nger_corporate()}} or \code{\link[=cer_nger_electricity]{cer_nger_electricity()}}.}
 
-\item{scope}{One of \code{"1_plus_2"} (default), \code{"1"}, \code{"2_market"},
-or \code{"2_location"}.}
+\item{scope}{\code{"1_plus_2"} (the default, with location-based scope 2), \code{"1"},
+\code{"2_location"} or \code{"2_market"}. The last is for companies only.}
 
-\item{col_pattern}{Optional regex override for the target column.}
+\item{col_pattern}{For a table from elsewhere: a regular expression that
+matches the name of the one column to use. Say what it holds with \code{scope},
+or the \code{scope} column will be missing.}
 }
 \value{
-A data frame with an \code{emissions_t_co2e} column populated
-by the requested scope and a \code{scope} column recording which
-scope was selected.
+\code{x} as a data frame, with \code{emissions_t_co2e} (tonnes of carbon dioxide
+equivalent), \code{scope} and \code{scope_source_column} added, and
+\code{market_based_coverage} for \code{"2_market"}.
 }
 \description{
-Given an NGER corporate-level data frame from
-\code{\link[=cer_nger_corporate]{cer_nger_corporate()}}, select the requested scope columns and
-error if they are not present. Avoids the silent-misaggregation
-failure mode where a user sums a column that is actually Scope
-1+2 combined when they intended Scope 1 only.
+Adds one column, \code{emissions_t_co2e}, with the scope you ask for, and says in
+the table which scope it is. This is to avoid adding up the wrong one.
 }
 \details{
-Column-name detection is heuristic because NGER renames columns
-year to year. Pass \code{col_pattern} to override.
+\itemize{
+\item \strong{Scope 1} is what a company or facility emits itself.
+\item \strong{Scope 2} is what was emitted to make the electricity, heat or steam it
+bought. The \emph{location-based} figure uses the average for the state's grid,
+and every reporter has to give it. The \emph{market-based} figure takes account
+of contracts and certificates for renewable electricity. It is voluntary,
+has been published since 2023-24, and few companies give it.
 }
+}
+\section{Market-based figures}{
+
+These are in a file of their own, which is downloaded and matched on
+the company's number. Companies that did not report one are missing, not
+zero. A company may have used the method for only some of its facilities.
+\code{market_based_coverage} gives the Regulator's note on that, so check it before
+comparing the two methods.
+}
+
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
 try({
   x <- cer_nger_corporate(2025)
-  cer_nger_scope(x, scope = "1")
+  sum(cer_nger_scope(x, "1")$emissions_t_co2e)
+  market <- cer_nger_scope(x, "2_market")
+  sum(!is.na(market$emissions_t_co2e))
 })
 options(op)
 }
 }
 \seealso{
 Other nger:
-\code{\link[=cer_nger_climate_active]{cer_nger_climate_active()}},
 \code{\link[=cer_nger_corporate]{cer_nger_corporate()}},
 \code{\link[=cer_nger_electricity]{cer_nger_electricity()}}
 }

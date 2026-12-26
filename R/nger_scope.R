@@ -1,29 +1,36 @@
-# NGER scope discipline helpers.
-#
-# Scope confusion is the most common error in Australian emissions
-# reporting. NGER publishes Scope 1 + Scope 2 at corporate level,
-# but only Scope 1 at facility level (for the electricity sector).
-# Climate Active, TCFD, and SBTi require scope-explicit reporting.
+# Choosing a scope from NGER tables.
 
-#' Select NGER columns by scope with explicit errors
+#' Choose a scope of emissions
 #'
-#' Given an NGER corporate-level data frame from
-#' [cer_nger_corporate()], select the requested scope columns and
-#' error if they are not present. Avoids the silent-misaggregation
-#' failure mode where a user sums a column that is actually Scope
-#' 1+2 combined when they intended Scope 1 only.
+#' Adds one column, `emissions_t_co2e`, with the scope you ask for, and says in
+#' the table which scope it is. This is to avoid adding up the wrong one.
 #'
-#' Column-name detection is heuristic because NGER renames columns
-#' year to year. Pass `col_pattern` to override.
+#' * **Scope 1** is what a company or facility emits itself.
+#' * **Scope 2** is what was emitted to make the electricity, heat or steam it
+#'   bought. The *location-based* figure uses the average for the state's grid,
+#'   and every reporter has to give it. The *market-based* figure takes account
+#'   of contracts and certificates for renewable electricity. It is voluntary,
+#'   has been published since 2023-24, and few companies give it.
 #'
-#' @param x A `cer_tbl` or data frame from [cer_nger_corporate()].
-#' @param scope One of `"1_plus_2"` (default), `"1"`, `"2_market"`,
-#'   or `"2_location"`.
-#' @param col_pattern Optional regex override for the target column.
+#' @section Market-based figures:
+#' These are in a file of their own, which is downloaded and matched on
+#' the company's number. Companies that did not report one are missing, not
+#' zero. A company may have used the method for only some of its facilities.
+#' `market_based_coverage` gives the Regulator's note on that, so check it before
+#' comparing the two methods.
 #'
-#' @return A data frame with an `emissions_t_co2e` column populated
-#'   by the requested scope and a `scope` column recording which
-#'   scope was selected.
+#' @param x A table from [cer_nger_corporate()] or [cer_nger_electricity()].
+#' @param scope `"1_plus_2"` (the default, with location-based scope 2), `"1"`,
+#'   `"2_location"` or `"2_market"`. The last is for companies only.
+#' @param col_pattern For a table from elsewhere: a regular expression that
+#'   matches the name of the one column to use. Say what it holds with `scope`,
+#'   or the `scope` column will be missing.
+#'
+#' @return `x` as a data frame, with `emissions_t_co2e` (tonnes of carbon dioxide
+#'   equivalent), `scope` and `scope_source_column` added, and
+#'   `market_based_coverage` for `"2_market"`.
+#' @source Clean Energy Regulator, NGER reporting data and registers,
+#'   <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
 #' @family nger
 #' @export
 #' @examples
@@ -31,98 +38,80 @@
 #' op <- options(cer.cache_dir = tempdir())
 #' try({
 #'   x <- cer_nger_corporate(2025)
-#'   cer_nger_scope(x, scope = "1")
+#'   sum(cer_nger_scope(x, "1")$emissions_t_co2e)
+#'   market <- cer_nger_scope(x, "2_market")
+#'   sum(!is.na(market$emissions_t_co2e))
 #' })
 #' options(op)
 #' }
-cer_nger_scope <- function(x,
-                            scope = c("1_plus_2", "1",
-                                      "2_market", "2_location"),
-                            col_pattern = NULL) {
+cer_nger_scope <- function(x, scope = c("1_plus_2", "1", "2_location", "2_market"), col_pattern = NULL) {
+  scope_given <- !missing(scope)
   scope <- match.arg(scope)
-  df <- as.data.frame(x, stringsAsFactors = FALSE)
-  if (is.null(col_pattern)) {
-    col_pattern <- switch(scope,
-      `1_plus_2`    = "scope.?1.?(and|[+]).?2|scope_1_2|total.?emissions",
-      `1`           = "scope.?1(?!.?2)",
-      `2_market`    = "scope.?2.?market|scope_2_market",
-      `2_location`  = "scope.?2.?location|scope_2_location|scope.?2(?!.?market)"
-    )
+  if (!is.data.frame(x)) {
+    cli::cli_abort("{.arg x} must be a table from {.fn cer_nger_corporate} or {.fn cer_nger_electricity}.", call = NULL)
   }
-  # Try Perl-regex; fall back if cer renames don't use the markers.
-  hit <- suppressWarnings(
-    grep(col_pattern, names(df), perl = TRUE, ignore.case = TRUE,
-         value = TRUE)
-  )
-  if (length(hit) == 0L) {
-    cli::cli_abort(c(
-      "Could not find a column for scope {.val {scope}}.",
-      "i" = "NGER column names drift year-to-year; pass {.arg col_pattern}.",
-      "i" = "Available columns: {.val {head(names(df), 20L)}}"
-    ))
+  df <- as.data.frame(x)
+  class(df) <- "data.frame"
+  one <- "total_scope_1_emissions_t_co2_e"
+  two <- "total_scope_2_emissions_t_co2_e"
+  if (!is.null(col_pattern)) {
+    used <- grep(col_pattern, names(df), value = TRUE, ignore.case = TRUE)
+    if (length(used) != 1L) {
+      cli::cli_abort(c("{.arg col_pattern} must match one column of {.arg x}, not {length(used)}.",
+                       "i" = "The columns are {.val {names(df)}}."), call = NULL)
+    }
+    value <- df[[used]]
+  } else if (scope == "2_market") {
+    market <- nger_market(df)
+    df$market_based_coverage <- market$coverage
+    value <- market$emissions
+    used <- "total_market_based_scope_2_emissions_t_co2_e"
+  } else {
+    used <- switch(scope, "1" = one, "2_location" = two, "1_plus_2" = c(one, two))
+    if (!all(used %in% names(df))) {
+      cli::cli_abort(c("{.arg x} has no column {.val {setdiff(used, names(df))}}.",
+                       "i" = "For a table that is not from this package, use {.arg col_pattern}."), call = NULL)
+    }
+    value <- Reduce(`+`, df[used])
   }
-  df$emissions_t_co2e <- suppressWarnings(as.numeric(df[[hit[1L]]]))
-  df$scope <- scope
-  df$scope_source_column <- hit[1L]
+  if (!is.numeric(value)) {
+    cli::cli_abort("Column {.val {used}} does not hold numbers.", call = NULL)
+  }
+  df$emissions_t_co2e <- value
+  df$scope <- rep(if (is.null(col_pattern) || scope_given) scope else NA_character_, nrow(df))
+  df$scope_source_column <- rep(paste(used, collapse = " + "), nrow(df))
   df
 }
 
-#' Translate NGER scope columns to Climate Active categories
-#'
-#' Climate Active (Australia's voluntary carbon-neutral certification)
-#' uses a Scope 1 / Scope 2 (market-based and location-based) /
-#' Scope 3 taxonomy. NGER publishes Scope 1 and Scope 2 only (Scope 3
-#' is not NGER-reportable). This helper renames columns so an NGER
-#' output flows into a Climate Active inventory template.
-#'
-#' @param x A `cer_tbl` or data frame from [cer_nger_corporate()].
-#'
-#' @return A data frame with Climate Active-style columns:
-#'   `operational_scope_1_t_co2e`, `operational_scope_2_location_t_co2e`,
-#'   `operational_scope_2_market_t_co2e`.
-#'
-#' @references
-#' Department of Climate Change, Energy, the Environment and Water
-#'   (annual). \emph{Climate Active Carbon Neutral Standard for
-#'   Organisations}. Commonwealth of Australia.
-#'
-#' Greenhouse Gas Protocol (2004). \emph{A Corporate Accounting and
-#'   Reporting Standard (Revised Edition)}. World Resources Institute.
-#'
-#' @family nger
-#' @export
-#' @examples
-#' \donttest{
-#' op <- options(cer.cache_dir = tempdir())
-#' try({
-#'   x <- cer_nger_corporate(2025)
-#'   cer_nger_climate_active(x)
-#' })
-#' options(op)
-#' }
-cer_nger_climate_active <- function(x) {
-  df <- as.data.frame(x, stringsAsFactors = FALSE)
-
-  rename_if <- function(df, old, new) {
-    i <- which(names(df) == old)
-    if (length(i) > 0L) names(df)[i] <- new
-    df
+# The market-based figure for each company in `df`, from the CER's separate file.
+nger_market <- function(df) {
+  if (!all(c("organisation_name", "identifying_details", "financial_year") %in% names(df))) {
+    cli::cli_abort("Market-based emissions are published for companies only. {.arg x} must be from {.fn cer_nger_corporate}.",
+                   call = NULL)
   }
-
-  # Attempt heuristic rename on the most common NGER column shapes.
-  scope1_col  <- grep("^scope_1(?!.*2)", names(df), perl = TRUE, value = TRUE)
-  scope2m_col <- grep("scope.?2.?market",   names(df), perl = TRUE, value = TRUE)
-  scope2l_col <- grep("scope.?2.?location", names(df), perl = TRUE, value = TRUE)
-
-  if (length(scope1_col) > 0L) {
-    df <- rename_if(df, scope1_col[1L], "operational_scope_1_t_co2e")
+  out <- data.frame(emissions = rep(NA_real_, nrow(df)), coverage = rep(NA_character_, nrow(df)))
+  for (fy in unique(df$financial_year)) {
+    if (as.integer(substr(fy, 1L, 4L)) < 2023L) {
+      cli::cli_abort("Market-based emissions have been published since 2023-24, so there are none for {fy}.", call = NULL)
+    }
+    title <- paste("NGER market-based scope 2 data,", fy)
+    file <- yearly_file("market", fy)
+    market <- cer_read(file, header = "^Organisation name$")
+    figure <- cer_need(market, "total_market_based_scope_2_emissions_t_co2_e", title)
+    # The heading of this column changes every year. It is the only other one.
+    coverage <- setdiff(names(market), c("organisation_name", "identifying_details",
+                                         "total_market_based_scope_2_emissions_t_co2_e"))
+    here <- which(df$financial_year == fy)
+    row <- match(df$identifying_details[here], nger_id(cer_need(market, "identifying_details", title)))
+    lost <- setdiff(seq_len(nrow(market)), row)
+    if (length(lost) > 0L && nrow(df[here, ]) > 300L) {
+      cli::cli_warn("{length(lost)} compan{?y/ies} in {title} {?is/are} not in the main table: {.val {market$organisation_name[lost]}}.")
+    }
+    out$emissions[here] <- cer_number(figure, "market-based emissions")[row]
+    if (length(coverage) == 1L) out$coverage[here] <- market[[coverage]][row]
   }
-  if (length(scope2m_col) > 0L) {
-    df <- rename_if(df, scope2m_col[1L], "operational_scope_2_market_t_co2e")
-  }
-  if (length(scope2l_col) > 0L) {
-    df <- rename_if(df, scope2l_col[1L], "operational_scope_2_location_t_co2e")
-  }
-  df$climate_active_ready <- TRUE
-  df
+  out
 }
+
+# Company numbers are written with and without spaces.
+nger_id <- function(x) gsub(" ", "", x, fixed = TRUE)

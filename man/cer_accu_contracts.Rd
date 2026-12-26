@@ -2,29 +2,36 @@
 % Please edit documentation in R/accu.R
 \name{cer_accu_contracts}
 \alias{cer_accu_contracts}
-\title{ACCU Carbon Abatement Contract register}
+\title{Carbon abatement contract register}
 \source{
-Clean Energy Regulator Carbon Abatement Contract register
-(CC BY 4.0).
+Clean Energy Regulator, ACCU project and contract register,
+\url{https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register}.
+Licensed under CC BY 4.0.
 }
 \usage{
 cer_accu_contracts(auction = NULL)
 }
 \arguments{
-\item{auction}{Optional character vector of auction identifiers
-(e.g. \code{"ERF Auction 18"}).}
+\item{auction}{Auctions to keep, by the month they were held: \code{"2023-03"},
+\code{"Mar-23"} or \code{"March 2023"}. The register gives no auction numbers.
+\code{NULL} keeps everything.}
 }
 \value{
-A \code{cer_tbl} with one row per contract.
+A \link[=print.cer_tbl]{cer_tbl} with one row per contract. Volumes are in ACCUs and
+periods in years. \code{auction_date} is the first of the month, since the
+register gives only the month.
 }
 \description{
-Government purchase contracts under Emissions Reduction Fund
-auctions administered by the CER.
+The Commonwealth's contracts to buy ACCUs, from the auctions held since
+April 2015.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-cer_accu_contracts()
+try({
+  k <- cer_accu_contracts(auction = "2023-03")
+  sum(k$original_volume_of_abatement_committed_under_contract)
+})
 options(op)
 }
 }

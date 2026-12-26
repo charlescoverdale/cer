@@ -2,9 +2,9 @@
 % Please edit documentation in R/qcmr.R
 \name{cer_qcmr}
 \alias{cer_qcmr}
-\title{Quarterly Carbon Market Report data workbook}
+\title{Data behind the Quarterly Carbon Market Report}
 \source{
-Clean Energy Regulator, Quarterly Carbon Market Reports:
+Clean Energy Regulator, Quarterly Carbon Market Reports,
 \url{https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports}.
 Licensed under CC BY 4.0.
 }
@@ -12,42 +12,42 @@ Licensed under CC BY 4.0.
 cer_qcmr(quarter = "latest", sheet = "Contents")
 }
 \arguments{
-\item{quarter}{Character. Quarter identifier in \code{"YYYYqN"} form
-(e.g. \code{"2025q4"} for the December 2025 quarter). Defaults to
-\code{"latest"}, which resolves to the most recent release.}
+\item{quarter}{\code{"latest"} (the default), or a quarter such as \code{"2025q4"} or
+\code{"2025-Q4"}. Workbooks begin with the December quarter of 2023. Earlier
+reports are PDFs only, but the figures in a workbook go back many years.}
 
-\item{sheet}{Sheet name or integer index. The CER QCMR workbook
-contains a \code{Contents} sheet (default) plus one sheet per
-figure (e.g. \code{"Figure 1.1"}, \code{"Figure 3.14"}). Pass a figure
-name to extract that figure's data.}
+\item{sheet}{\code{"Contents"} (the default) for the list of figures, or a figure:
+\code{"Figure 1.1"} or \code{"1.1"}.}
 }
 \value{
-A \code{cer_tbl} with the requested sheet's contents.
+A \link[=print.cer_tbl]{cer_tbl}. The list of figures has \code{figure}, \code{title}
+and \code{section}. A figure has the columns of its sheet, usually \code{year} and
+\code{quarter} and then one for each category, in lower case with underscores.
+The text printed under a table is in the attribute \code{"notes"}.
+
+Small numbers that the Regulator gives only as, say, "<0.1" are missing, and
+a warning says how many there are. Some figures are only a picture, mostly
+those of prices, because the Regulator may not publish the numbers. These
+stop with an error that says so.
 }
 \description{
-Aggregate carbon market statistics from the CER's Quarterly
-Carbon Market Report, including ACCU issuances, LGC creations,
-STC volumes, unit surrenders, and Safeguard Mechanism
-developments.
+The Regulator's quarterly report on Australia's carbon and renewable energy
+markets comes with a workbook that holds the numbers behind its figures. This
+reads one figure, or the list of figures.
+}
+\details{
+Figure numbers change from one report to the next. Find a figure by its title
+in the list, not by a number used before.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
 try({
-  # Contents sheet lists all available figures
-  toc <- cer_qcmr("latest")
-  head(toc)
-  # Fetch a specific figure
-  fig <- cer_qcmr("latest", sheet = "Figure 1.1")
+  figures <- cer_qcmr("2025q4")
+  figures[grepl("holdings", figures$title), ]
+  cer_qcmr("2025q4", "Figure 1.1")
 })
 options(op)
 }
-}
-\references{
-Clean Energy Regulator (quarterly). \emph{Quarterly Carbon
-Market Report}. Methodology notes accompany each release.
-
-Clean Energy Regulator (2024). \emph{Carbon Market Indicators:
-methodology and data dictionary}.
 }
 \concept{qcmr}

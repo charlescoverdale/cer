@@ -2,38 +2,31 @@
 % Please edit documentation in R/manifest.R
 \name{cer_manifest}
 \alias{cer_manifest}
-\title{Return the session manifest of fetched CER datasets}
+\title{The files used in this session}
 \usage{
 cer_manifest(format = c("df", "yaml", "json"))
 }
 \arguments{
-\item{format}{One of \code{"df"} (default), \code{"yaml"}, or \code{"json"}.}
+\item{format}{\code{"df"} for a data frame (the default), \code{"yaml"} or \code{"json"}
+for text. JSON needs the jsonlite package.}
 }
 \value{
-A data frame, YAML string, or JSON string.
+One row or entry per file: \code{url}, \code{title}, \code{licence}, \code{sha256},
+\code{size_bytes}, \code{retrieved} (when it was downloaded, in UTC),
+\code{snapshot_date} (see \code{\link[=cer_snapshot]{cer_snapshot()}}), \code{r_version} and \code{cer_version}.
 }
 \description{
-Every call to a data function appends one row to the session
-manifest, recording URL, dataset title, SHA-256 of the cached
-file, size, retrieval timestamp, and the snapshot pin set via
-\code{\link[=cer_snapshot]{cer_snapshot()}}. Duplicate URLs within a session are
-deduplicated (last fetch wins).
+Every file that a function of this package has read since R was started, or
+since \code{\link[=cer_manifest_clear]{cer_manifest_clear()}}. A file read several times is listed once.
 }
 \details{
-For carbon market research this is the minimum artefact needed
-for reproducibility: ACCU project registers and Safeguard
-releases change retroactively, so a citation that points to a
-URL alone is not enough. The manifest plus SHA-256 fixes the
-exact bytes analysed.
+The Regulator overwrites most of its files without keeping old versions, so
+an address alone does not say which data were used. The SHA-256 digest does:
+two files with the same digest are the same file. Keep the files themselves
+if you will need them again: \code{\link[=cer_cache_info]{cer_cache_info()}} says where they are.
 }
 \examples{
-\donttest{
-op <- options(cer.cache_dir = tempdir())
-cer_manifest_clear()
-cer_snapshot("2026-04-24")
 cer_manifest()
-options(op)
-}
 }
 \seealso{
 Other reproducibility:

@@ -2,31 +2,27 @@
 % Please edit documentation in R/snapshot.R
 \name{cer_snapshot}
 \alias{cer_snapshot}
-\title{Pin or inspect the session snapshot date}
+\title{Label a session with a date}
 \usage{
 cer_snapshot(date)
 }
 \arguments{
-\item{date}{ISO \code{"YYYY-MM-DD"} character, \code{Date}, or \code{POSIXct}.
-Pass \code{NULL} to clear.}
+\item{date}{A date, or text such as \code{"2026-04-24"}. \code{NULL} removes it. Leave
+it out to see the date set.}
 }
 \value{
-Invisibly, the new pinned date (as \code{Date}), or \code{NULL}.
+The date, or \code{NULL} if there is none. Invisibly when setting it.
 }
 \description{
-Call once at the top of an analysis script to declare the vintage
-of CER data you intend to use. Every subsequent \verb{cer_*} fetch
-records this date in the \code{cer_tbl} provenance header, in
-\code{\link[=cer_manifest]{cer_manifest()}} entries, and in \code{\link[=cer_cite]{cer_cite()}} output.
+Records a date that is then written into the header of every table, into
+\code{\link[=cer_manifest]{cer_manifest()}} and into \code{\link[=cer_cite]{cer_cite()}}. Use it to say which edition of the
+data an analysis is meant to be based on.
 }
 \details{
-This matters more for CER data than for most government data:
-projects relinquish ACCUs retroactively, the CER transfers
-projects between proponents, methods are reclassified (e.g.
-post-Chubb-Review status changes), and the Quarterly Carbon
-Market Report occasionally restates prior quarters. A snapshot
-pin is the minimum evidence a reviewer needs to verify a
-published carbon-market claim.
+It is only a label. It does not fetch the data as they were on that date:
+the Regulator does not publish old versions of most files. To be able to
+repeat an analysis, keep the files (see \code{\link[=cer_cache_info]{cer_cache_info()}}) and the
+manifest.
 }
 \examples{
 cer_snapshot("2026-04-24")

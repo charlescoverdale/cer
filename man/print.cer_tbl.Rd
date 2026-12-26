@@ -7,21 +7,20 @@
 \method{print}{cer_tbl}(x, ...)
 }
 \arguments{
-\item{x}{A \code{cer_tbl} object.}
+\item{x}{A \code{cer_tbl}.}
 
-\item{...}{Passed to the next method.}
+\item{...}{Passed on to the method for data frames.}
 }
 \value{
-Invisibly returns \code{x}.
+\code{x}, invisibly.
 }
 \description{
-Prints a provenance header (title, source URL, licence,
-retrieval time, dimensions) followed by the data frame.
+The package's functions return data frames of class \code{cer_tbl}, which print
+with where the data came from: the address of the file, its licence, when it
+was downloaded and the start of its SHA-256 digest. In every other way they
+are ordinary data frames. A selection of rows keeps the header; most other
+operations drop it.
 }
 \examples{
-x <- data.frame(project_id = "ERF123", accus_issued = 4200)
-x <- structure(x, cer_title = "Demo", cer_source = "https://cer.gov.au",
-               cer_licence = "CC BY 4.0", cer_retrieved = Sys.time(),
-               class = c("cer_tbl", "data.frame"))
-print(x)
+cer_accu_methods(in_force = TRUE)[1:3, c("method", "year")]
 }

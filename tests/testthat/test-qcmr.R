@@ -1,126 +1,57 @@
-test_that("qcmr_url rejects malformed quarter strings", {
-  skip_if_offline()
-  expect_error(cer:::qcmr_url("2025"))
-  expect_error(cer:::qcmr_url("2025q5"))
-  expect_error(cer:::qcmr_url("Q4 2025"))
+test_that("the newest report that has a workbook is used", {
+  asked <- local_site()
+  x <- quiet(cer_qcmr())
+  expect_match(attr(x, "cer_source"), "september-quarter-2026")
+  expect_true(any(grepl("december-quarter-2026", asked())))
+  expect_equal(nrow(x), 33L)
+  expect_equal(x$title[x$figure == "Figure 1.1"], "Australian carbon credit units (ACCUs) issued by method type")
+  expect_equal(x$section[x$figure == "Figure 2.1"], "Large-scale renewable electricity")
 })
 
-# Offline copy of the site's shape since late November 2026: the reports
-# page links one page per quarter, and each quarter's page links its data
-# workbook (alongside an infographic that also has "qcmr" in its slug).
-qcmr_base <- "https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports"
-
-qcmr_landing_html <- paste0(
-  '<a href="/document/quarterly-carbon-market-report-december-quarter-2021">PDF</a>',
-  '<a href="/markets/reports-and-data/quarterly-carbon-market-reports">All</a>',
-  '<a href="/markets/reports-and-data/quarterly-carbon-market-reports/',
-  'quarterly-carbon-market-report-june-quarter-2026">June 2026</a>',
-  '<a href="/markets/reports-and-data/quarterly-carbon-market-reports/',
-  'quarterly-carbon-market-report-june-quarter-2026/about-report">About</a>',
-  '<a href="/markets/reports-and-data/quarterly-carbon-market-reports/',
-  'quarterly-carbon-market-report-september-quarter-2026">September 2026</a>',
-  '<a href="https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports/',
-  'quarterly-carbon-market-report-december-quarter-2023">December 2023</a>',
-  '<a href="/markets/reports-and-data/quarterly-carbon-market-reports/',
-  'quarterly-carbon-market-report-september-quarter-2022">September 2022</a>'
-)
-
-qcmr_doc_links <- function(...) {
-  paste0(sprintf('<a href="/document/%s">x</a>', c(...)), collapse = "")
-}
-
-qcmr_site <- function(sep_2026 = qcmr_doc_links(
-                        "q3-2026-qcmr-infographic",
-                        "qcmr-data-workbook-september-quarter-2026",
-                        "quarterly-carbon-market-report-september-quarter-2026")) {
-  page <- function(q) paste0(qcmr_base, "/quarterly-carbon-market-report-", q)
-  pages <- list()
-  pages[[qcmr_base]] <- qcmr_landing_html
-  pages[[page("september-quarter-2026")]] <- sep_2026
-  pages[[page("june-quarter-2026")]] <-
-    qcmr_doc_links("qcmr-data-workbook-june-quarter-2026")
-  pages[[page("december-quarter-2023")]] <-
-    qcmr_doc_links("qcmr-data-workbook-december-quarter-2023")
-  pages[[page("september-quarter-2022")]] <- qcmr_doc_links(
-    "qcmr-september-quarter-2022-infographic",
-    "qcmr-september-quarter-2022-data-highlights")
-  function(url) if (url %in% names(pages)) pages[[url]] else NA_character_
-}
-
-test_that("qcmr_report_pages() lists quarter pages newest first", {
-  pages <- qcmr_report_pages(qcmr_landing_html)
-  expect_equal(pages$year, c("2026", "2026", "2023", "2022"))
-  expect_equal(pages$month, c("september", "june", "december", "september"))
-  expect_equal(
-    pages$url[3],
-    paste0(qcmr_base, "/quarterly-carbon-market-report-december-quarter-2023")
-  )
-  expect_equal(nrow(qcmr_report_pages("<p>no links</p>")), 0L)
-})
-
-test_that("qcmr_url('latest') follows the newest quarter page to its workbook", {
-  expect_equal(
-    qcmr_url("latest", fetch = qcmr_site()),
-    "https://cer.gov.au/document/qcmr-data-workbook-september-quarter-2026"
-  )
-})
-
-test_that("qcmr_url('latest') falls back a quarter when the workbook is not up yet", {
-  fetch <- qcmr_site(sep_2026 = qcmr_doc_links("q3-2026-qcmr-infographic"))
-  expect_equal(
-    qcmr_url("latest", fetch = fetch),
-    "https://cer.gov.au/document/qcmr-data-workbook-june-quarter-2026"
-  )
-})
-
-test_that("qcmr_url() finds a named quarter on its own page, not its infographic", {
-  fetch <- qcmr_site()
-  expect_equal(
-    qcmr_url("2023q4", fetch = fetch),
-    "https://cer.gov.au/document/qcmr-data-workbook-december-quarter-2023"
-  )
-  expect_equal(
-    qcmr_url("2022q3", fetch = fetch),
-    "https://cer.gov.au/document/qcmr-september-quarter-2022-data-highlights"
-  )
-  expect_error(
-    qcmr_url("2019q4", fetch = fetch),
-    "No QCMR data workbook found for december quarter 2019"
-  )
-})
-
-test_that("qcmr_url() still uses workbook links on the reports page itself", {
-  landing <- qcmr_doc_links("qcmr-june-quarter-2026-infographic",
-                            "qcmr-data-workbook-june-quarter-2026")
-  fetch <- function(url) {
-    if (identical(url, qcmr_base)) return(landing)
-    stop("fetched a quarter page although the reports page had the link")
+test_that("quarters can be written in several ways, and a missing one is explained", {
+  local_site()
+  for (q in c("2026q3", "2026-Q3", "2026 Q3")) expect_equal(nrow(quiet(cer_qcmr(q))), 33L)
+  expect_error(cer_qcmr("2022q2"), "no workbook for the june quarter of 2022", class = "cer_missing")
+  expect_error(cer_qcmr("2030q1"), "newest report is for the december quarter of 2026")
+  for (bad in list("2026", "2026q5", "Q4 2025", 2026, NA, c("2026q1", "2026q2"))) {
+    expect_error(cer_qcmr(bad), "must be \"latest\" or a quarter")
   }
-  expect_equal(
-    qcmr_url("latest", fetch = fetch),
-    "https://cer.gov.au/document/qcmr-data-workbook-june-quarter-2026"
-  )
-  expect_equal(
-    qcmr_url("2026q2", fetch = fetch),
-    "https://cer.gov.au/document/qcmr-data-workbook-june-quarter-2026"
-  )
 })
 
-test_that("qcmr_url() says when the reports page cannot be loaded", {
-  expect_error(
-    qcmr_url("latest", fetch = function(url) NA_character_),
-    "Could not load the QCMR reports page"
-  )
+test_that("a figure is a table of numbers", {
+  local_site()
+  x <- quiet(cer_qcmr("latest", "Figure 1.1"))
+  expect_equal(names(x)[1:3], c("year", "quarter", "vegetation"))
+  expect_true(all(vapply(as.data.frame(x)[-2L], is.numeric, NA)))
+  last <- x[nrow(x), ]
+  expect_equal(c(last$year, last$vegetation, last$total), c(2026, 5271678, 8243260))
+  # A dash is missing, not zero
+  expect_true(is.na(x$total[x$year == 2012]))
+  expect_equal(cer_qcmr("latest", "1.1")$total, x$total)
+  expect_error(cer_qcmr("latest", "7.7"), "has no sheet \"7.7\"")
 })
 
-test_that("cer_qcmr live fetch", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if(Sys.getenv("CER_LIVE_TESTS") != "true",
-          "Live network tests disabled by default.")
+test_that("small numbers, remarks and pictures are not passed off as data", {
+  local_site()
+  expect_warning(x <- quiet(cer_qcmr("latest", "1.6")), "1 value .* missing")
+  expect_true(is.na(x$accu_project_proponent[x$year == 2025 & x$quarter == "Q3"]))
+  expect_equal(nrow(x), 7L)
+  expect_match(attr(x, "notes")[1L], "^Number of accounts with >0 SMCs.*63")
+  expect_error(cer_qcmr("latest", "1.3"), "only a picture", class = "cer_missing")
+  a <- cer_qcmr("latest", "Figure A.2")
+  expect_equal(a$anzsic[1L], "Oil and gas extraction")
+  expect_equal(sum(a[[4L]]), 200)
+})
 
-  x <- cer_qcmr("latest")
-  expect_s3_class(x, "cer_tbl")
-  expect_gt(nrow(x), 0L)
-  expect_match(qcmr_url("2025q4"), "qcmr-data-workbook-december-quarter-2025$")
+test_that("months written once cover their weeks", {
+  raw <- data.frame(a = c("Figure 9.1 Weeks", "Month", "Jan", NA, "Feb"), b = c(NA, "Week", "1", "2", "3"),
+                    c = c(NA, "Supply", "10", "20", "30"))
+  got <- cer:::qcmr_table(raw, "Figure 9.1")
+  expect_equal(got$table, data.frame(month = c("Jan", "Jan", "Feb"), week = 1:3, supply = c(10, 20, 30)), ignore_attr = TRUE)
+})
+
+test_that("a site that does not answer is reported as such", {
+  local_site(stats::setNames(list(503), cer_report(qcmr_page)))
+  withr::local_options(cer.timeout = 5)
+  expect_error(cer_qcmr(), "Could not look up", class = "cer_failed")
 })

@@ -1,51 +1,45 @@
-# Build inst/extdata/safeguard_teba_facilities.csv from the CER's
-# trade-exposed baseline-adjusted (TEBA) determinations table.
+# Build inst/extdata/safeguard_teba_facilities.csv from the CER's table of
+# trade-exposed baseline-adjusted (TEBA) determinations. One row per
+# determination, as published.
 #
-# One row per determination, as published: a facility can appear more
-# than once when a determination is revoked and replaced. The ERC
-# columns are the emissions reduction contributions the determination
-# sets for each financial year ("-" where it does not apply).
-#
-# Source: https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data
-
-library(readxl)
+# Rscript data-raw/safeguard_teba_facilities.R
 
 devtools::load_all(quiet = TRUE)
 page <- "https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data"
-hits <- cer_scrape_links(page, "trade-exposed-baseline-adjusted-table")
-stopifnot(length(hits) > 0L)
+links <- cer_find_document(page, "trade-exposed-baseline-adjusted-table", "the TEBA table")
+stopifnot(length(links) > 0L)
+file <- cer_file(links[1L], "the TEBA table")
+raw <- cer_read(file, header = "^Facility name$")
+print(names(raw))
 
-# Both renditions on the page are XLSX; take the first that parses.
-path <- tempfile(fileext = ".xlsx")
-download.file(hits[1], path, mode = "wb", quiet = TRUE)
-raw <- as.data.frame(read_excel(path, skip = 3, .name_repair = "minimal"))
-stopifnot("Facility name" %in% names(raw))
-raw <- raw[!is.na(raw[["Facility name"]]), ]
+year <- grep("^[0-9]{4}_[0-9]{4}_erc$", names(raw), value = TRUE)
+short <- sub("^([0-9]{4})_[0-9]{2}([0-9]{2})_erc$", "erc_\\1_\\2", year)
+out <- data.frame(
+  facility_name = raw$facility_name,
+  responsible_emitter = raw$responsible_emitter,
+  start_date = cer_date(raw$start_date),
+  end_date = cer_date(raw$end_date),
+  facility_type = raw$facility_type,
+  decline_rate = cer_number(raw$decline_rate, "decline_rate")
+)
+out[short] <- Map(function(x, n) round(cer_number(x, n), 5), raw[year], year)
+out$status <- tolower(raw$current_or_historical)
+out$historical_reason <- raw$historical_reason
 
-erc <- function(v) {
-  v <- trimws(as.character(v))
-  v[v %in% c("-", "")] <- NA
-  round(as.numeric(v), 4)
+# The factor falls by the decline rate each year, so the columns check each
+# other: in the first year covered it is the previous factor less the rate.
+stopifnot(!anyNA(out$start_date), !anyNA(out$end_date), !anyNA(out$decline_rate),
+          all(out$status %in% c("current", "historical")), identical(short, sort(short)))
+for (i in seq_len(nrow(out))) {
+  first <- as.integer(format(out$start_date[i], "%Y"))
+  last <- as.integer(format(out$end_date[i], "%Y")) - 1L
+  given <- as.integer(substr(short, 5L, 8L))[!is.na(unlist(out[i, short]))]
+  if (!identical(given, seq.int(first, last))) {
+    message("Check ", out$facility_name[i], ": determination covers ", first, " to ", last,
+            ", factors given for ", paste(given, collapse = ", "))
+  }
 }
 
-out <- data.frame(
-  facility_name       = trimws(raw[["Facility name"]]),
-  responsible_emitter = trimws(raw[["Responsible emitter"]]),
-  start_date          = as.Date(raw[["Start date"]]),
-  end_date            = as.Date(raw[["End date"]]),
-  facility_type       = raw[["Facility type"]],
-  decline_rate        = as.numeric(raw[["Decline rate"]]),
-  erc_2023_24         = erc(raw[["2023/2024 ERC"]]),
-  erc_2024_25         = erc(raw[["2024/2025 ERC"]]),
-  erc_2025_26         = erc(raw[["2025/2026 ERC"]]),
-  erc_2026_27         = erc(raw[["2026/2027 ERC"]]),
-  status              = tolower(raw[["Current or historical"]]),
-  historical_reason   = ifelse(raw[["Historical reason"]] %in% c("-", ""),
-                               NA_character_, raw[["Historical reason"]]),
-  stringsAsFactors = FALSE
-)
-stopifnot(!anyNA(out$start_date), !anyNA(out$end_date))
-
-write.csv(out, "inst/extdata/safeguard_teba_facilities.csv",
-          row.names = FALSE, na = "")
-message(nrow(out), " TEBA determinations written")
+utils::write.csv(out, "inst/extdata/safeguard_teba_facilities.csv", row.names = FALSE, na = "")
+bundled_stamp("safeguard_teba_facilities.csv", page, "Safeguard trade-exposed baseline-adjusted (TEBA) facilities", file$sha256)
+message(nrow(out), " determinations, ", sum(out$status == "current"), " current")

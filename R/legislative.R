@@ -1,41 +1,28 @@
-# Federal Register of Legislation URL resolver.
-#
-# Every ACCU method and NGER/Safeguard rule is a Legislative
-# Instrument on the Federal Register of Legislation
-# (legislation.gov.au). The "F<YYYY>L<NNNNN>" identifier is stable
-# and authoritative; CER webpage slugs are not.
-
-#' Build a Federal Register of Legislation URL
+#' Address of a law on the Federal Register of Legislation
 #'
-#' Given a Legislative Instrument identifier (e.g. `"F2024L01292"`
-#' for the Environmental Plantings 2024 method), return the stable
-#' URL on the Federal Register of Legislation. This is the
-#' authoritative source of truth for ACCU methods, Safeguard Rule
-#' amendments, and NGER Determinations.
+#' Builds the address of a law from its number there. Methods of the ACCU
+#' Scheme, the Safeguard Rule and the NGER determinations are all on the
+#' Register. For a method, [cer_method_determination()] finds the number too.
 #'
-#' @param instrument Character identifier (e.g. `"F2024L01292"`).
-#'   Case-insensitive.
+#' The number is not looked up, only checked for its form, and the Register
+#' opens a page even for a number that does not exist. Follow the link and read
+#' the title.
 #'
-#' @return A length-1 character URL string.
+#' @param instrument The number, such as `"F2024L01473"`. An instrument has an
+#'   L, a compilation of one a C, and an Act is like `"C2011A00101"`.
 #'
-#' @references
-#' Commonwealth of Australia. \emph{Legislation Act 2003} establishes
-#'   the Federal Register of Legislation as the authoritative
-#'   source for Legislative Instruments.
-#'
+#' @return The address of its newest text.
 #' @family reproducibility
 #' @export
 #' @examples
-#' cer_legislative_instrument("F2024L01292")
-#' cer_legislative_instrument("F2015L00398")
+#' # Reforestation by Environmental or Mallee Plantings (FullCAM), 2024
+#' cer_legislative_instrument("F2024L01473")
 cer_legislative_instrument <- function(instrument) {
-  stopifnot(is.character(instrument), length(instrument) == 1L)
-  instrument <- toupper(trimws(instrument))
-  if (!grepl("^F[0-9]{4}[LC][0-9]+$", instrument)) {
-    cli::cli_warn(c(
-      "{.val {instrument}} does not match the Legislative Instrument pattern.",
-      "i" = "Expected format like {.val F2024L01292} (F + YYYY + L or C + digits)."
-    ))
+  ok <- is.character(instrument) && length(instrument) == 1L && !is.na(instrument)
+  id <- if (ok) toupper(trimws(instrument))
+  if (!ok || !grepl("^(F[0-9]{4}[LC][0-9]{5}|C[0-9]{4}[AC][0-9]{5})$", id)) {
+    cli::cli_abort(c("{.arg instrument} must be a number from the Federal Register of Legislation.",
+                     "i" = "For example {.val F2024L01473}."), call = NULL)
   }
-  sprintf("https://www.legislation.gov.au/Details/%s", instrument)
+  sprintf("https://www.legislation.gov.au/%s/latest/text", id)
 }

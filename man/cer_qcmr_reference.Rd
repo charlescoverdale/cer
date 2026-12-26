@@ -2,38 +2,52 @@
 % Please edit documentation in R/reconcile.R
 \name{cer_qcmr_reference}
 \alias{cer_qcmr_reference}
-\title{QCMR headline reference totals}
+\title{Headline totals from the Quarterly Carbon Market Report}
+\source{
+Clean Energy Regulator, Quarterly Carbon Market Reports,
+\url{https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports}.
+}
 \usage{
 cer_qcmr_reference(quarter = NULL, measure = NULL)
 }
 \arguments{
-\item{quarter}{Optional character filter (e.g. \code{"2024-Q4"}).}
+\item{quarter}{Quarters to keep, such as \code{"2024-Q4"}. \code{NULL} (the default)
+keeps all of them.}
 
-\item{measure}{Optional character filter (e.g.
-\code{"accu_cumulative_issuances"}).}
+\item{measure}{Series to keep:
+\itemize{
+\item \code{accu_issuances}, \code{accu_cumulative_issuances}: Australian carbon credit
+units (ACCUs) issued;
+\item \code{accu_projects_registered}, \code{accu_cumulative_projects_registered}:
+projects registered under the ACCU Scheme. Projects that have since been
+revoked are left out, so leave out those with the status \code{"revoked"} in
+\code{\link[=cer_accu_projects]{cer_accu_projects()}} before you compare;
+\item \code{safeguard_accu_surrenders}, \code{safeguard_smc_surrenders}: ACCUs and
+Safeguard Mechanism credit units (SMCs) surrendered by Safeguard
+facilities;
+\item \code{lgc_validations}, \code{lgc_cumulative_validations}: large-scale generation
+certificates validated;
+\item \code{sres_solar_installations}, \code{sres_cumulative_solar_installations}:
+small-scale rooftop solar systems installed.
+}}
 }
 \value{
-A \code{cer_tbl} of reference totals.
+A \link[=print.cer_tbl]{cer_tbl} with \code{quarter}, \code{measure}, \code{value},
+\code{unit}, \code{source} (the figure and its column) and \code{note}.
 }
 \description{
-Bundled quarterly Clean Energy Regulator QCMR headline figures
-for cross-validation of live-fetched aggregates.
+Ten series from the workbook behind the Regulator's quarterly report, for
+checking totals that you have worked out from its detailed files. They come
+with the package, so this works without a connection. The header says which
+report they are from. For a newer one, use \code{\link[=cer_qcmr]{cer_qcmr()}}.
 }
 \details{
-Every value is read from the QCMR data workbook by
-\code{data-raw/qcmr_headline_totals.R}, and the \code{source} column names the
-workbook vintage, figure and column. Measures: \code{accu_issuances},
-\code{accu_cumulative_issuances}, \code{accu_projects_registered},
-\code{accu_cumulative_projects_registered}, \code{safeguard_accu_surrenders},
-\code{safeguard_smc_surrenders}, \code{lgc_validations},
-\code{lgc_cumulative_validations}, \code{sres_solar_installations} and
-\code{sres_cumulative_solar_installations}. Cumulative measures are
-running sums of the quarterly figures over the history the workbook
-covers.
+Each \code{cumulative} series is the sum of its quarters from the first one in the
+workbook. The Regulator revises earlier quarters, and these are the figures
+as they stood at the report named in the header.
 }
 \examples{
-cer_qcmr_reference()
-cer_qcmr_reference(quarter = "2024-Q4")
+cer_qcmr_reference("2024-Q4")[, c("measure", "value", "unit")]
 }
 \seealso{
 Other reconciliation:

@@ -2,45 +2,45 @@
 % Please edit documentation in R/interop.R
 \name{cer_to_carbondata}
 \alias{cer_to_carbondata}
-\title{Remap an ACCU project data frame to the carbondata voluntary-
-project schema}
+\title{ACCU projects in the columns of OffsetsDB}
+\source{
+The columns of OffsetsDB are listed at
+\url{https://github.com/carbonplan/offsets-db-data/blob/main/offsets_db_data/models.py}.
+}
 \usage{
 cer_to_carbondata(x)
 }
 \arguments{
-\item{x}{A \code{cer_tbl} from \code{\link[=cer_accu_projects]{cer_accu_projects()}}.}
+\item{x}{Projects from \code{\link[=cer_accu_projects]{cer_accu_projects()}}.}
 }
 \value{
-A data frame with carbondata-style columns:
-\code{project_id}, \code{project_name}, \code{methodology}, \code{project_type},
-\code{country}, \code{registry}, \code{issued_credits_to_date},
-\code{retired_credits_to_date}.
+A data frame with one row per project: \code{project_id}, \code{name},
+\code{registry}, \code{proponent}, \code{project_type}, \code{status}, \code{country}, \code{listed_at}
+(when it was registered), \code{issued} and \code{retired}, and also \code{method_name},
+which OffsetsDB does not have.
+
+\code{retired} is missing. The register does not say which project the ACCUs
+that are surrendered or cancelled came from. ACCUs relinquished are
+something else: they are given back when carbon is lost or was credited by
+mistake.
 }
 \description{
-The \code{carbondata} R package exposes Verra, Gold Standard, ACR,
-and CAR voluntary projects under a unified schema. This function
-renames ACCU register columns to match, so an analyst can
-compare ACCU issuance patterns against international voluntary
-markets on a consistent basis.
+OffsetsDB, by CarbonPlan, puts the projects of the large voluntary carbon
+registries in one table. The function \code{co2_offsets_db()} of the
+\CRANpkg{carbondata} package downloads it. It does not cover Australia. This
+gives the ACCU Scheme's projects the same column names, so that the two can
+be stacked.
 }
 \details{
-Schema mapping is lossy: ACCU-specific fields (Chubb flag,
-permanence period, crediting-period dates) pass through with
-original names.
+The names match but the categories do not: \code{project_type} is the Clean Energy
+Regulator's grouping of methods (\code{"Vegetation"}, \code{"Waste"}), and \code{status} is
+the one from \code{\link[=cer_accu_projects]{cer_accu_projects()}}.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-try({
-  ccy <- cer_accu_projects()
-  carb <- cer_to_carbondata(ccy)
-  head(carb)
-})
+try(head(cer_to_carbondata(cer_accu_projects(state = "NT"))))
 options(op)
 }
-}
-\seealso{
-Other interop:
-\code{\link[=cer_international_comparator]{cer_international_comparator()}}
 }
 \concept{interop}

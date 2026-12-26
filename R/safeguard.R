@@ -1,135 +1,108 @@
-# Safeguard Mechanism + NGER
+# Safeguard Mechanism: yearly facility data, and three tables from the Rule and
+# the CER's website that come with the package.
 
-#' @noRd
-SAFEGUARD_LANDING <- "https://cer.gov.au/markets/reports-and-data/safeguard-data"
+# The names used from 2023-24, and what each was called before. Everything the
+# CER has published since 2016-17 has a place here.
+SAFEGUARD_COLUMNS <- c(
+  facility_name = "^facility_name$",
+  responsible_emitter = "^responsible_emitter$",
+  responsible_emitter_abn_acn = "^responsible_emitter_abn_acn$",
+  state_territory_of_operation = "^state(_territory)?_of_operation$",
+  anzsic = "^anzsic$",
+  type_of_baseline = "^type_of_baseline$",
+  erc = "^erc$",
+  baseline_emissions_number = "^baseline(_emissions)?_number$",
+  covered_emissions = "^(reported_)?covered_emissions$",
+  borrowing_adjustment_amount = "^borrowing_adjustment_amount$",
+  accus_issued = "^(accus|australian_carbon_credit_units)_issued$",
+  accus_deemed_surrendered = "^accus_deemed_surrender(ed)?$",
+  accus_surrendered = "^(accus|australian_carbon_credit_units)_surrendered$",
+  smcs_surrendered = "^smcs_surrendered$",
+  net_emissions_number = "^net_emissions_number$",
+  net_position_number = "^net_position_number$",
+  smcs_issued = "^smcs_issued$",
+  units_relinquished = "^units_relinquished$",
+  mymp_baseline_number = "^(mymp_baseline_number|multi_year_baseline_number_cumulative)$",
+  cumulative_mymp_net_emissions_number =
+    "^(cumulative_mymp_net_emissions_number|mymp_net_emissions_number|multi_year_net_emissions_number_cumulative)$",
+  cumulative_mymp_net_position_number = "^cumulative_mymp_net_position_number$",
+  mymp_start_date = "^multi_year_monitoring_period_start_date",
+  mymp_end_date = "^multi_year_monitoring_period_end_date",
+  excess_emissions_start_date = "^excess_emissions_situation_start_date",
+  excess_emissions_end_date = "^excess_emissions_situation_end_date",
+  ghg_carbon_dioxide = "^ghg_carbon_dioxide$",
+  ghg_methane = "^ghg_methane$",
+  ghg_nitrous_oxide = "^ghg_nitrous_oxide$",
+  ghg_other = "^ghg_other$",
+  notes = "^notes$"
+)
+SAFEGUARD_TEXT <- c("facility_name", "responsible_emitter", "responsible_emitter_abn_acn",
+                    "state_territory_of_operation", "anzsic", "type_of_baseline", "notes")
 
-#' @noRd
-NGER_LANDING <- "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers"
-
-#' @noRd
-safeguard_urls <- function(year) {
-  yr_lo <- year - 1L
-  yr_hi <- year %% 100L
-  yr_label <- sprintf("%d-%02d", yr_lo, yr_hi)
-
-  # CER uses three different URL conventions across years:
-  #   2023-24+: /safeguard-data/<year>-baselines-and-emissions-data/
-  #             -> /document/baselines-and-emissions-table-<year>
-  #                (2023-24 itself: /document/<year>-baselines-and-emissions-table)
-  #   ~2022-23: /safeguard-facility-covered-emissions-data-<year>/
-  #             -> /document/safeguard-facilities-data-<year>
-  #   Pre-2022: /safeguard-facility-reported-emissions-data/safeguard-facility-reported-emissions-<year>/
-  #             -> similar slug inside
-  # Try each subpage, collect /document/ links, filter to data-table
-  # slugs (not explanation letters, not PDFs).
-  subpages <- c(
-    sprintf("%s/%s-baselines-and-emissions-data", SAFEGUARD_LANDING, yr_label),
-    sprintf("https://cer.gov.au/markets/reports-and-data/safeguard-facility-covered-emissions-data-%s", yr_label),
-    sprintf("https://cer.gov.au/markets/reports-and-data/safeguard-facility-reported-emissions-data/safeguard-facility-reported-emissions-%s", yr_label)
-  )
-
-  # Slugs that identify the headline data file (exclude per-facility
-  # "explanation-letter" PDFs and method determinations).
-  table_rx <- paste0(
-    "baselines-and-emissions-table-", yr_label, "|",
-    yr_label, "-baselines-and-emissions-table", "|",
-    "safeguard-facilities-data-", yr_label, "|",
-    "safeguard-facility-data-", yr_label, "|",
-    "safeguard-facility-covered-emissions-", yr_label, "|",
-    "safeguard-facility-reported-emissions-", yr_label
-  )
-
-  hits <- character(0)
-  for (sp in subpages) {
-    hits <- cer_scrape_links(sp, table_rx)
-    if (length(hits) > 0L) break
-  }
-  if (length(hits) == 0L) {
-    cli::cli_abort(c(
-      "No safeguard dataset found for reporting year {yr_lo}-{yr_hi}.",
-      "i" = "The CER landing page is {.url {SAFEGUARD_LANDING}}."
-    ))
-  }
-  # Prefer CSV (`-0` or `-csv` suffix) over XLSX (`-excel` or plain).
-  csv <- hits[grepl("-0$|-csv$", hits)]
-  xlsx <- setdiff(hits, csv)
-  list(csv = if (length(csv) > 0L) csv[1L] else NA_character_,
-       xlsx = if (length(xlsx) > 0L) xlsx[1L] else NA_character_)
-}
-
-#' @noRd
-nger_urls <- function(year, kind = c("corporate", "electricity")) {
-  kind <- match.arg(kind)
-  yr_lo <- year - 1L
-  yr_hi <- year %% 100L
-  yr_label <- sprintf("%d-%02d", yr_lo, yr_hi)
-
-  # Since 2026 each reporting year has its own subpage under the NGER
-  # landing page, and the data files are /document/ links on that page.
-  subpage <- switch(kind,
-    corporate   = sprintf("%s/corporate-emissions-and-energy-data-%s",
-                          NGER_LANDING, yr_label),
-    electricity = sprintf("%s/electricity-sector-emissions-and-generation-data-%s",
-                          NGER_LANDING, yr_label)
-  )
-  pattern <- switch(kind,
-    # Before 2012-13 the corporate file has no "registered-corporation" in
-    # its name. Anchoring on the year keeps out the certificate-holder
-    # files published alongside ("...-liability-transfer-certificate-
-    # holders-2012-13").
-    corporate   = sprintf("greenhouse-and-energy-information-(registered-corporation-)?%s(-0)?$",
-                          yr_label),
-    electricity = sprintf("greenhouse-and-energy-information-designated-generation-facilit(y|ies)-%s",
-                          yr_label)
-  )
-  hits <- cer_scrape_links(subpage, pattern)
-  if (length(hits) == 0L) {
-    cli::cli_abort(c(
-      "No NGER {kind} dataset found for reporting year {yr_lo}-{yr_hi}.",
-      "i" = "Looked on {.url {subpage}}.",
-      "i" = "The CER landing page is {.url {NGER_LANDING}}."
-    ))
-  }
-  # The "-0" document is the CSV rendition; the plain slug is XLSX.
-  csv <- hits[grepl("-0$", hits)]
-  if (length(csv) > 0L) return(csv[1L])
-  hits[1L]
-}
-
-#' Safeguard Mechanism facility-level data
+#' Emissions and baselines of Safeguard facilities
 #'
-#' Covered emissions, baselines, Safeguard Mechanism Credits (SMCs)
-#' issued or surrendered, and abatement information for facilities
-#' above the 100,000 tonne CO2e threshold.
+#' Covered emissions, baseline, credits and net position of each facility under
+#' the Safeguard Mechanism, for one financial year.
 #'
-#' Published annually by the CER on 15 April following each
-#' reporting year. The download URL is resolved dynamically from
-#' the CER's Safeguard landing page, so no slug changes here are
-#' required when new years publish.
+#' @section Comparing years:
+#' Every year has the same columns, so years can be stacked with `rbind()`.
+#' Columns the Regulator did not publish that year are missing throughout. The
+#' mechanism was reformed on 1 July 2023, and `regime` says which side of that
+#' a year is on. Baselines before and after are not comparable: they were set
+#' in different ways, and only the newer ones fall each year. Safeguard
+#' Mechanism Credits (SMCs) did not exist before.
 #'
-#' @param year Integer. Reporting year ending 30 June (e.g. `2025`
-#'   for 2024-25). Defaults to the most recently released year.
+#' @section Adding up covered emissions:
+#' From 2023-24 the table also lists facilities that are not covered that year
+#' but can still earn SMCs. The Regulator leaves them out of its own totals.
+#' Keep the rows where `eligible_only` is `FALSE` to do the same. In 2024-25
+#' that gives its 208 facilities and 132.8 million tonnes; all rows give 133.9.
 #'
-#' @return A `cer_tbl` with one row per facility.
+#' @section Multi-year monitoring periods:
+#' A facility in such a period is held to its baseline over several years
+#' together. In 2017-18 to 2022-23 the Regulator gave no baseline or net
+#' emissions for the single year in that case, so both are missing.
 #'
-#' @source Clean Energy Regulator, Safeguard data:
+#' @param year A financial year, as the year it ends in (`2025`) or as text
+#'   (`"2024-25"`), from 2016-17. `NULL`, the default, gives the newest.
+#'
+#' @return A [cer_tbl][print.cer_tbl] with one row per facility. If the
+#'   operator changed during the year there is a row for each. Amounts are
+#'   tonnes of carbon dioxide equivalent, or units (one unit is one tonne).
+#'   * `facility_name`, `responsible_emitter`, `responsible_emitter_abn_acn`
+#'     (to 2022-23), `state_territory_of_operation`, `anzsic` (industry, from
+#'     2023-24);
+#'   * `type_of_baseline`: to 2022-23, in that year's own words;
+#'   * `erc`: the emissions reduction contribution, the factor by which the
+#'     baseline has been scaled down, from 2023-24;
+#'   * `baseline_emissions_number`, `covered_emissions`,
+#'     `borrowing_adjustment_amount`;
+#'   * `accus_issued`, `accus_deemed_surrendered`, `accus_surrendered`,
+#'     `smcs_surrendered`;
+#'   * `net_emissions_number`: covered emissions plus ACCUs issued, less units
+#'     surrendered or deemed surrendered;
+#'   * `net_position_number`: net emissions less the baseline, so a facility
+#'     above its baseline has a positive number;
+#'   * `smcs_issued`, `units_relinquished`;
+#'   * `mymp_baseline_number`, `cumulative_mymp_net_emissions_number`,
+#'     `cumulative_mymp_net_position_number`, `mymp_start_date`,
+#'     `mymp_end_date`: for multi-year monitoring periods;
+#'   * `excess_emissions_start_date`, `excess_emissions_end_date`: to 2022-23.
+#'     The Regulator now publishes these in a separate table;
+#'   * `ghg_carbon_dioxide`, `ghg_methane`, `ghg_nitrous_oxide`, `ghg_other`:
+#'     covered emissions by gas, from 2023-24;
+#'   * `notes`, `financial_year`;
+#'   * `regime`: `"pre_reform"` or `"post_reform"`;
+#'   * `eligible_only`: `TRUE` for a facility that is listed only because it can
+#'     earn SMCs (section 58B of the Rule), which the Regulator says in `notes`;
+#'   * `teba_declared`: whether the facility is in
+#'     [cer_safeguard_teba_facilities()] for that year.
+#'
+#' @source Clean Energy Regulator, Safeguard data,
 #'   <https://cer.gov.au/markets/reports-and-data/safeguard-data>.
-#'   Licensed under CC BY 4.0.
-#'
-#' @references
-#' Commonwealth of Australia. \emph{National Greenhouse and Energy
-#'   Reporting Act 2007}.
-#'
-#' Commonwealth of Australia. \emph{National Greenhouse and Energy
-#'   Reporting (Safeguard Mechanism) Rule 2015} (as amended).
-#'
-#' Commonwealth of Australia (2023). \emph{Safeguard Mechanism
-#'   (Crediting) Amendment Act 2023}. Introduced declining industry
-#'   baselines (4.9% p.a. nominal) and Safeguard Mechanism Credits
-#'   (SMCs).
-#'
-#' Climate Change Authority (2023). \emph{Review of the Safeguard
-#'   Mechanism}.
+#'   Licensed under CC BY 4.0. The mechanism is set up by the *National
+#'   Greenhouse and Energy Reporting Act 2007* and the *National Greenhouse and
+#'   Energy Reporting (Safeguard Mechanism) Rule 2015*.
 #'
 #' @family safeguard
 #' @export
@@ -137,145 +110,233 @@ nger_urls <- function(year, kind = c("corporate", "electricity")) {
 #' \donttest{
 #' op <- options(cer.cache_dir = tempdir())
 #' try({
-#'   f <- cer_safeguard_facilities(year = 2025)
-#'   head(f)
+#'   s <- cer_safeguard_facilities(2025)
+#'   s <- s[order(-s$covered_emissions), ]
+#'   head(s[c("facility_name", "covered_emissions", "baseline_emissions_number")])
 #' })
 #' options(op)
 #' }
-cer_safeguard_facilities <- function(year = 2025) {
-  stopifnot(is.numeric(year), length(year) == 1L, year >= 2017L, year <= 2030L)
-  urls <- safeguard_urls(year)
-
-  # URL suffix convention is inconsistent across years (ACCU inverse
-  # of Safeguard), so fall back on file magic bytes for dispatch.
-  candidate <- if (!is.na(urls$csv)) urls$csv else urls$xlsx
-  df <- cer_fetch_auto(candidate)
-
-  # Regime flag: pre-reform (FY 2016-17 to 2022-23) vs post-reform
-  # (FY 2023-24 onward). The reform changed baseline methodology
-  # fundamentally; a cross-regime time series should not be
-  # summarised as a single trend without this split.
-  fy_start <- year - 1L
-  df$regime <- cer_safeguard_regime(fy_start)
-  df$financial_year <- sprintf("%d-%02d", fy_start, fy_start %% 100L + 1L)
-
-  # TEBA flag: a facility is flagged when a TEBA determination covers
-  # this financial year, matched on facility name. Determinations only
-  # exist from FY 2023-24, so earlier years are all FALSE.
-  teba <- as.data.frame(cer_safeguard_teba_facilities())
-  fy_from <- as.Date(sprintf("%d-07-01", fy_start))
-  fy_to <- as.Date(sprintf("%d-06-30", fy_start + 1L))
-  covering <- teba[teba$start_date <= fy_from & teba$end_date >= fy_to, ,
-                   drop = FALSE]
-  fac_col <- intersect(c("facility_name", "facility"), names(df))[1]
-  if (!is.na(fac_col)) {
-    norm <- function(x) gsub("\\s+", " ", trimws(tolower(x)))
-    df$teba_declared <- norm(df[[fac_col]]) %in% norm(covering$facility_name)
-  } else {
-    df$teba_declared <- NA
-  }
-
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = SAFEGUARD_LANDING,
-              licence = "CC BY 4.0",
-              title = paste0("Safeguard facilities ", year - 1L, "-", year %% 100L))
+cer_safeguard_facilities <- function(year = NULL) {
+  file <- yearly_file("safeguard", year)
+  title <- paste("Safeguard facilities,", cer_fy(file$year))
+  df <- safeguard_table(cer_read(file, header = "^Facility name$"), title)
+  df$financial_year <- rep(cer_fy(file$year), nrow(df))
+  df$regime <- rep(if (file$year <= 2023L) "pre_reform" else "post_reform", nrow(df))
+  df$eligible_only <- grepl("under (section |s ?)?58B", df$notes, ignore.case = TRUE)
+  df$teba_declared <- safeguard_teba(df, file$year)
+  new_cer_tbl(df, file, title)
 }
 
-#' NGER corporate emissions and energy data
+safeguard_table <- function(df, title) {
+  df <- cer_standard(df, SAFEGUARD_COLUMNS, title,
+                     c("facility_name", "responsible_emitter", "state_territory_of_operation",
+                       "baseline_emissions_number", "covered_emissions", "accus_surrendered",
+                       "net_emissions_number"))
+  dates <- grep("_date$", names(SAFEGUARD_COLUMNS), value = TRUE)
+  for (column in dates) {
+    text <- df[[column]]
+    df[[column]] <- cer_date(text)
+    if (any(is.na(df[[column]]) & !is.na(text))) {
+      cli::cli_warn("{title}: some values of {.field {column}} are not dates and were left missing.")
+    }
+  }
+  for (column in setdiff(names(SAFEGUARD_COLUMNS), c(SAFEGUARD_TEXT, dates))) {
+    df[[column]] <- cer_number(df[[column]], column)
+  }
+  df$responsible_emitter_abn_acn <- gsub(" ", "", df$responsible_emitter_abn_acn, fixed = TRUE)
+  df$state_territory_of_operation <- gsub(" *[/;] *", "; ", df$state_territory_of_operation)
+  safeguard_check(df, title)
+  df
+}
+
+# Net emissions are defined by the other columns. If they no longer follow, a
+# column has been misread or has changed its meaning.
+safeguard_check <- function(df, title) {
+  zero <- function(x) ifelse(is.na(x), 0, x)
+  net <- df$covered_emissions + zero(df$accus_issued) - zero(df$accus_deemed_surrendered) -
+    zero(df$accus_surrendered) - zero(df$smcs_surrendered)
+  off <- which(abs(df$net_emissions_number - net) > 1)
+  if (length(off) > 0.05 * nrow(df)) {
+    cli::cli_warn(c(
+      "In {title}, net emissions do not follow from the other columns for {length(off)} of {nrow(df)} facilities.",
+      "i" = "Please report it at {.url https://github.com/charlescoverdale/cer/issues}."
+    ))
+  }
+}
+
+# Is each facility trade-exposed baseline-adjusted in this year? The bundled
+# list says so. A facility whose published ERC is above the default but which
+# is not in the list means that the list is out of date (or that the facility
+# used to be in it, under section 33(2) of the Rule).
+safeguard_teba <- function(df, year) {
+  list <- teba_table()
+  covering <- list$facility_name[list$start_date <= as.Date(sprintf("%d-07-01", year - 1L)) &
+                                   list$end_date >= as.Date(sprintf("%d-06-30", year))]
+  plain <- function(x) gsub("[[:space:]]+", " ", trimws(tolower(x)))
+  out <- plain(df$facility_name) %in% plain(covering)
+  before <- list$facility_name[list$start_date < as.Date(sprintf("%d-07-01", year - 1L))]
+  odd <- !out & !is.na(df$erc) & df$erc > safeguard_default_erc(year - 1L) + 1e-6 &
+    !plain(df$facility_name) %in% plain(before)
+  if (year >= 2024L && any(odd)) {
+    cli::cli_warn(c(
+      "{sum(odd)} facilit{?y/ies} seem{?s/} to have a trade-exposed baseline but {?is/are} not in the package's list: {.val {df$facility_name[odd]}}.",
+      "i" = "The list may be out of date, and {.field teba_declared} with it. See {.help cer::cer_safeguard_teba_facilities}."
+    ))
+  }
+  out
+}
+
+# --- The Rule ----------------------------------------------------------------
+
+# Section 31 of the Rule: the default emissions reduction contribution for the
+# financial year starting in July of each year.
+SAFEGUARD_ERC <- c("2023" = 0.951, "2024" = 0.902, "2025" = 0.853, "2026" = 0.804,
+                   "2027" = 0.755, "2028" = 0.706, "2029" = 0.657)
+
+safeguard_default_erc <- function(start) {
+  vapply(start, function(y) {
+    if (y < 2023L) return(NA_real_)
+    if (y <= 2029L) return(SAFEGUARD_ERC[[as.character(y)]])
+    # The Rule subtracts 0.03285 a year from then on, down to zero. Rounding
+    # keeps 2049-50 at exactly zero.
+    max(round(SAFEGUARD_ERC[["2029"]] - 0.03285 * (y - 2029L), 5), 0)
+  }, 0)
+}
+
+#' How the default Safeguard baseline falls
 #'
-#' Controlling-corporation-level Scope 1 and Scope 2 emissions and
-#' energy use from the National Greenhouse and Energy Reporting
-#' ('NGER') scheme.
+#' The baseline per unit of output for a product, using the default emissions
+#' intensity and the default rate of decline in the Safeguard Rule:
 #'
-#' Published annually by the CER on 28 February. Facility-level
-#' Scope 1 and 2 data is only published for the electricity
-#' sector; non-electricity sectors report at this
-#' controlling-corporation level only.
+#' \deqn{b_t = EI \times ERC_t}{b[t] = EI * ERC[t]}
 #'
-#' @param year Integer. Reporting year ending 30 June.
+#' \eqn{EI} is the default (industry average) emissions intensity in Schedule 1.
+#' \eqn{ERC_t}{ERC[t]} is the default emissions reduction contribution in section 31:
+#' 0.951 in 2023-24, falling by 0.049 a year to 0.657 in 2029-30, and by 0.03285
+#' a year after that until it reaches zero.
 #'
-#' @return A `cer_tbl` with one row per reporting corporation.
+#' @section Which facilities this describes:
+#' Few facilities follow this path exactly before 2029-30.
+#' * An existing facility moves from its own emissions intensity to the default
+#'   one over the years to 2029-30 (sections 11 to 13), so its baseline is a mix
+#'   of the two.
+#' * A new facility, or an existing one making something new, uses the
+#'   best practice intensity in Schedule 1, which is lower.
+#' * A trade-exposed facility can have a slower decline: see
+#'   [cer_safeguard_teba_facilities()].
+#' * A baseline that comes to less than 100,000 tonnes is raised to that, unless
+#'   a borrowing adjustment is what brought it down (section 10).
 #'
-#' @source Clean Energy Regulator, NGER reporting data and registers:
-#'   <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
-#'   Licensed under CC BY 4.0.
+#' @param industry A product from [cer_safeguard_industry_baselines()], ignoring
+#'   case, or its section number in Schedule 1 as text, such as `"7"` for
+#'   aluminium.
+#' @param from_year,to_year The first and last financial year, as the year they
+#'   **start** in: `2023` is 2023-24, the first year of the reformed mechanism.
+#'
+#' @return A data frame with `year` (the year it starts in), `financial_year`,
+#'   `default_emissions_intensity`, `decline_factor` (\eqn{ERC_t}{ERC[t]}) and
+#'   `baseline`, in tonnes of carbon dioxide equivalent per unit of the product.
 #'
 #' @references
-#' Commonwealth of Australia. \emph{National Greenhouse and Energy
-#'   Reporting Act 2007}; \emph{National Greenhouse and Energy
-#'   Reporting (Measurement) Determination 2008} (as amended
-#'   annually).
+#' *National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule 2015*
+#'   (F2015L01637), compilation No. 13 of 31 August 2024, sections 31 to 33 and
+#'   Schedule 1. <https://www.legislation.gov.au/F2015L01637/latest/text>
 #'
-#' Greenhouse Gas Protocol (2004). \emph{A Corporate Accounting
-#'   and Reporting Standard (Revised Edition)}. World Resources
-#'   Institute.
-#'
-#' Department of Climate Change, Energy, the Environment and Water
-#'   (annual). \emph{NGER Technical Guidelines}. Methodology for
-#'   Scope 1 and Scope 2 calculations.
-#'
-#' @family nger
+#' @family safeguard
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(cer.cache_dir = tempdir())
-#' try({
-#'   x <- cer_nger_corporate(year = 2025)
-#'   head(x)
-#' })
-#' options(op)
-#' }
-cer_nger_corporate <- function(year = 2025) {
-  stopifnot(is.numeric(year), length(year) == 1L, year >= 2009L, year <= 2030L)
-  url <- nger_urls(year, "corporate")
-  df <- cer_fetch_auto(url)
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = NGER_LANDING,
-              licence = "CC BY 4.0",
-              title = paste0("NGER corporate ", year - 1L, "-", year %% 100L))
+#' cer_safeguard_baseline_trajectory("Aluminium")
+#' cer_safeguard_baseline_trajectory("63", to_year = 2035)
+cer_safeguard_baseline_trajectory <- function(industry, from_year = 2023, to_year = 2030) {
+  if (!is.character(industry) || length(industry) != 1L || is.na(industry)) {
+    cli::cli_abort("{.arg industry} must be one product or section number, as text.", call = NULL)
+  }
+  whole <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x) && x == round(x)
+  if (!whole(from_year) || !whole(to_year) || from_year > to_year || from_year < 2023 || to_year > 2100) {
+    cli::cli_abort(c("{.arg from_year} and {.arg to_year} must be whole years from 2023, in order.",
+                     "i" = "{.val {2023}} is the financial year 2023-24, when the decline began."), call = NULL)
+  }
+  b <- safeguard_products()
+  hit <- b[tolower(b$production_variable) == tolower(trimws(industry)) | b$section == trimws(industry), , drop = FALSE]
+  if (nrow(hit) == 0L) {
+    near <- b$production_variable[grepl(tolower(trimws(industry)), tolower(b$production_variable), fixed = TRUE)]
+    cli::cli_abort(c(
+      "No product in Schedule 1 is called {.val {industry}}.",
+      "i" = if (length(near) > 0L) "Did you mean {.or {.val {utils::head(near, 5L)}}}?",
+      "i" = "{.run cer::cer_safeguard_industry_baselines()} lists all {nrow(b)}."
+    ), call = NULL)
+  }
+  if (nrow(hit) > 1L) {
+    cli::cli_abort(c("Schedule 1 has {nrow(hit)} products called {.val {industry}}. Use a section number instead.",
+                     stats::setNames(paste0(hit$section, ": ", hit$unit), rep("*", nrow(hit)))), call = NULL)
+  }
+  years <- seq.int(as.integer(from_year), as.integer(to_year))
+  erc <- safeguard_default_erc(years)
+  data.frame(year = years, financial_year = cer_fy(years + 1L),
+             default_emissions_intensity = hit$default_emissions_intensity,
+             decline_factor = erc, baseline = hit$default_emissions_intensity * erc)
 }
 
-#' NGER electricity sector facility emissions
+safeguard_products <- function() {
+  df <- bundled_read("safeguard_industry_baselines.csv")
+  df$default_emissions_intensity <- as.numeric(df$default_emissions_intensity)
+  df
+}
+
+#' Default emissions intensities in the Safeguard Rule
 #'
-#' Facility-level Scope 1 emissions and generated electricity for
-#' facilities in the electricity generation sector that met the
-#' NGER reporting threshold.
+#' The default (industry average) emissions intensity of each product in
+#' Schedule 1 of the Safeguard Rule. The Rule calls products "production
+#' variables". Those whose default has not been set are left out.
 #'
-#' @param year Integer. Reporting year ending 30 June.
-#' @param facility Optional character vector of facility name
-#'   substrings (case-insensitive).
+#' The table comes with the package. It was read from the compilation of the
+#' Rule named in `source`. Later amendments can add products or change values.
 #'
-#' @return A `cer_tbl` with one row per generator facility.
-#'
-#' @source Clean Energy Regulator, National Greenhouse and Energy
-#'   Register:
-#'   <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
-#'   Licensed under CC BY 4.0.
-#'
-#' @family nger
+#' @return A [cer_tbl][print.cer_tbl] with `section` (of Schedule 1, as text),
+#'   `production_variable`, `default_emissions_intensity`, `unit` (in the
+#'   Rule's words) and `source`.
+#' @source *National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule
+#'   2015*, <https://www.legislation.gov.au/F2015L01637/latest/text>.
+#' @family safeguard
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(cer.cache_dir = tempdir())
-#' try({
-#'   e <- cer_nger_electricity(year = 2025, facility = "Bayswater")
-#'   head(e)
-#' })
-#' options(op)
-#' }
-cer_nger_electricity <- function(year = 2025, facility = NULL) {
-  stopifnot(is.numeric(year), length(year) == 1L, year >= 2009L, year <= 2030L)
-  url <- nger_urls(year, "electricity")
-  df <- cer_fetch_auto(url)
-  df <- cer_filter_like(df, "facility_name", facility)
-  if (!is.null(facility) && !"facility_name" %in% names(df)) {
-    df <- cer_filter_like(df, "facility", facility)
-  }
-  rownames(df) <- NULL
-  new_cer_tbl(df,
-              source = NGER_LANDING,
-              licence = "CC BY 4.0",
-              title = paste0("NGER electricity ", year - 1L, "-", year %% 100L))
+#' b <- cer_safeguard_industry_baselines()
+#' b[b$production_variable %in% c("Aluminium", "Alumina"), 1:4]
+cer_safeguard_industry_baselines <- function() {
+  bundled_tbl(safeguard_products(), "safeguard_industry_baselines.csv")
+}
+
+teba_table <- function() {
+  df <- bundled_read("safeguard_teba_facilities.csv")
+  for (column in c("start_date", "end_date")) df[[column]] <- as.Date(df[[column]])
+  for (column in grep("^(decline_rate|erc_)", names(df), value = TRUE)) df[[column]] <- as.numeric(df[[column]])
+  df
+}
+
+#' Trade-exposed facilities with a slower decline
+#'
+#' Facilities with a trade-exposed baseline-adjusted (TEBA) determination, which
+#' makes their baseline fall more slowly than the default for the financial
+#' years it covers.
+#'
+#' The table comes with the package. It was read from the Regulator's website
+#' on the date shown when it is printed, and later determinations are not in it.
+#'
+#' @return A [cer_tbl][print.cer_tbl] with one row per determination. If one was
+#'   revoked and replaced, the facility has two rows. Columns: `facility_name`,
+#'   `responsible_emitter`, `start_date` and `end_date` (the financial years
+#'   covered), `facility_type`, `decline_rate`, `erc_2023_24` to `erc_2026_27`
+#'   (the emissions reduction contribution, missing for years not covered),
+#'   `status` (`"current"` or `"historical"`) and `historical_reason`.
+#'
+#' @source Clean Energy Regulator, Trade-exposed baseline-adjusted facility data,
+#'   <https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data>.
+#'   Licensed under CC BY 4.0.
+#' @family safeguard
+#' @export
+#' @examples
+#' teba <- cer_safeguard_teba_facilities()
+#' teba[teba$status == "current", c("facility_name", "decline_rate", "erc_2024_25")]
+cer_safeguard_teba_facilities <- function() {
+  bundled_tbl(teba_table(), "safeguard_teba_facilities.csv")
 }

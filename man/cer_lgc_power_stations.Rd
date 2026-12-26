@@ -2,51 +2,61 @@
 % Please edit documentation in R/lret_sres.R
 \name{cer_lgc_power_stations}
 \alias{cer_lgc_power_stations}
-\title{LRET accredited power stations}
+\title{Accredited renewable power stations}
 \source{
-Clean Energy Regulator, Historical large-scale renewable
-energy supply data:
-\url{https://cer.gov.au/markets/reports-and-data/large-scale-renewable-energy-data/historical-large-scale-renewable-energy-supply-data}.
-Licensed under CC BY 4.0.
+Clean Energy Regulator, Large-scale renewable energy data,
+\url{https://cer.gov.au/markets/reports-and-data/large-scale-renewable-energy-data}.
+Licensed under CC BY 4.0. The target is set up by the \emph{Renewable Energy
+(Electricity) Act 2000}.
 }
 \usage{
 cer_lgc_power_stations(technology = NULL, state = NULL)
 }
 \arguments{
-\item{technology}{Optional character vector of technology
-substrings (e.g. \code{"solar"}, \code{"wind"}, \code{"hydro"}, \code{"bioenergy"}).}
+\item{technology}{Text to look for in the fuel source, ignoring case:
+\code{"solar"}, \code{"wind"}, \code{"hydro"} or \code{"biomass"}. Several are matched as "any
+of". \code{NULL} keeps everything.}
 
-\item{state}{Optional character vector of Australian state codes
-(e.g. \code{c("VIC", "SA")}).}
+\item{state}{Australian states to keep, as codes or names.}
 }
 \value{
-A \code{cer_tbl} with one row per accredited power station,
-including accreditation date, technology, capacity (MW), and
-state.
+A \link[=print.cer_tbl]{cer_tbl} with one row per power station:
+\code{accreditation_code}, \code{power_station_name}, \code{state}, \code{installed_capacity}
+(megawatts), \code{postcode} (text), \code{fuel_source_s},
+\code{accreditation_start_date}, \code{approval_date}, \code{suspension_status},
+\code{baseline_mwh} and \code{comment}. Only stations approved this year have an
+\code{approval_date}, and only the others have the last three columns.
 }
 \description{
-Power stations accredited under the Large-scale Renewable
-Energy Target ('LRET') and eligible to create Large-scale
-Generation Certificates ('LGCs').
+Power stations accredited under the Large-scale Renewable Energy Target
+(LRET), which can create Large-scale Generation Certificates (LGCs) for the
+electricity they generate.
 }
+\details{
+The Regulator publishes the stations approved up to the end of last year in
+one file, and those approved since in another. This function joins them. In
+January and February, before the Regulator moves last year's stations across,
+some may be missing.
+}
+\section{Adding up capacity}{
+
+Some rows should be left out of a total. Coal power stations that have burned
+biomass are listed with their whole capacity, and \code{comment} says that it is
+not counted. \code{suspension_status} marks the stations that are suspended.
+}
+
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
-s <- cer_lgc_power_stations(technology = "solar", state = "VIC")
-head(s)
+try({
+  s <- cer_lgc_power_stations(technology = "solar", state = "VIC")
+  sum(s$installed_capacity)
+})
 options(op)
 }
 }
-\references{
-Commonwealth of Australia. \emph{Renewable Energy (Electricity)
-Act 2000}. Establishes the Renewable Energy Target (RET), the
-LGC (Large-scale Generation Certificate) and the shortfall
-charge mechanism.
-
-Clean Energy Regulator (annual). \emph{LRET: Accreditation and
-eligibility guidelines for power stations}.
-
-Australian Energy Market Commission (2023). \emph{Integrated
-System Plan 2024} reference on renewable capacity expansion.
+\seealso{
+Other renewable energy:
+\code{\link[=cer_sres_installations]{cer_sres_installations()}}
 }
-\concept{lret}
+\concept{renewable energy}

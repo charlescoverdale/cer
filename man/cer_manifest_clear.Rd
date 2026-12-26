@@ -2,15 +2,16 @@
 % Please edit documentation in R/manifest.R
 \name{cer_manifest_clear}
 \alias{cer_manifest_clear}
-\title{Clear the session manifest}
+\title{Forget the files used so far}
 \usage{
 cer_manifest_clear()
 }
 \value{
-Invisibly \code{NULL}.
+\code{NULL}, invisibly.
 }
 \description{
-Clear the session manifest
+Empties \code{\link[=cer_manifest]{cer_manifest()}}. Downloaded files stay where they are: to delete
+those, use \code{\link[=cer_clear_cache]{cer_clear_cache()}}.
 }
 \examples{
 cer_manifest_clear()
