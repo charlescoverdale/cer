@@ -1,6 +1,9 @@
-# Clear the session manifest
+# Forget the files used so far
 
-Clear the session manifest
+Empties
+[`cer_manifest()`](https://charlescoverdale.github.io/cer/reference/cer_manifest.md).
+Downloaded files stay where they are: to delete those, use
+[`cer_clear_cache()`](https://charlescoverdale.github.io/cer/reference/cer_clear_cache.md).
 
 ## Usage
 
@@ -10,7 +13,7 @@ cer_manifest_clear()
 
 ## Value
 
-Invisibly `NULL`.
+`NULL`, invisibly.
 
 ## See also
 

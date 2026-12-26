@@ -1,6 +1,6 @@
-# Compute the SHA-256 digest of a file
+# SHA-256 digest of a file
 
-Compute the SHA-256 digest of a file
+SHA-256 digest of a file
 
 ## Usage
 
@@ -12,16 +12,11 @@ cer_sha256(file)
 
 - file:
 
-  Path to a local file.
+  Path of a file.
 
 ## Value
 
-A length-1 character string (hex digest), or `NA` if the file does not
-exist. Uses
-[`digest::digest()`](https://eddelbuettel.github.io/digest/man/digest.html)
-when the `digest` package is available (recommended for research work),
-falling back to [`tools::md5sum()`](https://rdrr.io/r/tools/md5sum.html)
-otherwise.
+The digest as 64 characters, or `NA` if there is no such file.
 
 ## See also
 
@@ -37,7 +32,8 @@ Other reproducibility:
 ## Examples
 
 ``` r
-f <- tempfile()
-writeLines("hello", f)
-cer_sha256(f)
+path <- tempfile()
+writeBin(charToRaw("abc"), path)
+cer_sha256(path)
+unlink(path)
 ```

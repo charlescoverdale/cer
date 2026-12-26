@@ -1,9 +1,8 @@
 # ACCU Scheme project register
 
-Download and parse the Clean Energy Regulator's Australian Carbon Credit
-Unit ('ACCU') Scheme project register. Returns one row per project with
-proponent, method, state, crediting period, permanence period, and
-cumulative ACCUs issued and relinquished.
+Every project in the Clean Energy Regulator's register of the Australian
+Carbon Credit Unit (ACCU) Scheme, with its proponent, method, location,
+crediting period and the ACCUs issued to it in each financial year.
 
 ## Usage
 
@@ -11,57 +10,64 @@ cumulative ACCUs issued and relinquished.
 cer_accu_projects(
   state = NULL,
   method = NULL,
-  status = c("active", "revoked", "completed", "all")
+  status = c("all", "active", "completed", "revoked")
 )
 ```
 
 ## Source
 
-Clean Energy Regulator, ACCU project and contract register:
+Clean Energy Regulator, ACCU project and contract register,
 <https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
-Licensed under CC BY 4.0.
+Licensed under CC BY 4.0. The scheme is set up by the *Carbon Credits
+(Carbon Farming Initiative) Act 2011*.
 
 ## Arguments
 
 - state:
 
-  Optional character vector of Australian state codes (e.g. `"NSW"`,
-  `c("VIC", "QLD")`) to filter on. `NULL` returns projects across all
-  states.
+  Australian states to keep, as codes or names (`"NSW"`,
+  `c("VIC", "Queensland")`). A project in several states is kept if any
+  of them matches. The 44 or so projects listed as "Nation Wide" are
+  only in the full register. `NULL` keeps everything.
 
 - method:
 
-  Optional character vector of method name substrings (case-insensitive,
-  e.g. `"savanna"`, `"landfill"`, `"vegetation"`).
+  Text to look for in the method's title, ignoring case, such as
+  `"savanna"` or `"landfill gas"`. Several are matched as "any of".
 
 - status:
 
-  Character. One of `"active"` (default), `"revoked"`, `"completed"`, or
-  `"all"`.
+  `"all"` (the default), `"active"`, `"completed"` or `"revoked"`. The
+  register marks revoked projects. This package calls the others
+  completed once their crediting period has ended, and active before
+  that.
 
 ## Value
 
-A `cer_tbl` (data frame) with one row per ACCU project.
+A
+[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
+with one row per project. The columns are the register's own, in lower
+case with underscores, plus:
+
+- `method_name`: the method's name without its legal wrapping;
+
+- `chubb_recommendation`: the number of the recommendation that the
+  Independent Review of ACCUs made about the method, if it made one (see
+  [`cer_method_integrity()`](https://charlescoverdale.github.io/cer/reference/cer_method_integrity.md));
+
+- `status`: see above;
+
+- `accus_relinquished`: ACCUs handed back, adding the two columns the
+  register gives for Kyoto and non-Kyoto units.
+
+Issued ACCUs are in `accus_total_units_issued`.
 
 ## Details
 
-The register is updated monthly by the CER, usually around the third
-week. Downloaded once per R session (or invalidate with
-[`cer_clear_cache()`](https://charlescoverdale.github.io/cer/reference/cer_clear_cache.md)).
-
-## References
-
-Commonwealth of Australia. *Carbon Credits (Carbon Farming Initiative)
-Act 2011*. Enabling legislation for the ACCU Scheme.
-
-Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
-*Independent Review of ACCUs: Final Report*. Department of Climate
-Change, Energy, the Environment and Water, Canberra.
-<https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus>
-
-Climate Change Authority (2026). *2026 Review of the Carbon Credits
-(Carbon Farming Initiative) Act 2011*.
-<https://www.climatechangeauthority.gov.au/sites/default/files/documents/2026-08/2026%20ACCU%20Scheme%20review.pdf>
+The Regulator updates the register about once a month and keeps no
+earlier versions. The file is kept for a day and then downloaded again:
+see
+[`cer_clear_cache()`](https://charlescoverdale.github.io/cer/reference/cer_clear_cache.md).
 
 ## See also
 
@@ -79,8 +85,10 @@ Other accu:
 ``` r
 # \donttest{
 op <- options(cer.cache_dir = tempdir())
-p <- cer_accu_projects(state = "NSW")
-head(p)
+try({
+  nt <- cer_accu_projects(state = "NT", method = "savanna")
+  sum(nt$accus_total_units_issued)
+})
 options(op)
 # }
 ```

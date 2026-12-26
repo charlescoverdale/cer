@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Offsets integrity primer: reading ACCUs after the Chubb Review • cer</title>
+<title>ACCUs and the Independent Review • cer</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Offsets integrity primer: reading ACCUs after the Chubb Review">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="ACCUs and the Independent Review">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">NGER scope reconciliation: Scope 1 vs Scope 2 vs Climate Active</a></li>
-    <li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">Offsets integrity primer: reading ACCUs after the Chubb Review</a></li>
-    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">RET compliance primer: LGCs, STCs, and the shortfall charge</a></li>
-    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">Safeguard Mechanism reform: pre- vs post-1 July 2023</a></li>
+<li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">ACCUs and the Independent Review</a></li>
+    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">The Safeguard Mechanism before and after July 2023</a></li>
+    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">Scope 1 and scope 2 in NGER data</a></li>
+    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">Renewable energy certificates and the shortfall charge</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the numbers are worked out and checked</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Offsets integrity primer: reading ACCUs after the Chubb Review</h1>
+      <h1>ACCUs and the Independent Review</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/cer/blob/main/vignettes/offsets-integrity-primer.Rmd" class="external-link"><code>vignettes/offsets-integrity-primer.Rmd</code></a></small>
@@ -68,92 +68,118 @@
 
     
     
-<p>Australian Carbon Credit Units (ACCUs) are not fungible after Chubb
-(2022). Different methods have different integrity profiles; some
-methods are under active review by the Independent Integrity Assurance
-Committee; some are suspended. A headline figure like “185 million ACCUs
-issued to date” is only meaningful once decomposed by integrity
-tier.</p>
-<p>This vignette walks through the <code>cer</code> integrity layer.</p>
+<!-- The .Rmd is made from the .Rmd.orig by vignettes/precompute.R. Edit the .orig. -->
+<p>One Australian Carbon Credit Unit (ACCU) stands for one tonne of
+carbon dioxide equivalent, stored or not emitted. How sure one can be of
+that tonne depends on the method the project follows. This guide shows
+how to split the total by method.</p>
 <div class="section level2">
-<h2 id="what-changed-after-chubb-2022">What changed after Chubb (2022)<a class="anchor" aria-label="anchor" href="#what-changed-after-chubb-2022"></a>
+<h2 id="what-the-independent-review-looked-at">What the Independent Review looked at<a class="anchor" aria-label="anchor" href="#what-the-independent-review-looked-at"></a>
 </h2>
-<p>The <a href="https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus" class="external-link">Independent
-Review of ACCUs</a> (Chubb, Bennett, Gorring and Hatfield-Dodds,
-December 2022) looked at four methods:</p>
-<ul>
-<li>
-<strong>Human-induced regeneration (HIR).</strong> The method is
-sound, but projects should be shown to conform to its intent before more
-ACCUs are issued (recommendation 8).</li>
-<li>
-<strong>Avoided deforestation.</strong> No new projects should be
-registered (recommendation 9).</li>
-<li>
-<strong>Landfill gas.</strong> Baselines of new projects, and of
-extended crediting periods, should slope upwards (recommendation
-10).</li>
-<li>
-<strong>Carbon capture and storage.</strong> No recommendation.</li>
-</ul>
-<p>Some of the method’s critics disagreed about HIR, in <a href="https://law.anu.edu.au/files/2023-10/analysis_of_the_report_of_the_independent_review_of_australian_carbon_credit_units_final_150223.pdf" class="external-link">a
-response to the Review</a> and in <a href="https://doi.org/10.1038/s43247-024-01313-x" class="external-link">a 2024 paper</a>,
-which <a href="https://doi.org/10.1038/s43247-025-02725-z" class="external-link">others
-dispute</a>.</p>
-<p>The tiers below are this package’s own judgement. The Review did not
-rank methods.</p>
-</div>
-<div class="section level2">
-<h2 id="query-the-integrity-scorecard">Query the integrity scorecard<a class="anchor" aria-label="anchor" href="#query-the-integrity-scorecard"></a>
-</h2>
+<p>In December 2022 a panel chaired by Ian Chubb reported to the
+government on the integrity of the scheme. It looked closely at four
+methods:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/cer/">cer</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/cer_snapshot.html">cer_snapshot</a></span><span class="op">(</span><span class="st">"2026-04-24"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">all_methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_method_integrity.html">cer_method_integrity</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">all_methods</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method_short"</span>, <span class="st">"status"</span>, <span class="st">"integrity_tier"</span>, <span class="st">"chubb_affected"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_method_integrity.html">cer_method_integrity</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="st">"recommendation"</span>, <span class="st">"page"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                       method recommendation page</span></span>
+<span><span class="co">#&gt; 1 Human-induced regeneration              8   20</span></span>
+<span><span class="co">#&gt; 2      Avoided deforestation              9   24</span></span>
+<span><span class="co">#&gt; 3               Landfill gas             10   24</span></span>
+<span><span class="co">#&gt; 4 Carbon capture and storage             NA   25</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">finding</span></span>
+<span><span class="co">#&gt; [1] "Sound: it meets the Offsets Integrity Standards. Projects should be shown to conform to the method's intent before more ACCUs are issued."</span></span>
+<span><span class="co">#&gt; [2] "No new projects should be registered under the method. New methods to keep native vegetation should be considered."                       </span></span>
+<span><span class="co">#&gt; [3] "Baselines of new projects, and of extended crediting periods, should slope upwards."                                                      </span></span>
+<span><span class="co">#&gt; [4] "No recommendation."</span></span></code></pre></div>
+<p>It did not rank methods, and it said nothing about most of them. A
+method that is not in this table has not been cleared or criticised by
+the Review.</p>
 </div>
 <div class="section level2">
-<h2 id="filter-to-contested-methods">Filter to contested methods<a class="anchor" aria-label="anchor" href="#filter-to-contested-methods"></a>
+<h2 id="how-much-of-the-total-they-are">How much of the total they are<a class="anchor" aria-label="anchor" href="#how-much-of-the-total-they-are"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">contested</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_method_integrity.html">cer_method_integrity</a></span><span class="op">(</span>tier <span class="op">=</span> <span class="st">"contested"</span><span class="op">)</span></span>
-<span><span class="va">contested</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method_short"</span>, <span class="st">"method_full_name"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="aggregating-accus-by-integrity-tier">Aggregating ACCUs by integrity tier<a class="anchor" aria-label="anchor" href="#aggregating-accus-by-integrity-tier"></a>
-</h2>
+<code class="sourceCode R"><span><span class="va">projects</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_accu_projects.html">cer_accu_projects</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">projects</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 3144</span></span>
+<span><span class="fu"><a href="../reference/cer_accu_aggregate.html">cer_accu_aggregate</a></span><span class="op">(</span><span class="va">projects</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                 method_group projects accus_total_units_issued_sum  share_pct</span></span>
+<span><span class="co">#&gt; 1 Human-induced regeneration      529                     64734659 31.6824179</span></span>
+<span><span class="co">#&gt; 2               Landfill gas      169                     53456056 26.1624473</span></span>
+<span><span class="co">#&gt; 3          All other methods     2381                     48250272 23.6146340</span></span>
+<span><span class="co">#&gt; 4      Avoided deforestation       64                     36479193 17.8536360</span></span>
+<span><span class="co">#&gt; 5 Carbon capture and storage        1                      1403427  0.6868648</span></span></code></pre></div>
+<p>The two largest groups are over half of all ACCUs. So a claim about
+“ACCUs” as a whole is largely a claim about human-induced regeneration
+and landfill gas.</p>
+<p>Each project also says which of the Review’s recommendations applies
+to its method:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">projects</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_accu_projects.html">cer_accu_projects</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">by_tier</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_accu_aggregate.html">cer_accu_aggregate</a></span><span class="op">(</span><span class="va">projects</span>, warn_contested_pct <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
-<span><span class="va">by_tier</span></span></code></pre></div>
-<p>The function emits a warning when contested-integrity methods account
-for more than 5 per cent of the total : a signal that a single headline
-figure is not appropriate.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">projects</span><span class="op">$</span><span class="va">chubb_recommendation</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;    8    9   10 &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;  529   64  169 2382</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="warnings-when-querying-a-suspended-method">Warnings when querying a suspended method<a class="anchor" aria-label="anchor" href="#warnings-when-querying-a-suspended-method"></a>
+<h2 id="the-argument-over-regeneration">The argument over regeneration<a class="anchor" aria-label="anchor" href="#the-argument-over-regeneration"></a>
 </h2>
+<p>Human-induced regeneration is the largest method and the most
+disputed. The Review found it sound, if projects are shown to conform to
+its intent. Macintosh et al. (2024) analysed 182 projects and found
+limited evidence of regeneration in the areas credited. Moore et
+al. (2025) say the national datasets used in that study underestimate
+the recovery, and Macintosh et al. (2025) reply. The help for
+<code><a href="../reference/cer_method_integrity.html">cer_method_integrity()</a></code> has the references. If your result
+depends on these credits, show it with and without them.</p>
+</div>
+<div class="section level2">
+<h2 id="methods-end-but-projects-go-on">Methods end, but projects go on<a class="anchor" aria-label="anchor" href="#methods-end-but-projects-go-on"></a>
+</h2>
+<p>A method is a law with a start and, often, an end. A project
+registered before a method ended can go on earning ACCUs.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Will emit a post-Chubb integrity warning</span></span>
-<span><span class="va">ad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_accu_projects.html">cer_accu_projects</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"avoided deforestation"</span>,</span>
-<span>                         status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="linking-to-the-authoritative-determination">Linking to the authoritative determination<a class="anchor" aria-label="anchor" href="#linking-to-the-authoritative-determination"></a>
-</h2>
+<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_accu_methods.html">cer_accu_methods</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">in_force</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; FALSE  TRUE </span></span>
+<span><span class="co">#&gt;    54    12</span></span>
+<span><span class="va">m</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Human-Induced"</span>, <span class="va">m</span><span class="op">$</span><span class="va">method</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"commenced"</span>, <span class="st">"ended"</span>, <span class="st">"instrument"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     commenced      ended  instrument</span></span>
+<span><span class="co">#&gt; 41 2010-07-01 2023-10-01 F2013L01189</span></span></code></pre></div>
+<p>No project has been able to start under the regeneration method since
+1 October 2023, but the ones that had are still earning. The register
+has two columns for each financial year, because the scheme has issued
+two kinds of ACCU (<code>kaccus</code> and <code>nkaccus</code>), so add
+both:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/cer_method_determination.html">cer_method_determination</a></span><span class="op">(</span><span class="st">"HIR"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/cer_legislative_instrument.html">cer_legislative_instrument</a></span><span class="op">(</span><span class="st">"F2013L01189"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">hir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">projects</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Human-Induced"</span>, <span class="va">projects</span><span class="op">$</span><span class="va">method_name</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">issued</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"units_issued_in_financial_year_"</span>, <span class="va">year</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">hir</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">hir</span><span class="op">[</span><span class="va">columns</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2022_23"</span>, <span class="st">"2023_24"</span>, <span class="st">"2024_25"</span>, <span class="st">"2025_26"</span><span class="op">)</span>, <span class="va">issued</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 2022_23 2023_24 2024_25 2025_26 </span></span>
+<span><span class="co">#&gt; 5237146 6242228 7680096 9320517</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="rule-of-thumb">Rule of thumb<a class="anchor" aria-label="anchor" href="#rule-of-thumb"></a>
+<h2 id="the-law-itself">The law itself<a class="anchor" aria-label="anchor" href="#the-law-itself"></a>
 </h2>
-<p>If your analysis depends on an aggregate ACCU figure, report three
-numbers: total, high-integrity share, and contested share. A reviewer
-will ask for this breakdown; better to have it in the table than in a
-footnote.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/cer_method_determination.html">cer_method_determination</a></span><span class="op">(</span><span class="st">"HIR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "https://www.legislation.gov.au/F2013L01189/latest/text"</span></span>
+<span><span class="fu"><a href="../reference/cer_method_determination.html">cer_method_determination</a></span><span class="op">(</span><span class="st">"Avoided Deforestation"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "https://www.legislation.gov.au/F2015L00347/latest/text"</span></span></code></pre></div>
+<p>These lead to the Federal Register of Legislation, which has the full
+text of each method.</p>
+</div>
+<div class="section level2">
+<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+</h2>
+<p>Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
+<em>Independent Review of ACCUs: Final Report</em>. Department of
+Climate Change, Energy, the Environment and Water, Canberra. <a href="https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus" class="external-link uri">https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

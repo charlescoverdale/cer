@@ -1,9 +1,10 @@
-# Remap an ACCU project data frame to the carbondata voluntary- project schema
+# ACCU projects in the columns of OffsetsDB
 
-The `carbondata` R package exposes Verra, Gold Standard, ACR, and CAR
-voluntary projects under a unified schema. This function renames ACCU
-register columns to match, so an analyst can compare ACCU issuance
-patterns against international voluntary markets on a consistent basis.
+OffsetsDB, by CarbonPlan, puts the projects of the large voluntary
+carbon registries in one table. The function `co2_offsets_db()` of the
+[carbondata](https://CRAN.R-project.org/package=carbondata) package
+downloads it. It does not cover Australia. This gives the ACCU Scheme's
+projects the same column names, so that the two can be stacked.
 
 ## Usage
 
@@ -11,39 +12,43 @@ patterns against international voluntary markets on a consistent basis.
 cer_to_carbondata(x)
 ```
 
+## Source
+
+The columns of OffsetsDB are listed at
+<https://github.com/carbonplan/offsets-db-data/blob/main/offsets_db_data/models.py>.
+
 ## Arguments
 
 - x:
 
-  A `cer_tbl` from
+  Projects from
   [`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.md).
 
 ## Value
 
-A data frame with carbondata-style columns: `project_id`,
-`project_name`, `methodology`, `project_type`, `country`, `registry`,
-`issued_credits_to_date`, `retired_credits_to_date`.
+A data frame with one row per project: `project_id`, `name`, `registry`,
+`proponent`, `project_type`, `status`, `country`, `listed_at` (when it
+was registered), `issued` and `retired`, and also `method_name`, which
+OffsetsDB does not have.
+
+`retired` is missing. The register does not say which project the ACCUs
+that are surrendered or cancelled came from. ACCUs relinquished are
+something else: they are given back when carbon is lost or was credited
+by mistake.
 
 ## Details
 
-Schema mapping is lossy: ACCU-specific fields (Chubb flag, permanence
-period, crediting-period dates) pass through with original names.
-
-## See also
-
-Other interop:
-[`cer_international_comparator()`](https://charlescoverdale.github.io/cer/reference/cer_international_comparator.md)
+The names match but the categories do not: `project_type` is the Clean
+Energy Regulator's grouping of methods (`"Vegetation"`, `"Waste"`), and
+`status` is the one from
+[`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.md).
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(cer.cache_dir = tempdir())
-try({
-  ccy <- cer_accu_projects()
-  carb <- cer_to_carbondata(ccy)
-  head(carb)
-})
+try(head(cer_to_carbondata(cer_accu_projects(state = "NT"))))
 options(op)
 # }
 ```

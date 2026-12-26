@@ -1,6 +1,6 @@
-# Write the session manifest to a file
+# Save the session manifest
 
-Write the session manifest to a file
+Save the session manifest
 
 ## Usage
 
@@ -12,15 +12,16 @@ cer_manifest_write(path, format = c("auto", "csv", "yaml", "json"))
 
 - path:
 
-  Output file path. Extension determines format when `format = "auto"`.
+  The file to write. It is replaced if it exists.
 
 - format:
 
-  One of `"auto"`, `"csv"`, `"yaml"`, `"json"`.
+  `"csv"`, `"yaml"` or `"json"`, or `"auto"` (the default) to go by the
+  end of the file name.
 
 ## Value
 
-Invisibly, the absolute path written.
+The full path of the file, invisibly.
 
 ## See also
 
@@ -36,9 +37,7 @@ Other reproducibility:
 ## Examples
 
 ``` r
-# \donttest{
-p <- tempfile(fileext = ".csv")
-cer_manifest_clear()
-cer_manifest_write(p)
-# }
+path <- tempfile(fileext = ".csv")
+cer_manifest_write(path)
+unlink(path)
 ```

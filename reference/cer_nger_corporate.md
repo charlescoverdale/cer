@@ -1,17 +1,19 @@
-# NGER corporate emissions and energy data
+# Emissions and energy use of companies
 
-Controlling-corporation-level Scope 1 and Scope 2 emissions and energy
-use from the National Greenhouse and Energy Reporting ('NGER') scheme.
+Scope 1 and scope 2 emissions and energy use of each company, or group
+of companies, that has to publish them under the National Greenhouse and
+Energy Reporting (NGER) scheme. Only those above a threshold are
+published.
 
 ## Usage
 
 ``` r
-cer_nger_corporate(year = 2025)
+cer_nger_corporate(year = NULL)
 ```
 
 ## Source
 
-Clean Energy Regulator, NGER reporting data and registers:
+Clean Energy Regulator, NGER reporting data and registers,
 <https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers>.
 Licensed under CC BY 4.0.
 
@@ -19,35 +21,51 @@ Licensed under CC BY 4.0.
 
 - year:
 
-  Integer. Reporting year ending 30 June.
+  A financial year, as the year it ends in (`2025`) or as text
+  (`"2024-25"`), from 2008-09. `NULL`, the default, gives the newest.
 
 ## Value
 
-A `cer_tbl` with one row per reporting corporation.
+A
+[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
+with one row per company or group:
 
-## Details
+- `organisation_name`;
 
-Published annually by the CER on 28 February. Facility-level Scope 1 and
-2 data is only published for the electricity sector; non-electricity
-sectors report at this controlling-corporation level only.
+- `identifying_details`: the company's ABN or ACN, as text without
+  spaces;
 
-## References
+- `total_scope_1_emissions_t_co2_e`, `total_scope_2_emissions_t_co2_e`:
+  tonnes of carbon dioxide equivalent. Scope 2 is location-based: see
+  [`cer_nger_scope()`](https://charlescoverdale.github.io/cer/reference/cer_nger_scope.md);
 
-Commonwealth of Australia. *National Greenhouse and Energy Reporting Act
-2007*; *National Greenhouse and Energy Reporting (Measurement)
-Determination 2008* (as amended annually).
+- `net_energy_consumed_gj`, `total_energy_consumed_gj`: gigajoules, one
+  of them missing;
 
-Greenhouse Gas Protocol (2004). *A Corporate Accounting and Reporting
-Standard (Revised Edition)*. World Resources Institute.
+- `important_notes`: the reason, if a company's figures are withheld;
 
-Clean Energy Regulator (annual). *NGER reporting guides*, on how
-companies estimate their emissions and energy.
-<https://cer.gov.au/schemes/national-greenhouse-and-energy-reporting-scheme/report-emissions-and-energy/nger-reporting-guides>
+- `financial_year`.
+
+## Comparing years
+
+The Regulator has changed the names of the columns several times. This
+function gives every year the same ones. Two things did change:
+
+- up to 2011-12 the energy figure is total energy consumed, and from
+  2012-13 it is net energy consumed, which leaves out energy that was
+  turned into another kind. They are in separate columns. (The 2012-13
+  file calls its figure "total", but the Regulator's page for that year
+  says that it is net, and the figures agree with the page.);
+
+- company numbers are only given from 2013-14.
+
+Do not add companies up to get a national total. Scope 2 emissions of
+one company are scope 1 emissions of a power station that may belong to
+another.
 
 ## See also
 
 Other nger:
-[`cer_nger_climate_active()`](https://charlescoverdale.github.io/cer/reference/cer_nger_climate_active.md),
 [`cer_nger_electricity()`](https://charlescoverdale.github.io/cer/reference/cer_nger_electricity.md),
 [`cer_nger_scope()`](https://charlescoverdale.github.io/cer/reference/cer_nger_scope.md)
 
@@ -57,8 +75,9 @@ Other nger:
 # \donttest{
 op <- options(cer.cache_dir = tempdir())
 try({
-  x <- cer_nger_corporate(year = 2025)
-  head(x)
+  x <- cer_nger_corporate(2025)
+  x <- x[order(-x$total_scope_1_emissions_t_co2_e), ]
+  head(x[c("organisation_name", "total_scope_1_emissions_t_co2_e")])
 })
 options(op)
 # }

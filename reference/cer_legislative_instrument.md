@@ -1,10 +1,10 @@
-# Build a Federal Register of Legislation URL
+# Address of a law on the Federal Register of Legislation
 
-Given a Legislative Instrument identifier (e.g. `"F2024L01473"` for the
-Environmental Plantings 2024 method), return the stable URL on the
-Federal Register of Legislation. This is the authoritative source of
-truth for ACCU methods, Safeguard Rule amendments, and NGER
-Determinations.
+Builds the address of a law from its number there. Methods of the ACCU
+Scheme, the Safeguard Rule and the NGER determinations are all on the
+Register. For a method,
+[`cer_method_determination()`](https://charlescoverdale.github.io/cer/reference/cer_method_determination.md)
+finds the number too.
 
 ## Usage
 
@@ -16,22 +16,18 @@ cer_legislative_instrument(instrument)
 
 - instrument:
 
-  Character identifier (e.g. `"F2024L01473"`). Case-insensitive.
+  The number, such as `"F2024L01473"`. An instrument has an L, a
+  compilation of one a C, and an Act is like `"C2011A00101"`.
 
 ## Value
 
-A length-1 character URL string.
+The address of its newest text.
 
 ## Details
 
-The site opens a page for any identifier, real or not, so check that the
-title on the page is the law you meant.
-
-## References
-
-Commonwealth of Australia. *Legislation Act 2003* establishes the
-Federal Register of Legislation as the authoritative source for
-Legislative Instruments.
+The number is not looked up, only checked for its form, and the Register
+opens a page even for a number that does not exist. Follow the link and
+read the title.
 
 ## See also
 
@@ -47,6 +43,6 @@ Other reproducibility:
 ## Examples
 
 ``` r
+# Reforestation by Environmental or Mallee Plantings (FullCAM), 2024
 cer_legislative_instrument("F2024L01473")
-cer_legislative_instrument("F2015L00059")
 ```

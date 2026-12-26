@@ -1,7 +1,7 @@
-# ACCU Carbon Abatement Contract register
+# Carbon abatement contract register
 
-Government purchase contracts under Emissions Reduction Fund auctions
-administered by the CER.
+The Commonwealth's contracts to buy ACCUs, from the auctions held since
+April 2015.
 
 ## Usage
 
@@ -11,18 +11,25 @@ cer_accu_contracts(auction = NULL)
 
 ## Source
 
-Clean Energy Regulator Carbon Abatement Contract register (CC BY 4.0).
+Clean Energy Regulator, ACCU project and contract register,
+<https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
+Licensed under CC BY 4.0.
 
 ## Arguments
 
 - auction:
 
-  Optional character vector of auction identifiers (e.g.
-  `"ERF Auction 18"`).
+  Auctions to keep, by the month they were held: `"2023-03"`, `"Mar-23"`
+  or `"March 2023"`. The register gives no auction numbers. `NULL` keeps
+  everything.
 
 ## Value
 
-A `cer_tbl` with one row per contract.
+A
+[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
+with one row per contract. Volumes are in ACCUs and periods in years.
+`auction_date` is the first of the month, since the register gives only
+the month.
 
 ## See also
 
@@ -40,7 +47,10 @@ Other accu:
 ``` r
 # \donttest{
 op <- options(cer.cache_dir = tempdir())
-cer_accu_contracts()
+try({
+  k <- cer_accu_contracts(auction = "2023-03")
+  sum(k$original_volume_of_abatement_committed_under_contract)
+})
 options(op)
 # }
 ```

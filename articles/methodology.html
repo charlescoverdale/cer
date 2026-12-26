@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Methodology: hand-computed worked examples • cer</title>
+<title>How the numbers are worked out and checked • cer</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Methodology: hand-computed worked examples">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="How the numbers are worked out and checked">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">NGER scope reconciliation: Scope 1 vs Scope 2 vs Climate Active</a></li>
-    <li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">Offsets integrity primer: reading ACCUs after the Chubb Review</a></li>
-    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">RET compliance primer: LGCs, STCs, and the shortfall charge</a></li>
-    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">Safeguard Mechanism reform: pre- vs post-1 July 2023</a></li>
+<li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">ACCUs and the Independent Review</a></li>
+    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">The Safeguard Mechanism before and after July 2023</a></li>
+    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">Scope 1 and scope 2 in NGER data</a></li>
+    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">Renewable energy certificates and the shortfall charge</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the numbers are worked out and checked</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Methodology: hand-computed worked examples</h1>
+      <h1>How the numbers are worked out and checked</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/cer/blob/main/vignettes/methodology.Rmd" class="external-link"><code>vignettes/methodology.Rmd</code></a></small>
@@ -68,157 +68,98 @@
 
     
     
-<p>Every computation in <code>cer</code> is verifiable with pen and
-paper. This vignette walks through the three formula functions.</p>
-<div class="section level2">
-<h2 id="safeguard-declining-baseline">1. Safeguard declining baseline<a class="anchor" aria-label="anchor" href="#safeguard-declining-baseline"></a>
-</h2>
-<div class="section level3">
-<h3 id="formula">Formula<a class="anchor" aria-label="anchor" href="#formula"></a>
-</h3>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>E</mi><mi>I</mi><mo>×</mo><mi>E</mi><mi>R</mi><msub><mi>C</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">
-B_t \;=\; EI \times ERC_t
-</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">EI</annotation></semantics></math>
-is the default emissions intensity in Schedule 1 of the Safeguard
-Mechanism Rule 2015 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>R</mi><msub><mi>C</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">ERC_t</annotation></semantics></math>
-the default emissions reduction contribution in section 31: 0.951 for
-2023-24, falling by 0.049 a year to 0.657 for 2029-30, then by 0.03285 a
-year.</p>
-</div>
-<div class="section level3">
-<h3 id="hand-calculation">Hand calculation<a class="anchor" aria-label="anchor" href="#hand-calculation"></a>
-</h3>
-<p>The default emissions intensity for primary aluminium (Schedule 1,
-section 7) is 1.94 t CO2-e per tonne. For FY 2029-30:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mn>2029</mn><mtext mathvariant="normal">-</mtext><mn>30</mn></mrow></msub><mo>=</mo><mn>1.94</mn><mo>×</mo><mn>0.657</mn><mo>=</mo><mn>1.275</mn></mrow><annotation encoding="application/x-tex">
-B_{2029\text{-}30} = 1.94 \times 0.657 = 1.275
-</annotation></semantics></math></p>
-</div>
-<div class="section level3">
-<h3 id="package-output">Package output<a class="anchor" aria-label="anchor" href="#package-output"></a>
-</h3>
+<!-- The .Rmd is made from the .Rmd.orig by vignettes/precompute.R. Edit the .orig. -->
+<p>Most functions in <code>cer</code> return what the Clean Energy
+Regulator (CER) publishes, with tidier names. This guide shows how to
+check that, and works through the few calculations by hand.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_baseline_trajectory.html">cer_safeguard_baseline_trajectory</a></span><span class="op">(</span><span class="st">"Aluminium"</span>,</span>
-<span>                                           from_year <span class="op">=</span> <span class="fl">2023</span>,</span>
-<span>                                           to_year <span class="op">=</span> <span class="fl">2029</span><span class="op">)</span></span>
-<span><span class="va">traj</span></span>
-<span><span class="co">#&gt;   year financial_year default_emissions_intensity decline_factor baseline</span></span>
-<span><span class="co">#&gt; 1 2023        2023-24                        1.94          0.951  1.84494</span></span>
-<span><span class="co">#&gt; 2 2024        2024-25                        1.94          0.902  1.74988</span></span>
-<span><span class="co">#&gt; 3 2025        2025-26                        1.94          0.853  1.65482</span></span>
-<span><span class="co">#&gt; 4 2026        2026-27                        1.94          0.804  1.55976</span></span>
-<span><span class="co">#&gt; 5 2027        2027-28                        1.94          0.755  1.46470</span></span>
-<span><span class="co">#&gt; 6 2028        2028-29                        1.94          0.706  1.36964</span></span>
-<span><span class="co">#&gt; 7 2029        2029-30                        1.94          0.657  1.27458</span></span></code></pre></div>
-<p>Row for 2029: baseline = 1.275. Matches.</p>
-</div>
-<div class="section level3">
-<h3 id="sanity-check-at-the-first-year">Sanity check at the first year<a class="anchor" aria-label="anchor" href="#sanity-check-at-the-first-year"></a>
-</h3>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/cer/">cer</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="against-the-cers-own-totals">Against the CER’s own totals<a class="anchor" aria-label="anchor" href="#against-the-cers-own-totals"></a>
+</h2>
+<p>The CER states how many facilities the Safeguard Mechanism covered in
+2024-25 and what they emitted: 208 facilities and 132.8 million
+tonnes.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">traj</span><span class="op">[</span><span class="va">traj</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2023</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;   year financial_year default_emissions_intensity decline_factor baseline</span></span>
-<span><span class="co">#&gt; 1 2023        2023-24                        1.94          0.951  1.84494</span></span></code></pre></div>
-<p>ERC = 0.951; baseline = 1.94 x 0.951 = 1.845. The decline is linear
-in the ERC, not compounded: a geometric 4.9 per cent a year would give
-0.740 rather than 0.657 by 2029-30.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="qcmr-reconciliation">2. QCMR reconciliation<a class="anchor" aria-label="anchor" href="#qcmr-reconciliation"></a>
-</h2>
-<div class="section level3">
-<h3 id="formula-1">Formula<a class="anchor" aria-label="anchor" href="#formula-1"></a>
-</h3>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>V</mi><mo>−</mo><mi>R</mi></mrow><mi>R</mi></mfrac></mrow><annotation encoding="application/x-tex">
-\pi \;=\; \frac{V - R}{R}
-</annotation></semantics></math></p>
-<p>where V is the live-fetched aggregate and R the QCMR reference.</p>
-</div>
-<div class="section level3">
-<h3 id="hand-calculation-1">Hand calculation<a class="anchor" aria-label="anchor" href="#hand-calculation-1"></a>
-</h3>
-<p>ACCU cumulative issuances at end of 2024-Q4 per the QCMR data
-workbook = 159,125,069. Suppose a user’s fetch shows 158,400,000 (0.46
-per cent low).</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mfrac><mrow><mn>158</mn><mo>,</mo><mn>400</mn><mo>,</mo><mn>000</mn><mo>−</mo><mn>159</mn><mo>,</mo><mn>125</mn><mo>,</mo><mn>069</mn></mrow><mrow><mn>159</mn><mo>,</mo><mn>125</mn><mo>,</mo><mn>069</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>−</mi><mn>725</mn><mo>,</mo><mn>069</mn></mrow><mrow><mn>159</mn><mo>,</mo><mn>125</mn><mo>,</mo><mn>069</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>0.00456</mn><mo>=</mo><mi>−</mi><mn>0.456</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">
-\pi = \frac{158{,}400{,}000 - 159{,}125{,}069}{159{,}125{,}069}
-     = \frac{-725{,}069}{159{,}125{,}069} = -0.00456 = -0.456\%
-</annotation></semantics></math></p>
-</div>
-<div class="section level3">
-<h3 id="package-output-1">Package output<a class="anchor" aria-label="anchor" href="#package-output-1"></a>
-</h3>
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_facilities.html">cer_safeguard_facilities</a></span><span class="op">(</span><span class="st">"2024-25"</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="op">!</span><span class="va">s</span><span class="op">$</span><span class="va">eligible_only</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">facility_name</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 208</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">covered_emissions</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 132805537</span></span></code></pre></div>
+<p>One mine was sold during the year and has a row for each owner, so
+there is one row more than there are facilities.</p>
+<p>The report for the September quarter of 2026 gives the number of
+projects registered under the ACCU Scheme, without those since revoked.
+The register has been updated since then, so leave out newer
+projects:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/cer_reconcile.html">cer_reconcile</a></span><span class="op">(</span>value   <span class="op">=</span> <span class="fl">158400000</span>,</span>
-<span>              quarter <span class="op">=</span> <span class="st">"2024-Q4"</span>,</span>
-<span>              measure <span class="op">=</span> <span class="st">"accu_cumulative_issuances"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                     measure quarter     value reference    diff     pct_diff</span></span>
-<span><span class="co">#&gt; 1 accu_cumulative_issuances 2024-Q4 158400000 159125069 -725069 -0.004556598</span></span>
-<span><span class="co">#&gt;    unit                                                                  source</span></span>
-<span><span class="co">#&gt; 1 accus QCMR data workbook (september-quarter-2026), Figure 1.2, column 'Total'</span></span></code></pre></div>
-<p>At -0.46 per cent the reconciliation falls within the default 2 per
-cent warning threshold; no warning fires.</p>
-</div>
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_accu_projects.html">cer_accu_projects</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">then</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">status</span> <span class="op">!=</span> <span class="st">"revoked"</span> <span class="op">&amp;</span> <span class="va">p</span><span class="op">$</span><span class="va">date_project_registered</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2026-09-30"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/cer_reconcile.html">cer_reconcile</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">then</span><span class="op">)</span>, <span class="st">"2026-Q3"</span>, <span class="st">"accu_cumulative_projects_registered"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"value"</span>, <span class="st">"reference"</span>, <span class="st">"diff"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   value reference diff</span></span>
+<span><span class="co">#&gt; 1  2639      2650  -11</span></span></code></pre></div>
+<p>The register does not say when a project was revoked. A small gap
+this way round is what to expect if a few were revoked after the report
+came out.</p>
 </div>
 <div class="section level2">
-<h2 id="sha-256-integrity">3. SHA-256 integrity<a class="anchor" aria-label="anchor" href="#sha-256-integrity"></a>
+<h2 id="a-comparison-with-a-headline-total">A comparison with a headline total<a class="anchor" aria-label="anchor" href="#a-comparison-with-a-headline-total"></a>
 </h2>
-<div class="section level3">
-<h3 id="specification">Specification<a class="anchor" aria-label="anchor" href="#specification"></a>
-</h3>
-<p>SHA-256 as defined in NIST FIPS 180-4. Empty-string digest:</p>
-<pre><code><span><span class="va">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span></span></code></pre>
+<p><code><a href="../reference/cer_reconcile.html">cer_reconcile()</a></code> gives the difference as a share of the
+CER’s figure. If your total is 158,400,000 and the CER’s is 159,125,069,
+the difference is -725,069, and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>−</mi><mn>725</mn><mo>,</mo><mn>069</mn></mrow><mrow><mn>159</mn><mo>,</mo><mn>125</mn><mo>,</mo><mn>069</mn></mrow></mfrac><mo>=</mo><mi>−</mi><mn>0.00456</mn></mrow><annotation encoding="application/x-tex">
+\frac{-725{,}069}{159{,}125{,}069} = -0.00456
+</annotation></semantics></math></p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_reconcile.html">cer_reconcile</a></span><span class="op">(</span><span class="fl">158400000</span>, quarter <span class="op">=</span> <span class="st">"2024-Q4"</span>, measure <span class="op">=</span> <span class="st">"accu_cumulative_issuances"</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"diff"</span>, <span class="st">"pct_diff"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;      diff     pct_diff</span></span>
+<span><span class="co">#&gt; 1 -725069 -0.004556598</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="verification">Verification<a class="anchor" aria-label="anchor" href="#verification"></a>
-</h3>
+<div class="section level2">
+<h2 id="the-safeguard-baseline">The Safeguard baseline<a class="anchor" aria-label="anchor" href="#the-safeguard-baseline"></a>
+</h2>
+<p>By default a product’s baseline per unit is its emissions intensity
+in Schedule 1 of the <a href="https://www.legislation.gov.au/F2015L01637/latest/text" class="external-link">Safeguard
+Rule</a> times the emissions reduction contribution in section 31. The
+contribution is 0.951 in 2023-24 and falls by 0.049 a year. For
+aluminium the intensity is 1.94 tonnes of carbon dioxide equivalent per
+tonne. By 2029-30 the contribution is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.951</mn><mo>−</mo><mn>6</mn><mo>×</mo><mn>0.049</mn><mo>=</mo><mn>0.657</mn></mrow><annotation encoding="application/x-tex">
+0.951 - 6 \times 0.049 = 0.657
+</annotation></semantics></math></p>
+<p>and the baseline is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.94</mn><mo>×</mo><mn>0.657</mn><mo>=</mo><mn>1.275</mn></mrow><annotation encoding="application/x-tex">1.94 \times 0.657 = 1.275</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.create</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="fu"><a href="../reference/cer_sha256.html">cer_sha256</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"</span></span></code></pre></div>
-<p>Matches the NIST reference.</p>
-</div>
+<code class="sourceCode R"><span><span class="va">t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_baseline_trajectory.html">cer_safeguard_baseline_trajectory</a></span><span class="op">(</span><span class="st">"Aluminium"</span>, <span class="fl">2023</span>, <span class="fl">2029</span><span class="op">)</span></span>
+<span><span class="va">t</span><span class="op">[</span><span class="va">t</span><span class="op">$</span><span class="va">financial_year</span> <span class="op">==</span> <span class="st">"2029-30"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decline_factor"</span>, <span class="st">"baseline"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   decline_factor baseline</span></span>
+<span><span class="co">#&gt; 7          0.657  1.27458</span></span></code></pre></div>
+<p>The step is the same size each year. A fall of 4.9% of the year
+before would give 0.740 by 2029-30.</p>
 </div>
 <div class="section level2">
-<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
+<h2 id="the-digest-of-a-file">The digest of a file<a class="anchor" aria-label="anchor" href="#the-digest-of-a-file"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr class="header">
-<th>Function</th>
-<th>Formula</th>
-<th>Verified</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>cer_safeguard_baseline_trajectory</code></td>
-<td>B_t = B_0 * (1 - 0.049)^n</td>
-<td>Yes</td>
-</tr>
-<tr class="even">
-<td><code>cer_reconcile</code></td>
-<td>(V - R) / R</td>
-<td>Yes</td>
-</tr>
-<tr class="odd">
-<td><code>cer_sha256</code></td>
-<td>NIST FIPS 180-4</td>
-<td>Yes</td>
-</tr>
-</tbody>
-</table>
-<p>Any disagreement between a hand calculation and the package output is
-a bug; please file an issue.</p>
+<p>Every download is recorded with its SHA-256 digest, so that you can
+tell later whether you are looking at the same file. The standard’s own
+example is the text “abc”:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readBin.html" class="external-link">writeBin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rawConversion.html" class="external-link">charToRaw</a></span><span class="op">(</span><span class="st">"abc"</span><span class="op">)</span>, <span class="va">path</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/cer_sha256.html">cer_sha256</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"</span></span></code></pre></div>
+<p>The answer should be
+<code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code>.</p>
+<p>The files read so far, for the record of an analysis:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_manifest.html">cer_manifest</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">url</span><span class="op">)</span>, digest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">sha256</span>, <span class="fl">1</span>, <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                      file           digest</span></span>
+<span><span class="co">#&gt; 1 baselines-and-emissions-table-2024-25-0 38aaacc4fa532f45</span></span>
+<span><span class="co">#&gt; 2          accu-scheme-project-register-0 b2b847b906b5e919</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

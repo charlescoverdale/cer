@@ -1,10 +1,8 @@
-# Reconcile an aggregate against the QCMR headline figure
+# Compare a total with the Regulator's headline total
 
-Compares a scalar or data-frame sum against the CER Quarterly Carbon
-Market Report headline for the same quarter and measure. Warns on
-absolute percentage gap \> 2% (default). Small gaps (sub-1%) are
-expected because ACCU project registers are retroactively revised
-between QCMR releases.
+Checks a number of yours against
+[`cer_qcmr_reference()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr_reference.md)
+and warns if they are far apart.
 
 ## Usage
 
@@ -16,37 +14,39 @@ cer_reconcile(value, quarter, measure, sum_column = NULL, warn_pct = 0.02)
 
 - value:
 
-  Numeric scalar or data frame. If a data frame, pass `sum_column` to
-  pick which numeric column to sum.
+  One number, or a data frame with a column to add up.
 
 - quarter:
 
-  Character, e.g. `"2024-Q4"` or `"2023-24"`.
+  One quarter, such as `"2024-Q4"`.
 
 - measure:
 
-  Character, matching a `measure` value in
+  One of the series in
   [`cer_qcmr_reference()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr_reference.md).
-  For example `"accu_cumulative_issuances"`, `"lgc_validations"`,
-  `"safeguard_accu_surrenders"`.
 
 - sum_column:
 
-  Column name to sum when `value` is a data frame.
+  The column to add up, if `value` is a data frame with more than one
+  column of numbers.
 
 - warn_pct:
 
-  Warn if \|pct_diff\| \> this threshold. Default 0.02.
+  Warn if the difference is a larger share of the headline total than
+  this. The default, 0.02, is 2 per cent.
 
 ## Value
 
-A one-row data frame: `measure`, `quarter`, `value`, `reference`,
-`diff`, `pct_diff`, `unit`, `source`.
+A data frame with one row: `measure`, `quarter`, `value`, `reference`
+(the headline total), `diff` (`value` less `reference`), `pct_diff`
+(`diff` as a share of `reference`, so 0.01 is 1 per cent, or missing if
+`reference` is zero), `unit` and `source`.
 
-## References
+## Details
 
-Clean Energy Regulator (quarterly). *Quarterly Carbon Market Report*.
-<https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports>
+Small differences are normal. The Regulator corrects its registers after
+a report has come out, and a register downloaded today includes what has
+happened since the quarter ended.
 
 ## See also
 
@@ -56,7 +56,16 @@ Other reconciliation:
 ## Examples
 
 ``` r
-cer_reconcile(value = 158.4e6,
-              quarter = "2024-Q4",
-              measure = "accu_cumulative_issuances")
+cer_reconcile(158.4e6, "2024-Q4", "accu_cumulative_issuances")
+
+# \donttest{
+op <- options(cer.cache_dir = tempdir())
+try({
+  # Everything issued up to today, so more than at the end of the quarter
+  projects <- cer_accu_projects()
+  cer_reconcile(projects, "2026-Q3", "accu_cumulative_issuances",
+                sum_column = "accus_total_units_issued", warn_pct = 0.1)
+})
+options(op)
+# }
 ```

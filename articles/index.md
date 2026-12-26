@@ -1,14 +1,14 @@
 # Articles
 
-### All vignettes
+### Guides
 
-- [Methodology: hand-computed worked
-  examples](https://charlescoverdale.github.io/cer/articles/methodology.md):
-- [NGER scope reconciliation: Scope 1 vs Scope 2 vs Climate
-  Active](https://charlescoverdale.github.io/cer/articles/nger-scope-reconciliation.md):
-- [Offsets integrity primer: reading ACCUs after the Chubb
+- [ACCUs and the Independent
   Review](https://charlescoverdale.github.io/cer/articles/offsets-integrity-primer.md):
-- [RET compliance primer: LGCs, STCs, and the shortfall
-  charge](https://charlescoverdale.github.io/cer/articles/ret-compliance-primer.md):
-- [Safeguard Mechanism reform: pre- vs post-1 July
+- [The Safeguard Mechanism before and after July
   2023](https://charlescoverdale.github.io/cer/articles/safeguard-reform.md):
+- [Scope 1 and scope 2 in NGER
+  data](https://charlescoverdale.github.io/cer/articles/nger-scope-reconciliation.md):
+- [Renewable energy certificates and the shortfall
+  charge](https://charlescoverdale.github.io/cer/articles/ret-compliance-primer.md):
+- [How the numbers are worked out and
+  checked](https://charlescoverdale.github.io/cer/articles/methodology.md):

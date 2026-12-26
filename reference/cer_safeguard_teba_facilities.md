@@ -1,12 +1,8 @@
-# Trade-exposed baseline-adjusted (TEBA) facility list
+# Trade-exposed facilities with a slower decline
 
-Returns the Clean Energy Regulator's table of trade-exposed
-baseline-adjusted (TEBA) determinations, bundled by
-`data-raw/safeguard_teba_facilities.R`. A TEBA determination sets a
-slower decline in a facility's emissions reduction contribution (ERC)
-than the default, for the financial years it covers. A facility appears
-once per determination, so a revoked and replaced determination gives
-two rows.
+Facilities with a trade-exposed baseline-adjusted (TEBA) determination,
+which makes their baseline fall more slowly than the default for the
+financial years it covers.
 
 ## Usage
 
@@ -14,18 +10,28 @@ two rows.
 cer_safeguard_teba_facilities()
 ```
 
+## Source
+
+Clean Energy Regulator, Trade-exposed baseline-adjusted facility data,
+<https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data>.
+Licensed under CC BY 4.0.
+
 ## Value
 
-A `cer_tbl` with columns `facility_name`, `responsible_emitter`,
-`start_date`, `end_date` (the financial years covered), `facility_type`,
-`decline_rate`, `erc_2023_24` to `erc_2026_27` (`NA` where the
-determination does not apply), `status` (`"current"` or `"historical"`)
-and `historical_reason`.
+A
+[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
+with one row per determination. If one was revoked and replaced, the
+facility has two rows. Columns: `facility_name`, `responsible_emitter`,
+`start_date` and `end_date` (the financial years covered),
+`facility_type`, `decline_rate`, `erc_2023_24` to `erc_2026_27` (the
+emissions reduction contribution, missing for years not covered),
+`status` (`"current"` or `"historical"`) and `historical_reason`.
 
-## References
+## Details
 
-Clean Energy Regulator. *Trade-exposed baseline-adjusted facility data*.
-<https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data>
+The table comes with the package. It was read from the Regulator's
+website on the date shown when it is printed, and later determinations
+are not in it.
 
 ## See also
 
@@ -37,5 +43,6 @@ Other safeguard:
 ## Examples
 
 ``` r
-cer_safeguard_teba_facilities()
+teba <- cer_safeguard_teba_facilities()
+teba[teba$status == "current", c("facility_name", "decline_rate", "erc_2024_25")]
 ```

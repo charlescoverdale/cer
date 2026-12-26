@@ -1,11 +1,8 @@
-# ACCU method integrity scorecard
+# What the Independent Review said about ACCU methods
 
-Returns a method-level integrity scorecard for all ACCU methods. Columns
-include `integrity_tier` (high / standard / contested), `chubb_affected`
-(whether the Chubb 2022 Independent Review flagged the method),
-`chubb_recommendation_applies` (whether a specific Chubb recommendation
-targets the method), and `federal_register_instrument` (authoritative
-legislative instrument ID).
+The Independent Review of Australian Carbon Credit Units, chaired by Ian
+Chubb, looked at four methods in 2022. This gives its finding on each,
+and the page of its final report.
 
 ## Usage
 
@@ -15,41 +12,28 @@ cer_method_integrity(tier = NULL, status = NULL)
 
 ## Arguments
 
-- tier:
+- tier, status:
 
-  Optional filter on `integrity_tier`. One or more of `"high"`,
-  `"standard"`, `"contested"`.
-
-- status:
-
-  Optional filter on method `status`. One or more of `"active"`,
-  `"suspended"`, `"under_review"`, `"superseded"`, `"expired"`.
+  No longer used. They stop with an explanation.
 
 ## Value
 
-A `cer_tbl` with one row per method (19 rows at v0.2.0). The
-`register_pattern` column is the regular expression that assigns the
-ACCU project register's full legal method names (for example, "Carbon
-Credits (Carbon Farming Initiative-Landfill Gas) Methodology
-Determination 2015") to each row;
-[`cer_accu_aggregate()`](https://charlescoverdale.github.io/cer/reference/cer_accu_aggregate.md)
-and the `chubb_flag` column of
-[`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.md)
-use it. Register methods that no pattern matches are reported as
-`"unclassified"`.
+A data frame with columns `method`, `recommendation` (its number in the
+report, missing if there was none), `finding` (in this package's words)
+and `page`.
 
 ## Details
 
-`integrity_tier` and `status` are this package's own judgement. The
-Independent Review did not rank methods. It looked at four of them:
-human-induced regeneration, avoided deforestation, landfill gas, and
-carbon capture and storage (which has no row here). `chubb_affected` is
-`TRUE` for the first three.
+The Review did not rank methods and said nothing about the rest of them,
+so neither does this package. Earlier versions sorted all methods into
+tiers ("high", "standard", "contested") and attributed some of that to
+the Review. It was the package's own opinion, and has been removed.
 
-Use this to filter or weight ACCU aggregates, or to annotate a chart
-with integrity context. For example, an analyst reporting "185 million
-ACCUs issued to date" should, at minimum, break the total down by
-`integrity_tier` and flag the contested share.
+Human-induced regeneration is still argued over in the literature.
+Macintosh et al. (2024) analysed 182 projects and found limited evidence
+of regeneration in the areas credited. Moore et al. (2025) say that the
+national datasets they used underestimate the recovery, and Macintosh et
+al. (2025) reply.
 
 ## References
 
@@ -58,21 +42,28 @@ Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
 Change, Energy, the Environment and Water, Canberra.
 <https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus>
 
-Macintosh, A., Butler, D., Evans, M.C., Waschka, M. and Ansell, D.
-(2023). *Tortured recommendations, incomplete and unsubstantiated
-findings: an analysis of the report of the Independent Review of
-Australian Carbon Credit Units*. Australian National University.
-<https://law.anu.edu.au/files/2023-10/analysis_of_the_report_of_the_independent_review_of_australian_carbon_credit_units_final_150223.pdf>
-
-On human-induced regeneration, see also Macintosh *et al.* (2024),
+Macintosh, A., Butler, D. W., Larraondo, P. et al. (2024). Australian
+human-induced native forest regeneration carbon offset projects have
+limited impact on changes in woody vegetation cover and carbon removals.
+*Communications Earth & Environment*, 5, 149.
 [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x)
-, the comment on it by Moore *et al.* (2025),
+
+Moore, T. R., O'Reilly-Nugent, A., Clarke, K. D. and Waters, C. (2025).
+National-scale datasets underestimate vegetation recovery in Australian
+human-induced native forest regeneration carbon sequestration projects.
+*Communications Earth & Environment*, 6, 802.
 [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z)
-, and the authors' reply,
+
+Macintosh, A., Evans, M., Butler, D. W. et al. (2025). Reply to:
+National-scale datasets underestimate vegetation recovery in Australian
+human-induced native forest regeneration carbon sequestration projects.
+*Communications Earth & Environment*, 6, 803.
 [doi:10.1038/s43247-025-02726-y](https://doi.org/10.1038/s43247-025-02726-y)
-.
 
 ## See also
+
+[`cer_accu_aggregate()`](https://charlescoverdale.github.io/cer/reference/cer_accu_aggregate.md),
+which splits ACCUs issued by these methods.
 
 Other accu:
 [`cer_accu_aggregate()`](https://charlescoverdale.github.io/cer/reference/cer_accu_aggregate.md),
@@ -87,6 +78,4 @@ Other accu:
 
 ``` r
 cer_method_integrity()
-cer_method_integrity(tier = "contested")
-cer_method_integrity(status = "active")
 ```

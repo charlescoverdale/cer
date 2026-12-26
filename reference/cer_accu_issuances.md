@@ -1,11 +1,7 @@
-# ACCU issuances by project
+# ACCUs issued to each project
 
-Derived from the ACCU Scheme project register: returns one row per
-project with `accus_total_units_issued`, project metadata, and total
-issuance net of relinquishments. For method- or period-level issuance
-tracking, query
-[`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.md)
-directly.
+The project register cut down to who has been issued what: ACCUs issued,
+handed back, and the difference.
 
 ## Usage
 
@@ -15,26 +11,40 @@ cer_accu_issuances(method = NULL, project_id = NULL, from = NULL, to = NULL)
 
 ## Source
 
-Clean Energy Regulator ACCU project register (CC BY 4.0).
+Clean Energy Regulator, ACCU project and contract register,
+<https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
+Licensed under CC BY 4.0.
 
 ## Arguments
 
 - method:
 
-  Optional character vector of method substrings.
+  Text to look for in the method's title, ignoring case.
 
 - project_id:
 
-  Optional character vector of ERF / EOP project identifiers.
+  Project identifiers, such as `"ERF101930"`.
 
 - from, to:
 
-  Optional `Date` (or YYYY-MM-DD string) for crediting-period overlap
-  filter. `NULL` returns all projects.
+  Dates. Projects whose crediting period overlaps the time between them
+  are kept.
 
 ## Value
 
-A `cer_tbl` with one row per project.
+A
+[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
+with one row per project: `project_id`, `project_name`,
+`project_proponent`, `method_name`, `method_type`, `project_location`,
+`status`, `crediting_period_start_date`, `crediting_period_end_date`,
+`accus_total_units_issued`, `accus_relinquished` and `accus_net`.
+
+## Details
+
+`from` and `to` choose projects by their crediting period, not ACCUs by
+the date they were issued. For ACCUs issued in one year, use the
+`units_issued_in_financial_year` columns of
+[`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.md).
 
 ## See also
 
@@ -52,8 +62,7 @@ Other accu:
 ``` r
 # \donttest{
 op <- options(cer.cache_dir = tempdir())
-i <- cer_accu_issuances(method = "savanna")
-head(i)
+try(head(cer_accu_issuances(method = "savanna")))
 options(op)
 # }
 ```

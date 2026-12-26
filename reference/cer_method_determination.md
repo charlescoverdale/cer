@@ -1,28 +1,31 @@
-# Federal Register URL for an ACCU method determination
+# Address of the law behind an ACCU method
 
-Given a method short name (e.g. `"HIR"`, `"Savanna_2026"`), return the
-authoritative legislative instrument URL on the Federal Register of
-Legislation. This is the technical determination document that defines
-measurement, monitoring, baseline, and permanence rules for the method.
-Many of these laws have since been repealed; projects registered under
-them can carry on.
+The page on the Federal Register of Legislation for a method's newest
+version, or the version of a given year.
 
 ## Usage
 
 ``` r
-cer_method_determination(method_short)
+cer_method_determination(method, year = NULL)
 ```
 
 ## Arguments
 
-- method_short:
+- method:
 
-  Character scalar matching a `method_short` value from
-  [`cer_method_integrity()`](https://charlescoverdale.github.io/cer/reference/cer_method_integrity.md).
+  The method's name, or enough of it to pick out one, as listed by
+  [`cer_accu_methods()`](https://charlescoverdale.github.io/cer/reference/cer_accu_methods.md).
+  `"HIR"` and `"CCS"` also work, for human-induced regeneration and
+  carbon capture and storage.
+
+- year:
+
+  The year in the method's title, or `NULL` for the newest version,
+  preferring one that is in force.
 
 ## Value
 
-A length-1 character URL, or `NA_character_` if not found.
+The address, as text.
 
 ## See also
 
@@ -39,5 +42,6 @@ Other accu:
 
 ``` r
 cer_method_determination("HIR")
-cer_method_determination("Savanna_2026")
+cer_method_determination("Plantation Forestry")
+cer_method_determination("Plantation Forestry", year = 2017)
 ```

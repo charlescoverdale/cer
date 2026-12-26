@@ -18,11 +18,11 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">NGER scope reconciliation: Scope 1 vs Scope 2 vs Climate Active</a></li>
-    <li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">Offsets integrity primer: reading ACCUs after the Chubb Review</a></li>
-    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">RET compliance primer: LGCs, STCs, and the shortfall charge</a></li>
-    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">Safeguard Mechanism reform: pre- vs post-1 July 2023</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">ACCUs and the Independent Review</a></li>
+    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">The Safeguard Mechanism before and after July 2023</a></li>
+    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">Scope 1 and scope 2 in NGER data</a></li>
+    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">Renewable energy certificates and the shortfall charge</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the numbers are worked out and checked</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -40,7 +40,7 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="carbon-credits">Carbon credits<a class="anchor" aria-label="anchor" href="#carbon-credits"></a></h2>
 
 
 
@@ -51,34 +51,6 @@
 
       <dl><dt>
 
-          <code><a href="cer_accu_aggregate.html">cer_accu_aggregate()</a></code>
-
-        </dt>
-        <dd>Integrity-weighted ACCU aggregation</dd>
-
-        <dt>
-
-          <code><a href="cer_accu_contracts.html">cer_accu_contracts()</a></code>
-
-        </dt>
-        <dd>ACCU Carbon Abatement Contract register</dd>
-
-        <dt>
-
-          <code><a href="cer_accu_issuances.html">cer_accu_issuances()</a></code>
-
-        </dt>
-        <dd>ACCU issuances by project</dd>
-
-        <dt>
-
-          <code><a href="cer_accu_methods.html">cer_accu_methods()</a></code>
-
-        </dt>
-        <dd>Approved ACCU Scheme methods</dd>
-
-        <dt>
-
           <code><a href="cer_accu_projects.html">cer_accu_projects()</a></code>
 
         </dt>
@@ -86,199 +58,290 @@
 
         <dt>
 
+          <code><a href="cer_accu_issuances.html">cer_accu_issuances()</a></code>
+
+        </dt>
+        <dd>ACCUs issued to each project</dd>
+
+        <dt>
+
           <code><a href="cer_accu_relinquishments.html">cer_accu_relinquishments()</a></code>
 
         </dt>
-        <dd>ACCU relinquishments by project</dd>
+        <dd>ACCUs handed back by each project</dd>
 
         <dt>
 
-          <code><a href="cer_cache_info.html">cer_cache_info()</a></code>
+          <code><a href="cer_accu_contracts.html">cer_accu_contracts()</a></code>
 
         </dt>
-        <dd>Inspect the local cer cache</dd>
+        <dd>Carbon abatement contract register</dd>
 
         <dt>
 
-          <code><a href="cer_cite.html">cer_cite()</a></code>
+          <code><a href="cer_accu_methods.html">cer_accu_methods()</a></code>
 
         </dt>
-        <dd>Cite a cer_tbl or URL in BibTeX, plain-text, or APA form</dd>
+        <dd>Methods of the ACCU Scheme</dd>
 
         <dt>
 
-          <code><a href="cer_clear_cache.html">cer_clear_cache()</a></code>
+          <code><a href="cer_accu_aggregate.html">cer_accu_aggregate()</a></code>
 
         </dt>
-        <dd>Clear the cer cache</dd>
-
-        <dt>
-
-          <code><a href="cer_deposit_zenodo.html">cer_deposit_zenodo()</a></code>
-
-        </dt>
-        <dd>Prepare a Zenodo deposit payload for the session manifest</dd>
-
-        <dt>
-
-          <code><a href="cer_international_comparator.html">cer_international_comparator()</a></code>
-
-        </dt>
-        <dd>Bundled international carbon market comparator</dd>
-
-        <dt>
-
-          <code><a href="cer_legislative_instrument.html">cer_legislative_instrument()</a></code>
-
-        </dt>
-        <dd>Build a Federal Register of Legislation URL</dd>
-
-        <dt>
-
-          <code><a href="cer_lgc_power_stations.html">cer_lgc_power_stations()</a></code>
-
-        </dt>
-        <dd>LRET accredited power stations</dd>
-
-        <dt>
-
-          <code><a href="cer_manifest.html">cer_manifest()</a></code>
-
-        </dt>
-        <dd>Return the session manifest of fetched CER datasets</dd>
-
-        <dt>
-
-          <code><a href="cer_manifest_clear.html">cer_manifest_clear()</a></code>
-
-        </dt>
-        <dd>Clear the session manifest</dd>
-
-        <dt>
-
-          <code><a href="cer_manifest_write.html">cer_manifest_write()</a></code>
-
-        </dt>
-        <dd>Write the session manifest to a file</dd>
-
-        <dt>
-
-          <code><a href="cer_method_determination.html">cer_method_determination()</a></code>
-
-        </dt>
-        <dd>Federal Register URL for an ACCU method determination</dd>
+        <dd>Split ACCUs by the methods the Independent Review examined</dd>
 
         <dt>
 
           <code><a href="cer_method_integrity.html">cer_method_integrity()</a></code>
 
         </dt>
-        <dd>ACCU method integrity scorecard</dd>
+        <dd>What the Independent Review said about ACCU methods</dd>
 
         <dt>
 
-          <code><a href="cer_nger_climate_active.html">cer_nger_climate_active()</a></code>
+          <code><a href="cer_method_determination.html">cer_method_determination()</a></code>
 
         </dt>
-        <dd>Translate NGER scope columns to Climate Active categories</dd>
-
-        <dt>
-
-          <code><a href="cer_nger_corporate.html">cer_nger_corporate()</a></code>
-
-        </dt>
-        <dd>NGER corporate emissions and energy data</dd>
-
-        <dt>
-
-          <code><a href="cer_nger_electricity.html">cer_nger_electricity()</a></code>
-
-        </dt>
-        <dd>NGER electricity sector facility emissions</dd>
-
-        <dt>
-
-          <code><a href="cer_nger_scope.html">cer_nger_scope()</a></code>
-
-        </dt>
-        <dd>Select NGER columns by scope with explicit errors</dd>
-
-        <dt>
-
-          <code><a href="cer_qcmr.html">cer_qcmr()</a></code>
-
-        </dt>
-        <dd>Quarterly Carbon Market Report data workbook</dd>
-
-        <dt>
-
-          <code><a href="cer_qcmr_reference.html">cer_qcmr_reference()</a></code>
-
-        </dt>
-        <dd>QCMR headline reference totals</dd>
-
-        <dt>
-
-          <code><a href="cer_reconcile.html">cer_reconcile()</a></code>
-
-        </dt>
-        <dd>Reconcile an aggregate against the QCMR headline figure</dd>
-
-        <dt>
-
-          <code><a href="cer_safeguard_baseline_trajectory.html">cer_safeguard_baseline_trajectory()</a></code>
-
-        </dt>
-        <dd>Default Safeguard baseline emissions intensity trajectory</dd>
-
-        <dt>
-
-          <code><a href="cer_safeguard_facilities.html">cer_safeguard_facilities()</a></code>
-
-        </dt>
-        <dd>Safeguard Mechanism facility-level data</dd>
-
-        <dt>
-
-          <code><a href="cer_safeguard_industry_baselines.html">cer_safeguard_industry_baselines()</a></code>
-
-        </dt>
-        <dd>Safeguard default emissions intensities by production variable</dd>
-
-        <dt>
-
-          <code><a href="cer_safeguard_teba_facilities.html">cer_safeguard_teba_facilities()</a></code>
-
-        </dt>
-        <dd>Trade-exposed baseline-adjusted (TEBA) facility list</dd>
-
-        <dt>
-
-          <code><a href="cer_sha256.html">cer_sha256()</a></code>
-
-        </dt>
-        <dd>Compute the SHA-256 digest of a file</dd>
-
-        <dt>
-
-          <code><a href="cer_snapshot.html">cer_snapshot()</a></code>
-
-        </dt>
-        <dd>Pin or inspect the session snapshot date</dd>
-
-        <dt>
-
-          <code><a href="cer_sres_installations.html">cer_sres_installations()</a></code>
-
-        </dt>
-        <dd>SRES small-scale installations by postcode</dd>
+        <dd>Address of the law behind an ACCU method</dd>
 
         <dt>
 
           <code><a href="cer_to_carbondata.html">cer_to_carbondata()</a></code>
 
         </dt>
-        <dd>Remap an ACCU project data frame to the carbondata voluntary- project schema</dd>
+        <dd>ACCU projects in the columns of OffsetsDB</dd>
+      </dl></div><div class="section level2">
+      <h2 id="safeguard-mechanism">Safeguard Mechanism<a class="anchor" aria-label="anchor" href="#safeguard-mechanism"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer_safeguard_facilities.html">cer_safeguard_facilities()</a></code>
+
+        </dt>
+        <dd>Emissions and baselines of Safeguard facilities</dd>
+
+        <dt>
+
+          <code><a href="cer_safeguard_industry_baselines.html">cer_safeguard_industry_baselines()</a></code>
+
+        </dt>
+        <dd>Default emissions intensities in the Safeguard Rule</dd>
+
+        <dt>
+
+          <code><a href="cer_safeguard_baseline_trajectory.html">cer_safeguard_baseline_trajectory()</a></code>
+
+        </dt>
+        <dd>How the default Safeguard baseline falls</dd>
+
+        <dt>
+
+          <code><a href="cer_safeguard_teba_facilities.html">cer_safeguard_teba_facilities()</a></code>
+
+        </dt>
+        <dd>Trade-exposed facilities with a slower decline</dd>
+      </dl></div><div class="section level2">
+      <h2 id="company-and-power-station-emissions">Company and power station emissions<a class="anchor" aria-label="anchor" href="#company-and-power-station-emissions"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer_nger_corporate.html">cer_nger_corporate()</a></code>
+
+        </dt>
+        <dd>Emissions and energy use of companies</dd>
+
+        <dt>
+
+          <code><a href="cer_nger_electricity.html">cer_nger_electricity()</a></code>
+
+        </dt>
+        <dd>Emissions and output of power stations</dd>
+
+        <dt>
+
+          <code><a href="cer_nger_scope.html">cer_nger_scope()</a></code>
+
+        </dt>
+        <dd>Choose a scope of emissions</dd>
+      </dl></div><div class="section level2">
+      <h2 id="renewable-energy">Renewable energy<a class="anchor" aria-label="anchor" href="#renewable-energy"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer_lgc_power_stations.html">cer_lgc_power_stations()</a></code>
+
+        </dt>
+        <dd>Accredited renewable power stations</dd>
+
+        <dt>
+
+          <code><a href="cer_sres_installations.html">cer_sres_installations()</a></code>
+
+        </dt>
+        <dd>Rooftop solar, batteries and water heaters by postcode</dd>
+      </dl></div><div class="section level2">
+      <h2 id="quarterly-carbon-market-report">Quarterly Carbon Market Report<a class="anchor" aria-label="anchor" href="#quarterly-carbon-market-report"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer_qcmr.html">cer_qcmr()</a></code>
+
+        </dt>
+        <dd>Data behind the Quarterly Carbon Market Report</dd>
+
+        <dt>
+
+          <code><a href="cer_qcmr_reference.html">cer_qcmr_reference()</a></code>
+
+        </dt>
+        <dd>Headline totals from the Quarterly Carbon Market Report</dd>
+
+        <dt>
+
+          <code><a href="cer_reconcile.html">cer_reconcile()</a></code>
+
+        </dt>
+        <dd>Compare a total with the Regulator's headline total</dd>
+      </dl></div><div class="section level2">
+      <h2 id="sources-and-records">Sources and records<a class="anchor" aria-label="anchor" href="#sources-and-records"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer_cite.html">cer_cite()</a></code>
+
+        </dt>
+        <dd>Cite a table or a file of the Clean Energy Regulator</dd>
+
+        <dt>
+
+          <code><a href="cer_manifest.html">cer_manifest()</a></code>
+
+        </dt>
+        <dd>The files used in this session</dd>
+
+        <dt>
+
+          <code><a href="cer_manifest_write.html">cer_manifest_write()</a></code>
+
+        </dt>
+        <dd>Save the session manifest</dd>
+
+        <dt>
+
+          <code><a href="cer_manifest_clear.html">cer_manifest_clear()</a></code>
+
+        </dt>
+        <dd>Forget the files used so far</dd>
+
+        <dt>
+
+          <code><a href="cer_snapshot.html">cer_snapshot()</a></code>
+
+        </dt>
+        <dd>Label a session with a date</dd>
+
+        <dt>
+
+          <code><a href="cer_sha256.html">cer_sha256()</a></code>
+
+        </dt>
+        <dd>SHA-256 digest of a file</dd>
+
+        <dt>
+
+          <code><a href="cer_deposit_zenodo.html">cer_deposit_zenodo()</a></code>
+
+        </dt>
+        <dd>Deposit the files used in this session on Zenodo</dd>
+
+        <dt>
+
+          <code><a href="cer_legislative_instrument.html">cer_legislative_instrument()</a></code>
+
+        </dt>
+        <dd>Address of a law on the Federal Register of Legislation</dd>
+      </dl></div><div class="section level2">
+      <h2 id="downloaded-files">Downloaded files<a class="anchor" aria-label="anchor" href="#downloaded-files"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer_cache_info.html">cer_cache_info()</a></code>
+
+        </dt>
+        <dd>Files this package has downloaded</dd>
+
+        <dt>
+
+          <code><a href="cer_clear_cache.html">cer_clear_cache()</a></code>
+
+        </dt>
+        <dd>Delete the files this package has downloaded</dd>
+      </dl></div><div class="section level2">
+      <h2 id="package">Package<a class="anchor" aria-label="anchor" href="#package"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cer-package.html">cer</a></code> <code><a href="cer-package.html">cer-package</a></code>
+
+        </dt>
+        <dd>cer: data from the Australian Clean Energy Regulator</dd>
+
+        <dt>
+
+          <code><a href="cer-defunct.html">cer_nger_climate_active()</a></code> <code><a href="cer-defunct.html">cer_international_comparator()</a></code>
+
+        </dt>
+        <dd>Functions that have been removed</dd>
 
         <dt>
 
@@ -287,7 +350,8 @@
         </dt>
         <dd>Print a cer_tbl</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

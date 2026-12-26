@@ -1,10 +1,9 @@
-# Return the session manifest of fetched CER datasets
+# The files used in this session
 
-Every call to a data function appends one row to the session manifest,
-recording URL, dataset title, SHA-256 of the cached file, size,
-retrieval timestamp, and the snapshot pin set via
-[`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.md).
-Duplicate URLs within a session are deduplicated (last fetch wins).
+Every file that a function of this package has read since R was started,
+or since
+[`cer_manifest_clear()`](https://charlescoverdale.github.io/cer/reference/cer_manifest_clear.md).
+A file read several times is listed once.
 
 ## Usage
 
@@ -16,18 +15,25 @@ cer_manifest(format = c("df", "yaml", "json"))
 
 - format:
 
-  One of `"df"` (default), `"yaml"`, or `"json"`.
+  `"df"` for a data frame (the default), `"yaml"` or `"json"` for text.
+  JSON needs the jsonlite package.
 
 ## Value
 
-A data frame, YAML string, or JSON string.
+One row or entry per file: `url`, `title`, `licence`, `sha256`,
+`size_bytes`, `retrieved` (when it was downloaded, in UTC),
+`snapshot_date` (see
+[`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.md)),
+`r_version` and `cer_version`.
 
 ## Details
 
-For carbon market research this is the minimum artefact needed for
-reproducibility: ACCU project registers and Safeguard releases change
-retroactively, so a citation that points to a URL alone is not enough.
-The manifest plus SHA-256 fixes the exact bytes analysed.
+The Regulator overwrites most of its files without keeping old versions,
+so an address alone does not say which data were used. The SHA-256
+digest does: two files with the same digest are the same file. Keep the
+files themselves if you will need them again:
+[`cer_cache_info()`](https://charlescoverdale.github.io/cer/reference/cer_cache_info.md)
+says where they are.
 
 ## See also
 
@@ -43,11 +49,5 @@ Other reproducibility:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(cer.cache_dir = tempdir())
-cer_manifest_clear()
-cer_snapshot("2026-04-24")
 cer_manifest()
-options(op)
-# }
 ```

@@ -1,36 +1,56 @@
-# Approved ACCU Scheme methods
+# Methods of the ACCU Scheme
 
-A static table of ACCU Scheme methods grouped by sector (Agriculture,
-Energy Efficiency, Landfill and Waste, Mining/Oil/Gas, Vegetation,
-Savanna, Blue Carbon, Transport). Built from the CER methods index at
-build time.
+Every method made for the ACCU Scheme and the Carbon Farming Initiative
+before it, with the dates it was in force. A method is a law: a project
+can only be registered under one that is in force, but a project
+registered earlier can go on earning ACCUs after its method has ended.
 
 ## Usage
 
 ``` r
-cer_accu_methods()
+cer_accu_methods(in_force = NULL)
 ```
 
 ## Source
 
-Clean Energy Regulator ACCU Scheme methods index
-<https://cer.gov.au/schemes/australian-carbon-credit-unit-scheme/accu-scheme-methods>.
+Federal Register of Legislation, <https://www.legislation.gov.au/>.
+
+## Arguments
+
+- in_force:
+
+  `TRUE` for methods in force, `FALSE` for ended ones, `NULL` (the
+  default) for both.
 
 ## Value
 
-A `cer_tbl` with columns `method`, `sector`, `short_name`, `status`,
-`commenced`, and `source_url`.
+A
+[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
+with one row per method:
+
+- `method`: its name without the legal wrapping;
+
+- `year`: the year in its title. A method can have several versions;
+
+- `version`: the number in its title, such as `"1.1"`, if it has one.
+  Some early methods were remade within a year;
+
+- `method_type`: the Regulator's grouping, such as `"Vegetation"`.
+  Missing if no project has used the method;
+
+- `in_force`, `commenced`, `ended`: from the Federal Register. The early
+  methods were backdated, to 1 July 2010 in most cases, so `commenced`
+  can be before the year in the title;
+
+- `instrument`: its number on the Federal Register, and `title`, its
+  full title there;
+
+- `source_url`: the address of the law.
 
 ## Details
 
-Because the CER publishes methods as per-method PDFs on the Federal
-Register of Legislation rather than a machine-readable index, this
-function returns a package-embedded lookup. The `status` column captures
-post-Chubb Review changes: methods are flagged as `"active"`,
-`"expired"`, `"suspended"`, or `"under_review"`. Run
-[`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.md)
-then `unique(x$method)` to cross-check against currently-registered
-projects.
+The table comes with the package. It was built from the Federal Register
+of Legislation on the date shown when it is printed.
 
 ## See also
 
@@ -46,6 +66,6 @@ Other accu:
 ## Examples
 
 ``` r
-m <- cer_accu_methods()
-head(m)
+m <- cer_accu_methods(in_force = TRUE)
+m[c("method", "year", "method_type", "commenced")]
 ```

@@ -1,11 +1,10 @@
-# Prepare a Zenodo deposit payload for the session manifest
+# Deposit the files used in this session on Zenodo
 
-Builds Zenodo-shaped metadata for a data deposit using the current
-[`cer_manifest()`](https://charlescoverdale.github.io/cer/reference/cer_manifest.md)
-and the snapshot pin set via
-[`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.md).
-Dry run by default; pass `upload = TRUE` and a token to actually
-deposit.
+The Regulator overwrites most of its files and keeps no old versions. A
+copy on Zenodo, with its own DOI, lets others repeat an analysis on the
+same data. This collects the files in
+[`cer_manifest()`](https://charlescoverdale.github.io/cer/reference/cer_manifest.md),
+together with the manifest, and can upload them as a draft.
 
 ## Usage
 
@@ -13,58 +12,66 @@ deposit.
 cer_deposit_zenodo(
   title = NULL,
   description = NULL,
-  creators = list(list(name = "Anonymous")),
-  keywords = c("Clean Energy Regulator", "carbon markets", "Australia", "ACCU",
-    "Safeguard", "reproducibility"),
+  creators = NULL,
+  keywords = c("Clean Energy Regulator", "Australia", "carbon markets"),
   upload = FALSE,
   sandbox = FALSE,
-  token = Sys.getenv("ZENODO_TOKEN")
+  token = NULL
 )
 ```
 
+## Source
+
+Zenodo's interface: <https://developers.zenodo.org/>.
+
 ## Arguments
 
-- title:
+- title, description:
 
-  Deposit title. Defaults to a snapshot-date string.
-
-- description:
-
-  Free-text description. Defaults to a short auto-generated summary of
-  datasets fetched.
+  The deposit's title and description. By default they say what the
+  files are and when they were downloaded.
 
 - creators:
 
-  List of creator records.
+  Who is making the deposit, as a list of lists: each has a `name`
+  ("Family name, Given names") and may have an `affiliation` and an
+  `orcid`. Needed for an upload.
 
 - keywords:
 
-  Character vector of keywords.
+  Keywords, as text.
 
 - upload:
 
-  Logical. If `TRUE`, POSTs to Zenodo.
+  `TRUE` to make the draft. `FALSE` (the default) only prepares it.
 
 - sandbox:
 
-  Logical. If `TRUE`, uses Zenodo Sandbox for tests.
+  `TRUE` to use Zenodo's test site, which has its own accounts and
+  tokens.
 
 - token:
 
-  Zenodo personal access token. Defaults to
-  `Sys.getenv("ZENODO_TOKEN")`.
+  A Zenodo access token that may write deposits. By default it is read
+  from the environment variable `ZENODO_TOKEN`, or
+  `ZENODO_SANDBOX_TOKEN` with `sandbox = TRUE`.
 
 ## Value
 
-A list with `payload`, `manifest_path`, and (on upload) `deposit_id`,
-`doi_prereserve`, `url`.
+Invisibly, a list: `payload` (what Zenodo is told about the deposit) and
+`files`, a data frame with the `path` of each file and its `name` in the
+deposit. After an upload also `deposit_id`, `doi` (reserved, and in use
+once you publish) and `url`, the address of the draft.
 
 ## Details
 
-Because CER data is revised retroactively, Zenodo DOIs are the strongest
-reproducibility artefact available: they freeze the exact bytes of the
-ACCU project register, Safeguard facility file, or QCMR workbook at the
-date of analysis.
+By default nothing is sent: look at the result first. With
+`upload = TRUE` it makes a draft on Zenodo. A draft is private and can
+be deleted. You publish it yourself, on Zenodo's website, and that
+cannot be undone.
+
+The Regulator's files are under CC BY 4.0, which allows this as long as
+it is credited. The description does that.
 
 ## See also
 
@@ -81,11 +88,12 @@ Other reproducibility:
 
 ``` r
 # \donttest{
-cer_snapshot("2026-04-24")
-cer_deposit_zenodo(
-  title = "CER data snapshot for working paper v1",
-  creators = list(list(name = "Author, A.")),
-  upload = FALSE
-)
+op <- options(cer.cache_dir = tempdir())
+try({
+  cer_accu_contracts()
+  d <- cer_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
+  d$files$name
+})
+options(op)
 # }
 ```

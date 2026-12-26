@@ -1,11 +1,6 @@
-# Cite a cer_tbl or URL in BibTeX, plain-text, or APA form
+# Cite a table or a file of the Clean Energy Regulator
 
-Returns a citation suitable for footnotes, papers, and carbon market
-analysis reports. Uses the provenance attributes attached to every
-`cer_tbl`: source URL, licence, retrieval date, title, snapshot pin
-(from
-[`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.md)),
-and SHA-256 digest.
+Cite a table or a file of the Clean Energy Regulator
 
 ## Usage
 
@@ -17,29 +12,24 @@ cer_cite(x, style = c("text", "bibtex", "apa"), doi = NULL)
 
 - x:
 
-  A `cer_tbl` (as returned by any `cer_*` data function) or a character
-  URL.
+  A table from this package, or the address of a file or page.
 
 - style:
 
-  One of `"text"` (default), `"bibtex"`, or `"apa"`.
+  `"text"` (the default), `"bibtex"` or `"apa"`.
 
 - doi:
 
-  Optional DOI (e.g. from
-  [`cer_deposit_zenodo()`](https://charlescoverdale.github.io/cer/reference/cer_deposit_zenodo.md))
-  to include in BibTeX output as a `doi` field and APA suffix.
+  The DOI of a copy you have deposited, for example with
+  [`cer_deposit_zenodo()`](https://charlescoverdale.github.io/cer/reference/cer_deposit_zenodo.md).
+  Leave it out if there is none.
 
 ## Value
 
-A character string.
-
-## Details
-
-For carbon market research, the BibTeX `note` field includes the
-snapshot date and first 12 hex characters of the SHA-256, which are the
-minimum provenance fields needed to defend a published figure against a
-reviewer.
+Text. For a table it gives the day the file was downloaded, the start of
+its SHA-256 digest, and the date set with
+[`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.md)
+if any. For an address it gives today's date as the day of access.
 
 ## See also
 
@@ -55,18 +45,6 @@ Other reproducibility:
 ## Examples
 
 ``` r
-x <- data.frame(a = 1)
-x <- structure(x,
-  cer_source = "https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register",
-  cer_licence = "CC BY 4.0",
-  cer_retrieved = as.POSIXct("2026-04-24 00:00:00", tz = "UTC"),
-  cer_title = "ACCU project register",
-  cer_sha256 = "abc123def456",
-  cer_snapshot_date = "2026-04-24",
-  class = c("cer_tbl", "data.frame"))
-cer_cite(x)
-cer_cite(x, style = "bibtex")
-# DOI style: supply any minted DOI (Zenodo, DataCite, etc.).
-# The placeholder below is illustrative only.
-cer_cite(x, style = "apa", doi = "10.5281/zenodo.XXXXXXXX")
+cer_cite(cer_accu_methods())
+cer_cite("https://cer.gov.au/schemes/safeguard-mechanism", style = "apa")
 ```

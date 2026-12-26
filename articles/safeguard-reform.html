@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Safeguard Mechanism reform: pre- vs post-1 July 2023 • cer</title>
+<title>The Safeguard Mechanism before and after July 2023 • cer</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Safeguard Mechanism reform: pre- vs post-1 July 2023">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="The Safeguard Mechanism before and after July 2023">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/methodology.html">Methodology: hand-computed worked examples</a></li>
-    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">NGER scope reconciliation: Scope 1 vs Scope 2 vs Climate Active</a></li>
-    <li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">Offsets integrity primer: reading ACCUs after the Chubb Review</a></li>
-    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">RET compliance primer: LGCs, STCs, and the shortfall charge</a></li>
-    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">Safeguard Mechanism reform: pre- vs post-1 July 2023</a></li>
+<li><a class="dropdown-item" href="../articles/offsets-integrity-primer.html">ACCUs and the Independent Review</a></li>
+    <li><a class="dropdown-item" href="../articles/safeguard-reform.html">The Safeguard Mechanism before and after July 2023</a></li>
+    <li><a class="dropdown-item" href="../articles/nger-scope-reconciliation.html">Scope 1 and scope 2 in NGER data</a></li>
+    <li><a class="dropdown-item" href="../articles/ret-compliance-primer.html">Renewable energy certificates and the shortfall charge</a></li>
+    <li><a class="dropdown-item" href="../articles/methodology.html">How the numbers are worked out and checked</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,7 +59,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Safeguard Mechanism reform: pre- vs post-1 July 2023</h1>
+      <h1>The Safeguard Mechanism before and after July 2023</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/charlescoverdale/cer/blob/main/vignettes/safeguard-reform.Rmd" class="external-link"><code>vignettes/safeguard-reform.Rmd</code></a></small>
@@ -68,93 +68,178 @@
 
     
     
-<p>On 1 July 2023 the Safeguard Mechanism shifted from
-production-adjusted facility-specific baselines to industry-average
-default baselines declining 4.9 per cent per annum (nominal) to 2030.
-The <em>Safeguard Mechanism (Crediting) Amendment Act 2023</em> also
-introduced Safeguard Mechanism Credits (SMCs), a new crediting
-instrument. Time-series analysis across the reform without flagging the
-regime break is a common analytical error.</p>
+<!-- The .Rmd is made from the .Rmd.orig by vignettes/precompute.R. Edit the .orig. -->
+<p>The Safeguard Mechanism sets a baseline for the net emissions of
+Australia’s largest industrial facilities. It began on 1 July 2016 and
+was reformed on 1 July 2023. Since then baselines fall every year, and a
+facility that stays below its baseline can earn Safeguard Mechanism
+Credits (SMCs). This guide shows what can be compared across the reform
+and what cannot.</p>
 <div class="section level2">
-<h2 id="the-regime-flag">The regime flag<a class="anchor" aria-label="anchor" href="#the-regime-flag"></a>
+<h2 id="nine-years-in-one-table">Nine years in one table<a class="anchor" aria-label="anchor" href="#nine-years-in-one-table"></a>
 </h2>
+<p>Every year has the same columns, so they can be stacked:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/cer/">cer</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/cer_snapshot.html">cer_snapshot</a></span><span class="op">(</span><span class="st">"2026-04-24"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fac_22_23</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_facilities.html">cer_safeguard_facilities</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
-<span><span class="va">fac_23_24</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_facilities.html">cer_safeguard_facilities</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">fac_22_23</span><span class="op">$</span><span class="va">regime</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">fac_23_24</span><span class="op">$</span><span class="va">regime</span><span class="op">)</span></span></code></pre></div>
-<p>The <code>regime</code> column is <code>"pre_reform"</code> for FY
-ending in 2023 or earlier; <code>"post_reform"</code> from FY 2023-24
-onward.</p>
+<span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">2017</span><span class="op">:</span><span class="fl">2025</span>, <span class="va">cer_safeguard_facilities</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">years</span><span class="op">$</span><span class="va">financial_year</span>, <span class="va">years</span><span class="op">$</span><span class="va">regime</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          </span></span>
+<span><span class="co">#&gt;           post_reform pre_reform</span></span>
+<span><span class="co">#&gt;   2016-17           0        204</span></span>
+<span><span class="co">#&gt;   2017-18           0        215</span></span>
+<span><span class="co">#&gt;   2018-19           0        210</span></span>
+<span><span class="co">#&gt;   2019-20           0        217</span></span>
+<span><span class="co">#&gt;   2020-21           0        213</span></span>
+<span><span class="co">#&gt;   2021-22           0        220</span></span>
+<span><span class="co">#&gt;   2022-23           0        218</span></span>
+<span><span class="co">#&gt;   2023-24         233          0</span></span>
+<span><span class="co">#&gt;   2024-25         228          0</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="declining-baseline-trajectory">Declining baseline trajectory<a class="anchor" aria-label="anchor" href="#declining-baseline-trajectory"></a>
+<h2 id="total-emissions">Total emissions<a class="anchor" aria-label="anchor" href="#total-emissions"></a>
 </h2>
+<p>From 2023-24 the CER’s file also lists facilities that the mechanism
+does not cover that year but that can still earn credits. Leave them out
+to match the CER’s own totals:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_baseline_trajectory.html">cer_safeguard_baseline_trajectory</a></span><span class="op">(</span><span class="st">"Aluminium"</span>,</span>
-<span>                                            from_year <span class="op">=</span> <span class="fl">2023</span>,</span>
-<span>                                            to_year <span class="op">=</span> <span class="fl">2030</span><span class="op">)</span></span>
-<span><span class="va">traj</span></span></code></pre></div>
-<p>In 2029-30 the default baseline for primary aluminium is 0.657 times
-the Schedule 1 default intensity, 31 per cent below its 2023-24 value
-(0.657 / 0.951). This is the key number for emissions-intensity reform
-analysis.</p>
+<code class="sourceCode R"><span><span class="va">covered</span> <span class="op">&lt;-</span> <span class="va">years</span><span class="op">[</span><span class="op">!</span><span class="va">years</span><span class="op">$</span><span class="va">eligible_only</span>, <span class="op">]</span></span>
+<span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">covered_emissions</span> <span class="op">~</span> <span class="va">financial_year</span>, <span class="va">covered</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="va">total</span><span class="op">$</span><span class="va">million_tonnes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">total</span><span class="op">$</span><span class="va">covered_emissions</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"financial_year"</span>, <span class="st">"million_tonnes"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   financial_year million_tonnes</span></span>
+<span><span class="co">#&gt; 1        2016-17          131.3</span></span>
+<span><span class="co">#&gt; 2        2017-18          138.4</span></span>
+<span><span class="co">#&gt; 3        2018-19          144.2</span></span>
+<span><span class="co">#&gt; 4        2019-20          142.7</span></span>
+<span><span class="co">#&gt; 5        2020-21          137.1</span></span>
+<span><span class="co">#&gt; 6        2021-22          137.5</span></span>
+<span><span class="co">#&gt; 7        2022-23          138.6</span></span>
+<span><span class="co">#&gt; 8        2023-24          136.0</span></span>
+<span><span class="co">#&gt; 9        2024-25          132.8</span></span></code></pre></div>
+<p>Covered emissions are a facility’s own (scope 1) emissions, with a
+few exceptions, both before and after. So this series can be read across
+the reform, with some care: facilities come and go as they cross the
+threshold of 100,000 tonnes a year, and the rules for estimating
+emissions are amended from time to time.</p>
 </div>
 <div class="section level2">
-<h2 id="teba-facilities">TEBA facilities<a class="anchor" aria-label="anchor" href="#teba-facilities"></a>
+<h2 id="baselines">Baselines<a class="anchor" aria-label="anchor" href="#baselines"></a>
 </h2>
+<p>Baselines cannot be compared in the same way. Before the reform the
+CER used several kinds:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">teba</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_teba_facilities.html">cer_safeguard_teba_facilities</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">teba</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Safeguard data merged with TEBA declaration status</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">fac_23_24</span><span class="op">$</span><span class="va">teba_declared</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>Trade-Exposed Baseline-Adjusted (TEBA) facilities are eligible for
-softer baseline treatment where international competition would
-otherwise lead to emissions-leakage.</p>
-</div>
-<div class="section level2">
-<h2 id="analytical-pitfall-summing-across-regimes">Analytical pitfall: summing across regimes<a class="anchor" aria-label="anchor" href="#analytical-pitfall-summing-across-regimes"></a>
-</h2>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">years</span><span class="op">$</span><span class="va">type_of_baseline</span><span class="op">[</span><span class="va">years</span><span class="op">$</span><span class="va">financial_year</span> <span class="op">==</span> <span class="st">"2021-22"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;          Calculated baseline            Landfill baseline Multi-year monitoring period </span></span>
+<span><span class="co">#&gt;                          108                            4                           31 </span></span>
+<span><span class="co">#&gt; Production-adjusted baseline </span></span>
+<span><span class="co">#&gt;                           77</span></span></code></pre></div>
+<p>They were also mostly well above what facilities emitted. Emissions
+less the baseline, before any credits are used, show how much changed.
+<code>above</code> counts the rows with emissions over the baseline, and
+<code>million_tonnes</code> is the sum of all the gaps:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># DO NOT do this without a regime-specific annotation:</span></span>
-<span><span class="va">all_years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">fac_22_23</span>, <span class="va">fac_23_24</span><span class="op">)</span></span>
-<span><span class="co"># If you sum covered_emissions across all_years you are combining</span></span>
-<span><span class="co"># two different accounting regimes. Split by regime first:</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">covered_emissions</span> <span class="op">~</span> <span class="va">regime</span>, data <span class="op">=</span> <span class="va">all_years</span>, FUN <span class="op">=</span> <span class="va">sum</span>,</span>
-<span>          na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">position</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">covered</span><span class="op">[</span><span class="va">covered</span><span class="op">$</span><span class="va">financial_year</span> <span class="op">==</span> <span class="va">year</span>, <span class="op">]</span></span>
+<span>  <span class="va">gap</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">$</span><span class="va">covered_emissions</span> <span class="op">-</span> <span class="va">x</span><span class="op">$</span><span class="va">baseline_emissions_number</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, no_baseline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gap</span><span class="op">)</span><span class="op">)</span>, above <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">gap</span> <span class="op">&gt;</span> <span class="fl">0</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    million_tonnes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">gap</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2021-22"</span>, <span class="st">"2022-23"</span>, <span class="st">"2023-24"</span>, <span class="st">"2024-25"</span><span class="op">)</span>, <span class="va">position</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                2021-22 2022-23 2023-24 2024-25</span></span>
+<span><span class="co">#&gt; rows             220.0     218   221.0   209.0</span></span>
+<span><span class="co">#&gt; no_baseline       31.0      25     0.0     1.0</span></span>
+<span><span class="co">#&gt; above             10.0      35   148.0   148.0</span></span>
+<span><span class="co">#&gt; million_tonnes   -36.2     -32    -0.1     6.5</span></span></code></pre></div>
+<p>In 2021-22 ten facilities were above their baseline. In each year
+since the reform it has been 148. (A facility in a multi-year period is
+held to its baseline over several years together. Before the reform the
+CER gave no baseline for the single year in that case, which is what
+<code>no_baseline</code> counts.)</p>
 </div>
 <div class="section level2">
-<h2 id="smcs-post-reform">SMCs post-reform<a class="anchor" aria-label="anchor" href="#smcs-post-reform"></a>
+<h2 id="credits">Credits<a class="anchor" aria-label="anchor" href="#credits"></a>
 </h2>
-<p>SMCs did not exist pre-reform. In post-reform data, the SMC columns
-count issuances and surrenders for facilities operating below their
-baseline.</p>
+<p>A facility above its baseline can surrender Australian Carbon Credit
+Units (ACCUs) or SMCs to make up the difference. SMCs issued and SMCs
+surrendered are separate columns, and should not be added together:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Post-reform SMC issuances (approximation; column names may drift)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">fac_23_24</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"smc"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">fac_23_24</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">credits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">smcs_issued</span>, <span class="va">smcs_surrendered</span>, <span class="va">accus_surrendered</span><span class="op">)</span> <span class="op">~</span> <span class="va">financial_year</span>,</span>
+<span>                     <span class="va">years</span><span class="op">[</span><span class="va">years</span><span class="op">$</span><span class="va">regime</span> <span class="op">==</span> <span class="st">"post_reform"</span>, <span class="op">]</span>, <span class="va">sum</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                     na.action <span class="op">=</span> <span class="va">na.pass</span><span class="op">)</span></span>
+<span><span class="va">credits</span></span>
+<span><span class="co">#&gt;   financial_year smcs_issued smcs_surrendered accus_surrendered</span></span>
+<span><span class="co">#&gt; 1        2023-24     8308823          1386610           7572381</span></span>
+<span><span class="co">#&gt; 2        2024-25     6700755          2582112          10549152</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="reconciling-against-the-qcmr">Reconciling against the QCMR<a class="anchor" aria-label="anchor" href="#reconciling-against-the-qcmr"></a>
+<h2 id="how-fast-baselines-fall">How fast baselines fall<a class="anchor" aria-label="anchor" href="#how-fast-baselines-fall"></a>
 </h2>
-<p>The QCMR does not publish annual covered emissions, so there is no
-bundled reference for the facility totals. It does publish Safeguard
-surrenders each quarter, which can be checked against a register
-extract:</p>
+<p>In outline, a baseline is production times emissions intensity times
+the <em>emissions reduction contribution</em> (ERC). By default the ERC
+started at 0.951 in 2023-24 and falls by 0.049 a year to 0.657 in
+2029-30. For aluminium, with the default intensity from Schedule 1 of
+the Safeguard Rule:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/cer_qcmr_reference.html">cer_qcmr_reference</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"safeguard_accu_surrenders"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/cer_reconcile.html">cer_reconcile</a></span><span class="op">(</span></span>
-<span>  value   <span class="op">=</span> <span class="fl">623613</span>,</span>
-<span>  quarter <span class="op">=</span> <span class="st">"2024-Q4"</span>,</span>
-<span>  measure <span class="op">=</span> <span class="st">"safeguard_accu_surrenders"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>If the reconciliation gap exceeds 2 per cent, a CER restatement has
-likely occurred between your snapshot date and the bundled QCMR
-reference.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/cer_safeguard_baseline_trajectory.html">cer_safeguard_baseline_trajectory</a></span><span class="op">(</span><span class="st">"Aluminium"</span>, <span class="fl">2023</span>, <span class="fl">2032</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    year financial_year default_emissions_intensity decline_factor baseline</span></span>
+<span><span class="co">#&gt; 1  2023        2023-24                        1.94        0.95100 1.844940</span></span>
+<span><span class="co">#&gt; 2  2024        2024-25                        1.94        0.90200 1.749880</span></span>
+<span><span class="co">#&gt; 3  2025        2025-26                        1.94        0.85300 1.654820</span></span>
+<span><span class="co">#&gt; 4  2026        2026-27                        1.94        0.80400 1.559760</span></span>
+<span><span class="co">#&gt; 5  2027        2027-28                        1.94        0.75500 1.464700</span></span>
+<span><span class="co">#&gt; 6  2028        2028-29                        1.94        0.70600 1.369640</span></span>
+<span><span class="co">#&gt; 7  2029        2029-30                        1.94        0.65700 1.274580</span></span>
+<span><span class="co">#&gt; 8  2030        2030-31                        1.94        0.62415 1.210851</span></span>
+<span><span class="co">#&gt; 9  2031        2031-32                        1.94        0.59130 1.147122</span></span>
+<span><span class="co">#&gt; 10 2032        2032-33                        1.94        0.55845 1.083393</span></span></code></pre></div>
+<p>The fall is a fixed step each year, not a percentage of the year
+before. After 2029-30 the Rule has a smaller step, which leads to zero
+in 2049-50.</p>
+<p>Facilities that are “trade-exposed” can apply for a slower fall:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">teba</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_safeguard_teba_facilities.html">cer_safeguard_teba_facilities</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">teba</span><span class="op">[</span><span class="va">teba</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"current"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"facility_name"</span>, <span class="st">"decline_rate"</span>, <span class="st">"erc_2024_25"</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;              facility_name decline_rate erc_2024_25</span></span>
+<span><span class="co">#&gt; 1      Angaston Operations         0.01        0.98</span></span>
+<span><span class="co">#&gt; 2         Bell Bay Smelter         0.01        0.98</span></span>
+<span><span class="co">#&gt; 3   Boyne Smelters Limited         0.01        0.98</span></span>
+<span><span class="co">#&gt; 4                Dandenong         0.01        0.98</span></span>
+<span><span class="co">#&gt; 6 Kwinana Alumina Refinery         0.01        0.98</span></span>
+<span><span class="co">#&gt; 7    Kwinana Pigment Plant         0.01        0.98</span></span>
+<span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">years</span><span class="op">[</span><span class="va">years</span><span class="op">$</span><span class="va">financial_year</span> <span class="op">==</span> <span class="st">"2024-25"</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">teba_declared</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 22</span></span></code></pre></div>
+<p>The table comes with the package and is dated. A facility whose
+<code>erc</code> in the yearly data is above the default but which is
+not in the table gives a warning.</p>
+</div>
+<div class="section level2">
+<h2 id="checking-against-the-quarterly-report">Checking against the quarterly report<a class="anchor" aria-label="anchor" href="#checking-against-the-quarterly-report"></a>
+</h2>
+<p>The Quarterly Carbon Market Report gives units surrendered by
+quarter:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">surrendered</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_qcmr_reference.html">cer_qcmr_reference</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="st">"safeguard_accu_surrenders"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">surrendered</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"quarter"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    quarter   value</span></span>
+<span><span class="co">#&gt; 28 2024-Q4  623613</span></span>
+<span><span class="co">#&gt; 29 2025-Q1 6380493</span></span>
+<span><span class="co">#&gt; 30 2025-Q2  172900</span></span>
+<span><span class="co">#&gt; 31 2025-Q3  211222</span></span>
+<span><span class="co">#&gt; 32 2025-Q4 1917208</span></span>
+<span><span class="co">#&gt; 33 2026-Q1 8764299</span></span>
+<span><span class="co">#&gt; 34 2026-Q2       0</span></span>
+<span><span class="co">#&gt; 35 2026-Q3  134759</span></span></code></pre></div>
+<p>Most are surrendered in the March quarter, just before the deadline
+of 1 April.</p>
+<p>A total of your own can be compared with one of these:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cer_reconcile.html">cer_reconcile</a></span><span class="op">(</span><span class="fl">8.8e6</span>, quarter <span class="op">=</span> <span class="st">"2026-Q1"</span>, measure <span class="op">=</span> <span class="st">"safeguard_accu_surrenders"</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"value"</span>, <span class="st">"reference"</span>, <span class="st">"pct_diff"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     value reference    pct_diff</span></span>
+<span><span class="co">#&gt; 1 8800000   8764299 0.004073458</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,7 +1,7 @@
-# ACCU relinquishments by project
+# ACCUs handed back by each project
 
-Returns projects with non-zero ACCU relinquishments. Useful for tracking
-voluntary cancellations and compliance obligations.
+Projects that have relinquished ACCUs, for example after a reversal of
+stored carbon or because too many were issued.
 
 ## Usage
 
@@ -11,17 +11,21 @@ cer_accu_relinquishments(project_id = NULL)
 
 ## Source
 
-Clean Energy Regulator ACCU project register (CC BY 4.0).
+Clean Energy Regulator, ACCU project and contract register,
+<https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register>.
+Licensed under CC BY 4.0.
 
 ## Arguments
 
 - project_id:
 
-  Optional character vector of project IDs.
+  Project identifiers, or `NULL` for every project.
 
 ## Value
 
-A `cer_tbl` with one row per project with `accus_relinquished > 0`.
+The same columns as
+[`cer_accu_issuances()`](https://charlescoverdale.github.io/cer/reference/cer_accu_issuances.md),
+for projects with `accus_relinquished` above zero.
 
 ## See also
 
@@ -39,7 +43,7 @@ Other accu:
 ``` r
 # \donttest{
 op <- options(cer.cache_dir = tempdir())
-cer_accu_relinquishments()
+try(cer_accu_relinquishments())
 options(op)
 # }
 ```

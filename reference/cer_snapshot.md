@@ -1,12 +1,11 @@
-# Pin or inspect the session snapshot date
+# Label a session with a date
 
-Call once at the top of an analysis script to declare the vintage of CER
-data you intend to use. Every subsequent `cer_*` fetch records this date
-in the `cer_tbl` provenance header, in
+Records a date that is then written into the header of every table, into
 [`cer_manifest()`](https://charlescoverdale.github.io/cer/reference/cer_manifest.md)
-entries, and in
-[`cer_cite()`](https://charlescoverdale.github.io/cer/reference/cer_cite.md)
-output.
+and into
+[`cer_cite()`](https://charlescoverdale.github.io/cer/reference/cer_cite.md).
+Use it to say which edition of the data an analysis is meant to be based
+on.
 
 ## Usage
 
@@ -18,21 +17,20 @@ cer_snapshot(date)
 
 - date:
 
-  ISO `"YYYY-MM-DD"` character, `Date`, or `POSIXct`. Pass `NULL` to
-  clear.
+  A date, or text such as `"2026-04-24"`. `NULL` removes it. Leave it
+  out to see the date set.
 
 ## Value
 
-Invisibly, the new pinned date (as `Date`), or `NULL`.
+The date, or `NULL` if there is none. Invisibly when setting it.
 
 ## Details
 
-This matters more for CER data than for most government data: projects
-relinquish ACCUs retroactively, the CER transfers projects between
-proponents, methods are reclassified (e.g. post-Chubb-Review status
-changes), and the Quarterly Carbon Market Report occasionally restates
-prior quarters. A snapshot pin is the minimum evidence a reviewer needs
-to verify a published carbon-market claim.
+It is only a label. It does not fetch the data as they were on that
+date: the Regulator does not publish old versions of most files. To be
+able to repeat an analysis, keep the files (see
+[`cer_cache_info()`](https://charlescoverdale.github.io/cer/reference/cer_cache_info.md))
+and the manifest.
 
 ## See also
 

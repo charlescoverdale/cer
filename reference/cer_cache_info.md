@@ -1,8 +1,6 @@
-# Inspect the local cer cache
+# Files this package has downloaded
 
-Returns the cache directory, number of files, total size, and a per-file
-summary. Useful for deciding whether to call
-[`cer_clear_cache()`](https://charlescoverdale.github.io/cer/reference/cer_clear_cache.md).
+Files this package has downloaded
 
 ## Usage
 
@@ -12,8 +10,9 @@ cer_cache_info()
 
 ## Value
 
-A list with elements `dir`, `n_files`, `size_bytes`, `size_human`, and
-`files` (a data frame with `name`, `size_bytes`, `modified`).
+A list: `dir` (the folder), `n_files`, `size_bytes`, `size_human` (the
+size as text) and `files`, a data frame with the `name`, `size_bytes`
+and `modified` time of each file, largest first.
 
 ## See also
 
@@ -23,9 +22,7 @@ Other configuration:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(cer.cache_dir = tempdir())
-cer_cache_info()
+op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
+cer_cache_info()$n_files
 options(op)
-# }
 ```
