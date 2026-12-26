@@ -142,7 +142,7 @@ reproducibility spine.
 
 * `cer_method_integrity()`: bundled 19-method scorecard with
   integrity tier (high / standard / contested), Chubb 2022
-  affected flag, academic-critique references, and Federal
+  affected flag, and Federal
   Register instrument IDs.
 * `cer_method_determination()`: Federal Register URL for a
   method identifier.
@@ -220,10 +220,8 @@ reproducibility spine.
   governing Acts (Carbon Farming Initiative Act 2011, NGER
   Act 2007, Renewable Energy (Electricity) Act 2000,
   Safeguard Mechanism (Crediting) Amendment Act 2023), the
-  Chubb Review (2022), Macintosh et al. (2022), and Climate
-  Change Authority reviews.
-* `inst/CITATION` with bibentries for the Chubb Review,
-  Macintosh et al., and the `carbondata` companion package.
+  Chubb Review (2022) and Climate Change Authority reviews.
+* `inst/CITATION` with a bibentry for the Chubb Review.
 
 ## International comparator
 
