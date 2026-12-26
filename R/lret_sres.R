@@ -41,12 +41,6 @@ SRES_LANDING <- "https://cer.gov.au/markets/reports-and-data/small-scale-install
 #'   LGC (Large-scale Generation Certificate) and the shortfall
 #'   charge mechanism.
 #'
-#' Clean Energy Regulator (annual). \emph{LRET: Accreditation and
-#'   eligibility guidelines for power stations}.
-#'
-#' Australian Energy Market Commission (2023). \emph{Integrated
-#'   System Plan 2024} reference on renewable capacity expansion.
-#'
 #' @family lret
 #' @export
 #' @examples
@@ -95,10 +89,6 @@ cer_lgc_power_stations <- function(technology = NULL, state = NULL) {
 #' @references
 #' Commonwealth of Australia. \emph{Renewable Energy (Electricity)
 #'   Act 2000}, Small-scale Renewable Energy Scheme provisions.
-#'
-#' Australian Energy Market Operator (2024). \emph{Distributed PV
-#'   Forecasting Methodology}. AEMO uses SRES installation data
-#'   as input to ISP and ESOO forecasts.
 #'
 #' Best, R., Burke, P.J. and Nishitateno, S. (2019).
 #'   "Understanding the determinants of rooftop solar

@@ -152,9 +152,6 @@ qcmr_workbook_links <- function(html, month = NULL, yr = NULL) {
 #' Clean Energy Regulator (quarterly). \emph{Quarterly Carbon
 #'   Market Report}. Methodology notes accompany each release.
 #'
-#' Clean Energy Regulator (2024). \emph{Carbon Market Indicators:
-#'   methodology and data dictionary}.
-#'
 #' @family qcmr
 #' @export
 #' @examples

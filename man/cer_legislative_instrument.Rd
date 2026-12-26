@@ -7,22 +7,26 @@
 cer_legislative_instrument(instrument)
 }
 \arguments{
-\item{instrument}{Character identifier (e.g. \code{"F2024L01292"}).
+\item{instrument}{Character identifier (e.g. \code{"F2024L01473"}).
 Case-insensitive.}
 }
 \value{
 A length-1 character URL string.
 }
 \description{
-Given a Legislative Instrument identifier (e.g. \code{"F2024L01292"}
+Given a Legislative Instrument identifier (e.g. \code{"F2024L01473"}
 for the Environmental Plantings 2024 method), return the stable
 URL on the Federal Register of Legislation. This is the
 authoritative source of truth for ACCU methods, Safeguard Rule
 amendments, and NGER Determinations.
 }
+\details{
+The site opens a page for any identifier, real or not, so check that the
+title on the page is the law you meant.
+}
 \examples{
-cer_legislative_instrument("F2024L01292")
-cer_legislative_instrument("F2015L00398")
+cer_legislative_instrument("F2024L01473")
+cer_legislative_instrument("F2015L00059")
 }
 \references{
 Commonwealth of Australia. \emph{Legislation Act 2003} establishes

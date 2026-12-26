@@ -1,6 +1,6 @@
 test_that("cer_legislative_instrument builds a URL", {
-  u <- cer_legislative_instrument("F2024L01292")
-  expect_match(u, "legislation\\.gov\\.au/Details/F2024L01292")
+  u <- cer_legislative_instrument("F2024L01473")
+  expect_match(u, "legislation\\.gov\\.au/Details/F2024L01473")
 })
 
 test_that("cer_legislative_instrument warns on bad identifier", {
@@ -9,6 +9,6 @@ test_that("cer_legislative_instrument warns on bad identifier", {
 })
 
 test_that("cer_legislative_instrument uppercases input", {
-  u <- cer_legislative_instrument("f2024l01292")
-  expect_match(u, "F2024L01292")
+  u <- cer_legislative_instrument("f2024l01473")
+  expect_match(u, "F2024L01473")
 })

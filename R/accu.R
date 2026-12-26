@@ -36,17 +36,14 @@ ACCU_CONTRACT_CSV <- "https://cer.gov.au/document/carbon-abatement-contract-regi
 #' Commonwealth of Australia. \emph{Carbon Credits (Carbon Farming
 #'   Initiative) Act 2011}. Enabling legislation for the ACCU Scheme.
 #'
-#' Chubb, I. (2022). \emph{Independent Review of Australian Carbon
-#'   Credit Units}. Commonwealth of Australia, Department of Climate
-#'   Change, Energy, the Environment and Water.
+#' Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
+#'   \emph{Independent Review of ACCUs: Final Report}. Department of
+#'   Climate Change, Energy, the Environment and Water, Canberra.
+#'   \url{https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus}
 #'
-#' Climate Change Authority (2024). \emph{2026 Review of the ACCU
-#'   Scheme: Issues paper}.
-#'
-#' Macintosh, A., Butler, D., Larraondo, P., Evans, M.C., Ansell, D.,
-#'   Gibbons, P., Lindenmayer, D., Waschka, M. and Fisher, R.
-#'   (2022). "The emperor's new clothes: assessing the integrity
-#'   of ACCUs." Australian National University working paper series.
+#' Climate Change Authority (2026). \emph{2026 Review of the Carbon
+#'   Credits (Carbon Farming Initiative) Act 2011}.
+#'   \url{https://www.climatechangeauthority.gov.au/sites/default/files/documents/2026-08/2026\%20ACCU\%20Scheme\%20review.pdf}
 #'
 #' @family accu
 #' @export

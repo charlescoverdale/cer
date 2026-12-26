@@ -18,7 +18,8 @@ Given a method short name (e.g. \code{"HIR"}, \code{"Savanna_2026"}),
 return the authoritative legislative instrument URL on the
 Federal Register of Legislation. This is the technical
 determination document that defines measurement, monitoring,
-baseline, and permanence rules for the method.
+baseline, and permanence rules for the method. Many of these laws have
+since been repealed; projects registered under them can carry on.
 }
 \examples{
 cer_method_determination("HIR")

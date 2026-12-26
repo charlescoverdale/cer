@@ -113,3 +113,26 @@ test_that("cer_accu_aggregate sums the register's issuance column by default", {
   expect_equal(agg$accus_total_units_issued_sum[agg$integrity_tier == "high"], 100)
   expect_warning(cer_accu_aggregate(fake), "Contested-integrity")
 })
+
+# Instrument numbers copied from the Federal Register of Legislation
+# (api.prod.legislation.gov.au/v1/titles), 26 December 2026.
+test_that("methods link to their own laws", {
+  m <- as.data.frame(cer_method_integrity())
+  id <- setNames(m$federal_register_instrument, m$method_short)
+  expect_equal(id[["HIR"]], "F2013L01189")
+  expect_equal(id[["AD"]], "F2015L00347")
+  expect_equal(id[["Landfill"]], "F2015L00059")
+  expect_equal(id[["Plantings_2024"]], "F2024L01473")
+  expect_equal(id[["Blue_carbon"]], "F2022L00046")
+  expect_equal(anyDuplicated(id), 0L)
+  expect_equal(m$latest_determination_url,
+               paste0("https://www.legislation.gov.au/", m$federal_register_instrument, "/latest/text"))
+})
+
+# The Independent Review examined HIR, avoided deforestation, landfill gas and
+# carbon capture and storage: recommendations 8 to 10 are on the first three.
+test_that("only methods the Review examined are flagged", {
+  m <- as.data.frame(cer_method_integrity())
+  expect_setequal(m$method_short[m$chubb_affected], c("HIR", "AD", "Landfill"))
+  expect_equal(m$chubb_affected, m$chubb_recommendation_applies)
+})

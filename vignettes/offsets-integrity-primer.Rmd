@@ -22,20 +22,27 @@ This vignette walks through the `cer` integrity layer.
 
 ## What changed after Chubb (2022)
 
-The Independent Review of Australian Carbon Credit Units (Chubb,
-December 2022) identified five ACCU methods for specific attention:
+The [Independent Review of
+ACCUs](https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus)
+(Chubb, Bennett, Gorring and Hatfield-Dodds, December 2022) looked at
+four methods:
 
-- **Human-Induced Regeneration (HIR).** Recommended replacement by
-  a new Integrated Farm and Land Management (IFLM) method.
-- **Avoided Deforestation.** Closed to new project registrations.
-- **Landfill Gas.** Tightened baseline-crediting expectations.
-- **Soil Carbon.** Strengthened Measurement, Reporting, and
-  Verification (MRV) requirements.
-- **Plantings (2014 method).** Superseded by the 2024 FullCAM
-  method.
+- **Human-induced regeneration (HIR).** The method is sound, but
+  projects should be shown to conform to its intent before more ACCUs
+  are issued (recommendation 8).
+- **Avoided deforestation.** No new projects should be registered
+  (recommendation 9).
+- **Landfill gas.** Baselines of new projects, and of extended crediting
+  periods, should slope upwards (recommendation 10).
+- **Carbon capture and storage.** No recommendation.
 
-Independent academic critique (Macintosh et al. 2022, ANU) was
-sharper on HIR specifically. The live debate is continuing.
+Some of the method's critics disagreed about HIR, in [a response to the
+Review](https://law.anu.edu.au/files/2023-10/analysis_of_the_report_of_the_independent_review_of_australian_carbon_credit_units_final_150223.pdf)
+and in [a 2024 paper](https://doi.org/10.1038/s43247-024-01313-x), which
+[others dispute](https://doi.org/10.1038/s43247-025-02725-z).
+
+The tiers below are this package's own judgement. The Review did not rank
+methods.
 
 ## Query the integrity scorecard
 
@@ -79,7 +86,7 @@ ad <- cer_accu_projects(method = "avoided deforestation",
 
 ```{r}
 cer_method_determination("HIR")
-cer_legislative_instrument("F2019C00664")
+cer_legislative_instrument("F2013L01189")
 ```
 
 ## Rule of thumb
