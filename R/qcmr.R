@@ -70,6 +70,8 @@ qcmr_quarter <- function(quarter) {
   list(year = as.integer(part[2L]), month = QCMR_MONTHS[as.integer(part[3L])])
 }
 
+qcmr_month <- function(month) paste0(toupper(substr(month, 1L, 1L)), substring(month, 2L))
+
 qcmr_file <- function(quarter) {
   latest <- identical(quarter, "latest")
   if (!latest) want <- qcmr_quarter(quarter)
@@ -93,14 +95,14 @@ qcmr_file <- function(quarter) {
     link <- cer_find_document(try_these$url[i], "^qcmr-data-workbook-", "the workbook")
     if (length(link) > 0L) {
       return(cer_file(link[1L], sprintf("Quarterly Carbon Market Report workbook, %s quarter %d",
-                                        try_these$month[i], try_these$year[i])))
+                                        qcmr_month(try_these$month[i]), try_these$year[i])))
     }
   }
   cli::cli_abort(c(
     if (latest) "The CER has no workbook for its latest reports." else
-      "The CER has no workbook for the {want$month} quarter of {want$year}.",
+      "The CER has no workbook for the {qcmr_month(want$month)} quarter of {want$year}.",
     "i" = "They begin with the December quarter of 2023 ({.val 2023q4}).",
-    "i" = "The newest report is for the {reports$month[1L]} quarter of {reports$year[1L]}."
+    "i" = "The newest report is for the {qcmr_month(reports$month[1L])} quarter of {reports$year[1L]}."
   ), class = c("cer_missing", "cer_download_error"), call = NULL)
 }
 
@@ -119,9 +121,13 @@ qcmr_reports <- function(html) {
 }
 
 qcmr_sheet <- function(sheet, sheets) {
+  if (!is.character(sheet) || length(sheet) != 1L || is.na(sheet)) {
+    cli::cli_abort("{.arg sheet} must be {.val Contents} or one figure, such as {.val Figure 1.1}.", call = NULL)
+  }
+  # The other sheets, such as the disclaimer, are text.
+  sheets <- sheets[grepl("^ *(contents|figure .*) *$", sheets, ignore.case = TRUE)]
   plain <- function(x) sub("^figure *", "", trimws(tolower(x)))
-  if (is.numeric(sheet) && length(sheet) == 1L && sheet %in% seq_along(sheets)) return(sheets[sheet])
-  hit <- if (is.character(sheet) && length(sheet) == 1L) which(plain(sheets) == plain(sheet))
+  hit <- which(plain(sheets) == plain(sheet))
   if (length(hit) != 1L) {
     cli::cli_abort(c("The workbook has no sheet {.val {sheet}}.",
                      "i" = "It has {.val {trimws(sheets)}}."), call = NULL)

@@ -1,90 +1,136 @@
 ---
-title: "Offsets integrity primer: reading ACCUs after the Chubb Review"
+title: "ACCUs and the Independent Review"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Offsets integrity primer: reading ACCUs after the Chubb Review}
+  %\VignetteIndexEntry{ACCUs and the Independent Review}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
-```
+<!-- The .Rmd is made from the .Rmd.orig by vignettes/precompute.R. Edit the .orig. -->
 
-Australian Carbon Credit Units (ACCUs) are not fungible after
-Chubb (2022). Different methods have different integrity profiles;
-some methods are under active review by the Independent Integrity
-Assurance Committee; some are suspended. A headline figure like
-"185 million ACCUs issued to date" is only meaningful once
-decomposed by integrity tier.
 
-This vignette walks through the `cer` integrity layer.
 
-## What changed after Chubb (2022)
+One Australian Carbon Credit Unit (ACCU) stands for one tonne of carbon dioxide
+equivalent, stored or not emitted. How sure one can be of that tonne depends on
+the method the project follows. This guide shows how to split the total by
+method.
 
-The Independent Review of Australian Carbon Credit Units (Chubb,
-December 2022) identified five ACCU methods for specific attention:
+## What the Independent Review looked at
 
-- **Human-Induced Regeneration (HIR).** Recommended replacement by
-  a new Integrated Farm and Land Management (IFLM) method.
-- **Avoided Deforestation.** Closed to new project registrations.
-- **Landfill Gas.** Tightened baseline-crediting expectations.
-- **Soil Carbon.** Strengthened Measurement, Reporting, and
-  Verification (MRV) requirements.
-- **Plantings (2014 method).** Superseded by the 2024 FullCAM
-  method.
+In December 2022 a panel chaired by Ian Chubb reported to the government on the
+integrity of the scheme. It looked closely at four methods:
 
-Independent academic critique (Macintosh et al. 2022, ANU) was
-sharper on HIR specifically. The live debate is continuing.
 
-## Query the integrity scorecard
-
-```{r}
+``` r
 library(cer)
-cer_snapshot("2026-04-24")
-
-all_methods <- cer_method_integrity()
-all_methods[, c("method_short", "status", "integrity_tier", "chubb_affected")]
+r <- cer_method_integrity()
+r[c("method", "recommendation", "page")]
+#>                       method recommendation page
+#> 1 Human-induced regeneration              8   20
+#> 2      Avoided deforestation              9   24
+#> 3               Landfill gas             10   24
+#> 4 Carbon capture and storage             NA   25
+r$finding
+#> [1] "Sound: it meets the Offsets Integrity Standards. Projects should be shown to conform to the method's intent before more ACCUs are issued."
+#> [2] "No new projects should be registered under the method. New methods to keep native vegetation should be considered."                       
+#> [3] "Baselines of new projects, and of extended crediting periods, should slope upwards."                                                      
+#> [4] "No recommendation."
 ```
 
-## Filter to contested methods
+It did not rank methods, and it said nothing about most of them. A method that
+is not in this table has not been cleared or criticised by the Review.
 
-```{r}
-contested <- cer_method_integrity(tier = "contested")
-contested[, c("method_short", "method_full_name", "status")]
+## How much of the total they are
+
+
+``` r
+projects <- cer_accu_projects()
+nrow(projects)
+#> [1] 3144
+cer_accu_aggregate(projects)
+#>                 method_group projects accus_total_units_issued_sum  share_pct
+#> 1 Human-induced regeneration      529                     64734659 31.6824179
+#> 2               Landfill gas      169                     53456056 26.1624473
+#> 3          All other methods     2381                     48250272 23.6146340
+#> 4      Avoided deforestation       64                     36479193 17.8536360
+#> 5 Carbon capture and storage        1                      1403427  0.6868648
 ```
 
-## Aggregating ACCUs by integrity tier
+The two largest groups are over half of all ACCUs. So a claim about "ACCUs" as a
+whole is largely a claim about human-induced regeneration and landfill gas.
 
-```{r}
-projects <- cer_accu_projects(status = "all")
+Each project also says which of the Review's recommendations applies to its
+method:
 
-by_tier <- cer_accu_aggregate(projects, warn_contested_pct = 0.05)
-by_tier
+
+``` r
+table(projects$chubb_recommendation, useNA = "ifany")
+#> 
+#>    8    9   10 <NA> 
+#>  529   64  169 2382
 ```
 
-The function emits a warning when contested-integrity methods
-account for more than 5 per cent of the total : a signal that a
-single headline figure is not appropriate.
+## The argument over regeneration
 
-## Warnings when querying a suspended method
+Human-induced regeneration is the largest method and the most disputed. The
+Review found it sound, if projects are shown to conform to its intent.
+Macintosh et al. (2024) analysed 182 projects and found limited evidence of
+regeneration in the areas credited. Moore et al. (2025) say the national
+datasets used in that study underestimate the recovery, and Macintosh et al.
+(2025) reply. The help for `cer_method_integrity()` has the references. If your
+result depends on these credits, show it with and without them.
 
-```{r}
-# Will emit a post-Chubb integrity warning
-ad <- cer_accu_projects(method = "avoided deforestation",
-                         status = "all")
+## Methods end, but projects go on
+
+A method is a law with a start and, often, an end. A project registered before a
+method ended can go on earning ACCUs.
+
+
+``` r
+m <- cer_accu_methods()
+table(m$in_force)
+#> 
+#> FALSE  TRUE 
+#>    54    12
+m[grepl("Human-Induced", m$method), c("commenced", "ended", "instrument")]
+#>     commenced      ended  instrument
+#> 41 2010-07-01 2023-10-01 F2013L01189
 ```
 
-## Linking to the authoritative determination
+No project has been able to start under the regeneration method since
+1 October 2023, but the ones that had are still earning. The register has two
+columns for each financial year, because the scheme has issued two kinds of ACCU
+(`kaccus` and `nkaccus`), so add both:
 
-```{r}
+
+``` r
+hir <- as.data.frame(projects[grepl("Human-Induced", projects$method_name), ])
+issued <- function(year) {
+  columns <- grep(paste0("units_issued_in_financial_year_", year), names(hir))
+  sum(hir[columns], na.rm = TRUE)
+}
+sapply(c("2022_23", "2023_24", "2024_25", "2025_26"), issued)
+#> 2022_23 2023_24 2024_25 2025_26 
+#> 5237146 6242228 7680096 9320517
+```
+
+## The law itself
+
+
+``` r
 cer_method_determination("HIR")
-cer_legislative_instrument("F2019C00664")
+#> [1] "https://www.legislation.gov.au/F2013L01189/latest/text"
+cer_method_determination("Avoided Deforestation")
+#> [1] "https://www.legislation.gov.au/F2015L00347/latest/text"
 ```
 
-## Rule of thumb
+These lead to the Federal Register of Legislation, which has the full text of
+each method.
 
-If your analysis depends on an aggregate ACCU figure, report three
-numbers: total, high-integrity share, and contested share. A
-reviewer will ask for this breakdown; better to have it in the
-table than in a footnote.
+## Reference
+
+Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022). *Independent
+Review of ACCUs: Final Report*. Department of Climate Change, Energy, the
+Environment and Water, Canberra.
+<https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus>

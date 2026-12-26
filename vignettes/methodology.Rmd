@@ -1,122 +1,125 @@
 ---
-title: "Methodology: hand-computed worked examples"
+title: "How the numbers are worked out and checked"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Methodology: hand-computed worked examples}
+  %\VignetteIndexEntry{How the numbers are worked out and checked}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+<!-- The .Rmd is made from the .Rmd.orig by vignettes/precompute.R. Edit the .orig. -->
+
+
+
+Most functions in `cer` return what the Clean Energy Regulator (CER) publishes,
+with tidier names. This guide shows how to check that, and works through the few
+calculations by hand.
+
+
+``` r
 library(cer)
 ```
 
-Every computation in `cer` is verifiable with pen and paper. This
-vignette walks through the three formula functions.
+## Against the CER's own totals
 
-## 1. Safeguard declining baseline
+The CER states how many facilities the Safeguard Mechanism covered in 2024-25 and
+what they emitted: 208 facilities and 132.8 million tonnes.
 
-### Formula
+
+``` r
+s <- cer_safeguard_facilities("2024-25")
+s <- s[!s$eligible_only, ]
+length(unique(s$facility_name))
+#> [1] 208
+sum(s$covered_emissions)
+#> [1] 132805537
+```
+
+One mine was sold during the year and has a row for each owner, so there is one
+row more than there are facilities.
+
+The report for the September quarter of 2026 gives the number of projects
+registered under the ACCU Scheme, without those since revoked. The register has
+been updated since then, so leave out newer projects:
+
+
+``` r
+p <- cer_accu_projects()
+then <- p[p$status != "revoked" & p$date_project_registered <= as.Date("2026-09-30"), ]
+cer_reconcile(nrow(then), "2026-Q3", "accu_cumulative_projects_registered")[c("value", "reference", "diff")]
+#>   value reference diff
+#> 1  2639      2650  -11
+```
+
+The register does not say when a project was revoked. A small gap this way round
+is what to expect if a few were revoked after the report came out.
+
+## A comparison with a headline total
+
+`cer_reconcile()` gives the difference as a share of the CER's figure. If your
+total is 158,400,000 and the CER's is 159,125,069, the difference is -725,069,
+and
 
 \[
-B_t \;=\; EI \times ERC_t
+\frac{-725{,}069}{159{,}125{,}069} = -0.00456
 \]
 
-where \(EI\) is the default emissions intensity in Schedule 1 of the
-Safeguard Mechanism Rule 2015 and \(ERC_t\) the default emissions
-reduction contribution in section 31: 0.951 for 2023-24, falling by
-0.049 a year to 0.657 for 2029-30, then by 0.03285 a year.
 
-### Hand calculation
+``` r
+r <- cer_reconcile(158400000, quarter = "2024-Q4", measure = "accu_cumulative_issuances")
+r[c("diff", "pct_diff")]
+#>      diff     pct_diff
+#> 1 -725069 -0.004556598
+```
 
-The default emissions intensity for primary aluminium (Schedule 1,
-section 7) is 1.94 t CO2-e per tonne. For FY 2029-30:
+## The Safeguard baseline
+
+By default a product's baseline per unit is its emissions intensity in Schedule 1
+of the [Safeguard Rule](https://www.legislation.gov.au/F2015L01637/latest/text)
+times the emissions reduction contribution in section 31. The contribution is
+0.951 in 2023-24 and falls by 0.049 a year. For aluminium the intensity is 1.94
+tonnes of carbon dioxide equivalent per tonne. By 2029-30 the contribution is
 
 \[
-B_{2029\text{-}30} = 1.94 \times 0.657 = 1.275
+0.951 - 6 \times 0.049 = 0.657
 \]
 
-### Package output
+and the baseline is \(1.94 \times 0.657 = 1.275\):
 
-```{r}
-traj <- cer_safeguard_baseline_trajectory("Aluminium",
-                                           from_year = 2023,
-                                           to_year = 2029)
-traj
+
+``` r
+t <- cer_safeguard_baseline_trajectory("Aluminium", 2023, 2029)
+t[t$financial_year == "2029-30", c("decline_factor", "baseline")]
+#>   decline_factor baseline
+#> 7          0.657  1.27458
 ```
 
-Row for 2029: baseline = 1.275. Matches.
+The step is the same size each year. A fall of 4.9% of the year before would give
+0.740 by 2029-30.
 
-### Sanity check at the first year
+## The digest of a file
 
-```{r}
-traj[traj$year == 2023, ]
+Every download is recorded with its SHA-256 digest, so that you can tell later
+whether you are looking at the same file. The standard's own example is the
+text "abc":
+
+
+``` r
+path <- tempfile()
+writeBin(charToRaw("abc"), path)
+cer_sha256(path)
+#> [1] "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 ```
 
-ERC = 0.951; baseline = 1.94 x 0.951 = 1.845. The decline is linear
-in the ERC, not compounded: a geometric 4.9 per cent a year would give
-0.740 rather than 0.657 by 2029-30.
+The answer should be `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`.
 
-## 2. QCMR reconciliation
+The files read so far, for the record of an analysis:
 
-### Formula
 
-\[
-\pi \;=\; \frac{V - R}{R}
-\]
-
-where V is the live-fetched aggregate and R the QCMR reference.
-
-### Hand calculation
-
-ACCU cumulative issuances at end of 2024-Q4 per the QCMR data
-workbook = 159,125,069. Suppose a user's fetch shows 158,400,000
-(0.46 per cent low).
-
-\[
-\pi = \frac{158{,}400{,}000 - 159{,}125{,}069}{159{,}125{,}069}
-     = \frac{-725{,}069}{159{,}125{,}069} = -0.00456 = -0.456\%
-\]
-
-### Package output
-
-```{r}
-cer_reconcile(value   = 158400000,
-              quarter = "2024-Q4",
-              measure = "accu_cumulative_issuances")
+``` r
+m <- cer_manifest()
+data.frame(file = basename(m$url), digest = substr(m$sha256, 1, 16))
+#>                                      file           digest
+#> 1 baselines-and-emissions-table-2024-25-0 38aaacc4fa532f45
+#> 2          accu-scheme-project-register-0 b2b847b906b5e919
 ```
-
-At -0.46 per cent the reconciliation falls within the default
-2 per cent warning threshold; no warning fires.
-
-## 3. SHA-256 integrity
-
-### Specification
-
-SHA-256 as defined in NIST FIPS 180-4. Empty-string digest:
-
-```
-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-```
-
-### Verification
-
-```{r}
-f <- tempfile()
-file.create(f)
-cer_sha256(f)
-```
-
-Matches the NIST reference.
-
-## Summary
-
-| Function | Formula | Verified |
-|---|---|---|
-| `cer_safeguard_baseline_trajectory` | B_t = B_0 * (1 - 0.049)^n | Yes |
-| `cer_reconcile` | (V - R) / R | Yes |
-| `cer_sha256` | NIST FIPS 180-4 | Yes |
-
-Any disagreement between a hand calculation and the package output
-is a bug; please file an issue.

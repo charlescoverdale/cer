@@ -1,8 +1,8 @@
 # cer: full API reference
 
-> Fetch Australian Clean Energy Regulator data on carbon credits, safeguard mechanism facilities, renewable energy certificates, and greenhouse gas reporting.
+> Downloads data published by the Australian Clean Energy Regulator and returns data frames with numbers and dates converted.
 
-- Version: 0.2.1
+- Version: 0.2.1.9000
 - Install: `install.packages("cer")`
 - CRAN: https://CRAN.R-project.org/package=cer
 - GitHub: https://github.com/charlescoverdale/cer
@@ -15,34 +15,35 @@ function with its signature, arguments, return value, and example.
 
 ## `cer_accu_aggregate()`
 
-**Integrity-weighted ACCU aggregation**
+**Split ACCUs by the methods the Independent Review examined**
 
-Takes an `ato_tbl` or data frame of ACCU project records (from `cer_accu_projects()`), joins the method integrity scorecard, and aggregates by integrity tier. Emits a warning if contested or under-review methods contribute materially to the total so the analyst cannot silently aggregate them into a single headline figure.
+Adds up projects and ACCUs for the four methods the Independent Review looked at, and for all others together. Useful because human-induced regeneration alone is a large part of the total.
 
 **Usage**
 
 ```r
-cer_accu_aggregate(x, value_col = NULL, warn_contested_pct = 0.05)
+cer_accu_aggregate(
+  x,
+  value_col = "accus_total_units_issued",
+  warn_contested_pct = NULL
+)
 ```
 
 **Arguments**
 
-- `x`: A `cer_tbl` or data frame with columns `method` and a numeric issuance column.
-- `value_col`: Column to sum. Default `NULL` uses the register's `accus_total_units_issued` column (or `accus_issued`, if that is the one `x` has).
-- `warn_contested_pct`: Warn if the contested tier exceeds this share of the total. Default `0.05` (5%).
+- `x`: Projects from `cer_accu_projects()` or `cer_accu_issuances()`.
+- `value_col`: The column to add up. By default `"accus_total_units_issued"`.
+- `warn_contested_pct`: No longer used.
 
 **Returns**
 
-A data frame with one row per integrity tier and columns `integrity_tier`, `projects`, <value_col>_sum and `share_pct`. Register methods are assigned to a tier through the scorecard's `register_pattern`; methods it does not cover are `"unclassified"`.
+A data frame with `method_group`, `projects`, the total of `value_col` (named with _sum on the end) and `share_pct`, largest first.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-try({
-  p <- cer_accu_projects()
-  cer_accu_aggregate(p)
-})
+try(cer_accu_aggregate(cer_accu_projects()))
 options(op)
 ```
 
@@ -50,9 +51,9 @@ options(op)
 
 ## `cer_accu_contracts()`
 
-**ACCU Carbon Abatement Contract register**
+**Carbon abatement contract register**
 
-Government purchase contracts under Emissions Reduction Fund auctions administered by the CER.
+The Commonwealth's contracts to buy ACCUs, from the auctions held since April 2015.
 
 **Usage**
 
@@ -62,17 +63,20 @@ cer_accu_contracts(auction = NULL)
 
 **Arguments**
 
-- `auction`: Optional character vector of auction identifiers (e.g. `"ERF Auction 18"`).
+- `auction`: Auctions to keep, by the month they were held: `"2023-03"`, `"Mar-23"` or `"March 2023"`. The register gives no auction numbers. `NULL` keeps everything.
 
 **Returns**
 
-A `cer_tbl` with one row per contract.
+A cer_tbl with one row per contract. Volumes are in ACCUs and periods in years. `auction_date` is the first of the month, since the register gives only the month.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-cer_accu_contracts()
+try({
+  k <- cer_accu_contracts(auction = "2023-03")
+  sum(k$original_volume_of_abatement_committed_under_contract)
+})
 options(op)
 ```
 
@@ -80,9 +84,9 @@ options(op)
 
 ## `cer_accu_issuances()`
 
-**ACCU issuances by project**
+**ACCUs issued to each project**
 
-Derived from the ACCU Scheme project register: returns one row per project with `accus_total_units_issued`, project metadata, and total issuance net of relinquishments. For method- or period-level issuance tracking, query `cer_accu_projects()` directly.
+The project register cut down to who has been issued what: ACCUs issued, handed back, and the difference.
 
 **Usage**
 
@@ -92,20 +96,19 @@ cer_accu_issuances(method = NULL, project_id = NULL, from = NULL, to = NULL)
 
 **Arguments**
 
-- `method`: Optional character vector of method substrings.
-- `project_id`: Optional character vector of ERF / EOP project identifiers.
-- `from, to`: Optional `Date` (or YYYY-MM-DD string) for crediting-period overlap filter. `NULL` returns all projects.
+- `method`: Text to look for in the method's title, ignoring case.
+- `project_id`: Project identifiers, such as `"ERF101930"`.
+- `from, to`: Dates. Projects whose crediting period overlaps the time between them are kept.
 
 **Returns**
 
-A `cer_tbl` with one row per project.
+A cer_tbl with one row per project: `project_id`, `project_name`, `project_proponent`, `method_name`, `method_type`, `project_location`, `status`, `crediting_period_start_date`, `crediting_period_end_date`, `accus_total_units_issued`, `accus_relinquished` and `accus_net`.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-i <- cer_accu_issuances(method = "savanna")
-head(i)
+try(head(cer_accu_issuances(method = "savanna")))
 options(op)
 ```
 
@@ -113,25 +116,37 @@ options(op)
 
 ## `cer_accu_methods()`
 
-**Approved ACCU Scheme methods**
+**Methods of the ACCU Scheme**
 
-A static table of ACCU Scheme methods grouped by sector (Agriculture, Energy Efficiency, Landfill and Waste, Mining/Oil/Gas, Vegetation, Savanna, Blue Carbon, Transport). Built from the CER methods index at build time.
+Every method made for the ACCU Scheme and the Carbon Farming Initiative before it, with the dates it was in force. A method is a law: a project can only be registered under one that is in force, but a project registered earlier can go on earning ACCUs after its method has ended.
 
 **Usage**
 
 ```r
-cer_accu_methods()
+cer_accu_methods(in_force = NULL)
 ```
+
+**Arguments**
+
+- `in_force`: `TRUE` for methods in force, `FALSE` for ended ones, `NULL` (the default) for both.
 
 **Returns**
 
-A `cer_tbl` with columns `method`, `sector`, `short_name`, `status`, `commenced`, and `source_url`.
+A cer_tbl with one row per method:
+
+- `method`: its name without the legal wrapping;
+- `year`: the year in its title. A method can have several versions;
+- `version`: the number in its title, such as `"1.1"`, if it has one. Some early methods were remade within a year;
+- `method_type`: the Regulator's grouping, such as `"Vegetation"`. Missing if no project has used the method;
+- `in_force`, `commenced`, `ended`: from the Federal Register. The early methods were backdated, to 1 July 2010 in most cases, so `commenced` can be before the year in the title;
+- `instrument`: its number on the Federal Register, and `title`, its full title there;
+- `source_url`: the address of the law.
 
 **Example**
 
 ```r
-m <- cer_accu_methods()
-head(m)
+m <- cer_accu_methods(in_force = TRUE)
+m[c("method", "year", "method_type", "commenced")]
 ```
 
 ---
@@ -140,7 +155,7 @@ head(m)
 
 **ACCU Scheme project register**
 
-Download and parse the Clean Energy Regulator's Australian Carbon Credit Unit ('ACCU') Scheme project register. Returns one row per project with proponent, method, state, crediting period, permanence period, and cumulative ACCUs issued and relinquished.
+Every project in the Clean Energy Regulator's register of the Australian Carbon Credit Unit (ACCU) Scheme, with its proponent, method, location, crediting period and the ACCUs issued to it in each financial year.
 
 **Usage**
 
@@ -148,26 +163,35 @@ Download and parse the Clean Energy Regulator's Australian Carbon Credit Unit ('
 cer_accu_projects(
   state = NULL,
   method = NULL,
-  status = c("active", "revoked", "completed", "all")
+  status = c("all", "active", "completed", "revoked")
 )
 ```
 
 **Arguments**
 
-- `state`: Optional character vector of Australian state codes (e.g. `"NSW"`, `c("VIC", "QLD")`) to filter on. `NULL` returns projects across all states.
-- `method`: Optional character vector of method name substrings (case-insensitive, e.g. `"savanna"`, `"landfill"`, `"vegetation"`).
-- `status`: Character. One of `"active"` (default), `"revoked"`, `"completed"`, or `"all"`.
+- `state`: Australian states to keep, as codes or names (`"NSW"`, `c("VIC", "Queensland")`). A project in several states is kept if any of them matches. The 44 or so projects listed as "Nation Wide" are only in the full register. `NULL` keeps everything.
+- `method`: Text to look for in the method's title, ignoring case, such as `"savanna"` or `"landfill gas"`. Several are matched as "any of".
+- `status`: `"all"` (the default), `"active"`, `"completed"` or `"revoked"`. The register marks revoked projects. This package calls the others completed once their crediting period has ended, and active before that.
 
 **Returns**
 
-A `cer_tbl` (data frame) with one row per ACCU project.
+A cer_tbl with one row per project. The columns are the register's own, in lower case with underscores, plus:
+
+- `method_name`: the method's name without its legal wrapping;
+- `chubb_recommendation`: the number of the recommendation that the Independent Review of ACCUs made about the method, if it made one (see `cer_method_integrity()`);
+- `status`: see above;
+- `accus_relinquished`: ACCUs handed back, adding the two columns the register gives for Kyoto and non-Kyoto units.
+
+Issued ACCUs are in `accus_total_units_issued`.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-p <- cer_accu_projects(state = "NSW")
-head(p)
+try({
+  nt <- cer_accu_projects(state = "NT", method = "savanna")
+  sum(nt$accus_total_units_issued)
+})
 options(op)
 ```
 
@@ -175,9 +199,9 @@ options(op)
 
 ## `cer_accu_relinquishments()`
 
-**ACCU relinquishments by project**
+**ACCUs handed back by each project**
 
-Returns projects with non-zero ACCU relinquishments. Useful for tracking voluntary cancellations and compliance obligations.
+Projects that have relinquished ACCUs, for example after a reversal of stored carbon or because too many were issued.
 
 **Usage**
 
@@ -187,17 +211,17 @@ cer_accu_relinquishments(project_id = NULL)
 
 **Arguments**
 
-- `project_id`: Optional character vector of project IDs.
+- `project_id`: Project identifiers, or `NULL` for every project.
 
 **Returns**
 
-A `cer_tbl` with one row per project with `accus_relinquished > 0`.
+The same columns as `cer_accu_issuances()`, for projects with `accus_relinquished` above zero.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-cer_accu_relinquishments()
+try(cer_accu_relinquishments())
 options(op)
 ```
 
@@ -205,9 +229,9 @@ options(op)
 
 ## `cer_cache_info()`
 
-**Inspect the local cer cache**
+**Files this package has downloaded**
 
-Returns the cache directory, number of files, total size, and a per-file summary. Useful for deciding whether to call `cer_clear_cache()`.
+Files this package has downloaded
 
 **Usage**
 
@@ -217,13 +241,13 @@ cer_cache_info()
 
 **Returns**
 
-A list with elements `dir`, `n_files`, `size_bytes`, `size_human`, and `files` (a data frame with `name`, `size_bytes`, `modified`).
+A list: `dir` (the folder), `n_files`, `size_bytes`, `size_human` (the size as text) and `files`, a data frame with the `name`, `size_bytes` and `modified` time of each file, largest first.
 
 **Example**
 
 ```r
-op <- options(cer.cache_dir = tempdir())
-cer_cache_info()
+op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
+cer_cache_info()$n_files
 options(op)
 ```
 
@@ -231,9 +255,9 @@ options(op)
 
 ## `cer_cite()`
 
-**Cite a cer_tbl or URL in BibTeX, plain-text, or APA form**
+**Cite a table or a file of the Clean Energy Regulator**
 
-Returns a citation suitable for footnotes, papers, and carbon market analysis reports. Uses the provenance attributes attached to every `cer_tbl`: source URL, licence, retrieval date, title, snapshot pin (from `cer_snapshot()`), and SHA-256 digest.
+Cite a table or a file of the Clean Energy Regulator
 
 **Usage**
 
@@ -243,40 +267,28 @@ cer_cite(x, style = c("text", "bibtex", "apa"), doi = NULL)
 
 **Arguments**
 
-- `x`: A `cer_tbl` (as returned by any cer_* data function) or a character URL.
-- `style`: One of `"text"` (default), `"bibtex"`, or `"apa"`.
-- `doi`: Optional DOI (e.g. from `cer_deposit_zenodo()`) to include in BibTeX output as a `doi` field and APA suffix.
+- `x`: A table from this package, or the address of a file or page.
+- `style`: `"text"` (the default), `"bibtex"` or `"apa"`.
+- `doi`: The DOI of a copy you have deposited, for example with `cer_deposit_zenodo()`. Leave it out if there is none.
 
 **Returns**
 
-A character string.
+Text. For a table it gives the day the file was downloaded, the start of its SHA-256 digest, and the date set with `cer_snapshot()` if any. For an address it gives today's date as the day of access.
 
 **Example**
 
 ```r
-x <- data.frame(a = 1)
-x <- structure(x,
-  cer_source = "https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register",
-  cer_licence = "CC BY 4.0",
-  cer_retrieved = as.POSIXct("2026-04-24 00:00:00", tz = "UTC"),
-  cer_title = "ACCU project register",
-  cer_sha256 = "abc123def456",
-  cer_snapshot_date = "2026-04-24",
-  class = c("cer_tbl", "data.frame"))
-cer_cite(x)
-cer_cite(x, style = "bibtex")
-# DOI style: supply any minted DOI (Zenodo, DataCite, etc.).
-# The placeholder below is illustrative only.
-cer_cite(x, style = "apa", doi = "10.5281/zenodo.XXXXXXXX")
+cer_cite(cer_accu_methods())
+cer_cite("https://cer.gov.au/schemes/safeguard-mechanism", style = "apa")
 ```
 
 ---
 
 ## `cer_clear_cache()`
 
-**Clear the cer cache**
+**Delete the files this package has downloaded**
 
-Deletes all locally cached files. The next call to any data function will re-download from the Clean Energy Regulator.
+Downloaded files are kept for a day and then downloaded again. Use this to get the newest data now, or to free the space. Set another time, in hours, with `options(cer.cache_ttl = 1)`, and another folder with `options(cer.cache_dir = "data/cer")`.
 
 **Usage**
 
@@ -286,12 +298,12 @@ cer_clear_cache()
 
 **Returns**
 
-Invisibly returns `NULL`.
+`NULL`, invisibly.
 
 **Example**
 
 ```r
-op <- options(cer.cache_dir = tempdir())
+op <- options(cer.cache_dir = file.path(tempdir(), "cer"))
 cer_clear_cache()
 options(op)
 ```
@@ -300,9 +312,9 @@ options(op)
 
 ## `cer_deposit_zenodo()`
 
-**Prepare a Zenodo deposit payload for the session manifest**
+**Deposit the files used in this session on Zenodo**
 
-Builds Zenodo-shaped metadata for a data deposit using the current `cer_manifest()` and the snapshot pin set via `cer_snapshot()`. Dry run by default; pass `upload = TRUE` and a token to actually deposit.
+The Regulator overwrites most of its files and keeps no old versions. A copy on Zenodo, with its own DOI, lets others repeat an analysis on the same data. This collects the files in `cer_manifest()`, together with the manifest, and can upload them as a draft.
 
 **Usage**
 
@@ -310,71 +322,46 @@ Builds Zenodo-shaped metadata for a data deposit using the current `cer_manifest
 cer_deposit_zenodo(
   title = NULL,
   description = NULL,
-  creators = list(list(name = "Anonymous")),
-  keywords = c("Clean Energy Regulator", "carbon markets", "Australia", "ACCU",
-    "Safeguard", "reproducibility"),
+  creators = NULL,
+  keywords = c("Clean Energy Regulator", "Australia", "carbon markets"),
   upload = FALSE,
   sandbox = FALSE,
-  token = Sys.getenv("ZENODO_TOKEN")
+  token = NULL
 )
 ```
 
 **Arguments**
 
-- `title`: Deposit title. Defaults to a snapshot-date string.
-- `description`: Free-text description. Defaults to a short auto-generated summary of datasets fetched.
-- `creators`: List of creator records.
-- `keywords`: Character vector of keywords.
-- `upload`: Logical. If `TRUE`, POSTs to Zenodo.
-- `sandbox`: Logical. If `TRUE`, uses Zenodo Sandbox for tests.
-- `token`: Zenodo personal access token. Defaults to `Sys.getenv("ZENODO_TOKEN")`.
+- `title, description`: The deposit's title and description. By default they say what the files are and when they were downloaded.
+- `creators`: Who is making the deposit, as a list of lists: each has a `name` ("Family name, Given names") and may have an `affiliation` and an `orcid`. Needed for an upload.
+- `keywords`: Keywords, as text.
+- `upload`: `TRUE` to make the draft. `FALSE` (the default) only prepares it.
+- `sandbox`: `TRUE` to use Zenodo's test site, which has its own accounts and tokens.
+- `token`: A Zenodo access token that may write deposits. By default it is read from the environment variable `ZENODO_TOKEN`, or `ZENODO_SANDBOX_TOKEN` with `sandbox = TRUE`.
 
 **Returns**
 
-A list with `payload`, `manifest_path`, and (on upload) `deposit_id`, `doi_prereserve`, `url`.
+Invisibly, a list: `payload` (what Zenodo is told about the deposit) and `files`, a data frame with the `path` of each file and its `name` in the deposit. After an upload also `deposit_id`, `doi` (reserved, and in use once you publish) and `url`, the address of the draft.
 
 **Example**
 
 ```r
-cer_snapshot("2026-04-24")
-cer_deposit_zenodo(
-  title = "CER data snapshot for working paper v1",
-  creators = list(list(name = "Author, A.")),
-  upload = FALSE
-)
-```
-
----
-
-## `cer_international_comparator()`
-
-**Bundled international carbon market comparator**
-
-Returns headline price/volume figures for comparison between ACCU (Australia) and major international markets: EU ETS, New Zealand ETS, California-Quebec (WCI), Verra VCUs, and Gold Standard. Values are indicative snapshots. For live data use the companion `carbondata` package.
-
-**Usage**
-
-```r
-cer_international_comparator()
-```
-
-**Returns**
-
-A `cer_tbl` of indicative comparator data.
-
-**Example**
-
-```r
-cer_international_comparator()
+op <- options(cer.cache_dir = tempdir())
+try({
+  cer_accu_contracts()
+  d <- cer_deposit_zenodo(creators = list(list(name = "Coverdale, Charles")))
+  d$files$name
+})
+options(op)
 ```
 
 ---
 
 ## `cer_legislative_instrument()`
 
-**Build a Federal Register of Legislation URL**
+**Address of a law on the Federal Register of Legislation**
 
-Given a Legislative Instrument identifier (e.g. `"F2024L01292"` for the Environmental Plantings 2024 method), return the stable URL on the Federal Register of Legislation. This is the authoritative source of truth for ACCU methods, Safeguard Rule amendments, and NGER Determinations.
+Builds the address of a law from its number there. Methods of the ACCU Scheme, the Safeguard Rule and the NGER determinations are all on the Register. For a method, `cer_method_determination()` finds the number too.
 
 **Usage**
 
@@ -384,26 +371,26 @@ cer_legislative_instrument(instrument)
 
 **Arguments**
 
-- `instrument`: Character identifier (e.g. `"F2024L01292"`). Case-insensitive.
+- `instrument`: The number, such as `"F2024L01473"`. An instrument has an L, a compilation of one a C, and an Act is like `"C2011A00101"`.
 
 **Returns**
 
-A length-1 character URL string.
+The address of its newest text.
 
 **Example**
 
 ```r
-cer_legislative_instrument("F2024L01292")
-cer_legislative_instrument("F2015L00398")
+# Reforestation by Environmental or Mallee Plantings (FullCAM), 2024
+cer_legislative_instrument("F2024L01473")
 ```
 
 ---
 
 ## `cer_lgc_power_stations()`
 
-**LRET accredited power stations**
+**Accredited renewable power stations**
 
-Power stations accredited under the Large-scale Renewable Energy Target ('LRET') and eligible to create Large-scale Generation Certificates ('LGCs').
+Power stations accredited under the Large-scale Renewable Energy Target (LRET), which can create Large-scale Generation Certificates (LGCs) for the electricity they generate.
 
 **Usage**
 
@@ -413,19 +400,21 @@ cer_lgc_power_stations(technology = NULL, state = NULL)
 
 **Arguments**
 
-- `technology`: Optional character vector of technology substrings (e.g. `"solar"`, `"wind"`, `"hydro"`, `"bioenergy"`).
-- `state`: Optional character vector of Australian state codes (e.g. `c("VIC", "SA")`).
+- `technology`: Text to look for in the fuel source, ignoring case: `"solar"`, `"wind"`, `"hydro"` or `"biomass"`. Several are matched as "any of". `NULL` keeps everything.
+- `state`: Australian states to keep, as codes or names.
 
 **Returns**
 
-A `cer_tbl` with one row per accredited power station, including accreditation date, technology, capacity (MW), and state.
+A cer_tbl with one row per power station: `accreditation_code`, `power_station_name`, `state`, `installed_capacity` (megawatts), `postcode` (text), `fuel_source_s`, `accreditation_start_date`, `approval_date`, `suspension_status`, `baseline_mwh` and `comment`. Only stations approved this year have an `approval_date`, and only the others have the last three columns.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-s <- cer_lgc_power_stations(technology = "solar", state = "VIC")
-head(s)
+try({
+  s <- cer_lgc_power_stations(technology = "solar", state = "VIC")
+  sum(s$installed_capacity)
+})
 options(op)
 ```
 
@@ -433,9 +422,9 @@ options(op)
 
 ## `cer_manifest()`
 
-**Return the session manifest of fetched CER datasets**
+**The files used in this session**
 
-Every call to a data function appends one row to the session manifest, recording URL, dataset title, SHA-256 of the cached file, size, retrieval timestamp, and the snapshot pin set via `cer_snapshot()`. Duplicate URLs within a session are deduplicated (last fetch wins).
+Every file that a function of this package has read since R was started, or since `cer_manifest_clear()`. A file read several times is listed once.
 
 **Usage**
 
@@ -445,29 +434,25 @@ cer_manifest(format = c("df", "yaml", "json"))
 
 **Arguments**
 
-- `format`: One of `"df"` (default), `"yaml"`, or `"json"`.
+- `format`: `"df"` for a data frame (the default), `"yaml"` or `"json"` for text. JSON needs the jsonlite package.
 
 **Returns**
 
-A data frame, YAML string, or JSON string.
+One row or entry per file: `url`, `title`, `licence`, `sha256`, `size_bytes`, `retrieved` (when it was downloaded, in UTC), `snapshot_date` (see `cer_snapshot()`), `r_version` and `cer_version`.
 
 **Example**
 
 ```r
-op <- options(cer.cache_dir = tempdir())
-cer_manifest_clear()
-cer_snapshot("2026-04-24")
 cer_manifest()
-options(op)
 ```
 
 ---
 
 ## `cer_manifest_clear()`
 
-**Clear the session manifest**
+**Forget the files used so far**
 
-Clear the session manifest
+Empties `cer_manifest()`. Downloaded files stay where they are: to delete those, use `cer_clear_cache()`.
 
 **Usage**
 
@@ -477,7 +462,7 @@ cer_manifest_clear()
 
 **Returns**
 
-Invisibly `NULL`.
+`NULL`, invisibly.
 
 **Example**
 
@@ -489,9 +474,9 @@ cer_manifest_clear()
 
 ## `cer_manifest_write()`
 
-**Write the session manifest to a file**
+**Save the session manifest**
 
-Write the session manifest to a file
+Save the session manifest
 
 **Usage**
 
@@ -501,57 +486,59 @@ cer_manifest_write(path, format = c("auto", "csv", "yaml", "json"))
 
 **Arguments**
 
-- `path`: Output file path. Extension determines format when `format = "auto"`.
-- `format`: One of `"auto"`, `"csv"`, `"yaml"`, `"json"`.
+- `path`: The file to write. It is replaced if it exists.
+- `format`: `"csv"`, `"yaml"` or `"json"`, or `"auto"` (the default) to go by the end of the file name.
 
 **Returns**
 
-Invisibly, the absolute path written.
+The full path of the file, invisibly.
 
 **Example**
 
 ```r
-p <- tempfile(fileext = ".csv")
-cer_manifest_clear()
-cer_manifest_write(p)
+path <- tempfile(fileext = ".csv")
+cer_manifest_write(path)
+unlink(path)
 ```
 
 ---
 
 ## `cer_method_determination()`
 
-**Federal Register URL for an ACCU method determination**
+**Address of the law behind an ACCU method**
 
-Given a method short name (e.g. `"HIR"`, `"Savanna_2026"`), return the authoritative legislative instrument URL on the Federal Register of Legislation. This is the technical determination document that defines measurement, monitoring, baseline, and permanence rules for the method.
+The page on the Federal Register of Legislation for a method's newest version, or the version of a given year.
 
 **Usage**
 
 ```r
-cer_method_determination(method_short)
+cer_method_determination(method, year = NULL)
 ```
 
 **Arguments**
 
-- `method_short`: Character scalar matching a `method_short` value from `cer_method_integrity()`.
+- `method`: The method's name, or enough of it to pick out one, as listed by `cer_accu_methods()`. `"HIR"` and `"CCS"` also work, for human-induced regeneration and carbon capture and storage.
+- `year`: The year in the method's title, or `NULL` for the newest version, preferring one that is in force.
 
 **Returns**
 
-A length-1 character URL, or `NA_character_` if not found.
+The address, as text.
 
 **Example**
 
 ```r
 cer_method_determination("HIR")
-cer_method_determination("Savanna_2026")
+cer_method_determination("Plantation Forestry")
+cer_method_determination("Plantation Forestry", year = 2017)
 ```
 
 ---
 
 ## `cer_method_integrity()`
 
-**ACCU method integrity scorecard**
+**What the Independent Review said about ACCU methods**
 
-Returns a method-level integrity scorecard for all ACCU methods. Columns include `integrity_tier` (high / standard / contested), `chubb_affected` (whether the Chubb 2022 Independent Review flagged the method), `chubb_recommendation_applies` (whether a specific Chubb recommendation targets the method), and `federal_register_instrument` (authoritative legislative instrument ID).
+The Independent Review of Australian Carbon Credit Units, chaired by Ian Chubb, looked at four methods in 2022. This gives its finding on each, and the page of its final report.
 
 **Usage**
 
@@ -561,42 +548,46 @@ cer_method_integrity(tier = NULL, status = NULL)
 
 **Arguments**
 
-- `tier`: Optional filter on `integrity_tier`. One or more of `"high"`, `"standard"`, `"contested"`.
-- `status`: Optional filter on method `status`. One or more of `"active"`, `"suspended"`, `"under_review"`, `"superseded"`, `"expired"`.
+- `tier, status`: No longer used. They stop with an explanation.
 
 **Returns**
 
-A `cer_tbl` with one row per method (19 rows at v0.2.0). The `register_pattern` column is the regular expression that assigns the ACCU project register's full legal method names (for example, "Carbon Credits (Carbon Farming Initiative-Landfill Gas) Methodology Determination 2015") to each row; `cer_accu_aggregate()` and the `chubb_flag` column of `cer_accu_projects()` use it. Register methods that no pattern matches are reported as `"unclassified"`.
+A data frame with columns `method`, `recommendation` (its number in the report, missing if there was none), `finding` (in this package's words) and `page`.
 
 **Example**
 
 ```r
 cer_method_integrity()
-cer_method_integrity(tier = "contested")
-cer_method_integrity(status = "active")
 ```
 
 ---
 
-## `cer_nger_climate_active()`
+## `cer_nger_corporate()`
 
-**Translate NGER scope columns to Climate Active categories**
+**Emissions and energy use of companies**
 
-Climate Active (Australia's voluntary carbon-neutral certification) uses a Scope 1 / Scope 2 (market-based and location-based) / Scope 3 taxonomy. NGER publishes Scope 1 and Scope 2 only (Scope 3 is not NGER-reportable). This helper renames columns so an NGER output flows into a Climate Active inventory template.
+Scope 1 and scope 2 emissions and energy use of each company, or group of companies, that has to publish them under the National Greenhouse and Energy Reporting (NGER) scheme. Only those above a threshold are published.
 
 **Usage**
 
 ```r
-cer_nger_climate_active(x)
+cer_nger_corporate(year = NULL)
 ```
 
 **Arguments**
 
-- `x`: A `cer_tbl` or data frame from `cer_nger_corporate()`.
+- `year`: A financial year, as the year it ends in (`2025`) or as text (`"2024-25"`), from 2008-09. `NULL`, the default, gives the newest.
 
 **Returns**
 
-A data frame with Climate Active-style columns: `operational_scope_1_t_co2e`, `operational_scope_2_location_t_co2e`, `operational_scope_2_market_t_co2e`.
+A cer_tbl with one row per company or group:
+
+- `organisation_name`;
+- `identifying_details`: the company's ABN or ACN, as text without spaces;
+- `total_scope_1_emissions_t_co2_e`, `total_scope_2_emissions_t_co2_e`: tonnes of carbon dioxide equivalent. Scope 2 is location-based: see `cer_nger_scope()`;
+- `net_energy_consumed_gj`, `total_energy_consumed_gj`: gigajoules, one of them missing;
+- `important_notes`: the reason, if a company's figures are withheld;
+- `financial_year`.
 
 **Example**
 
@@ -604,40 +595,8 @@ A data frame with Climate Active-style columns: `operational_scope_1_t_co2e`, `o
 op <- options(cer.cache_dir = tempdir())
 try({
   x <- cer_nger_corporate(2025)
-  cer_nger_climate_active(x)
-})
-options(op)
-```
-
----
-
-## `cer_nger_corporate()`
-
-**NGER corporate emissions and energy data**
-
-Controlling-corporation-level Scope 1 and Scope 2 emissions and energy use from the National Greenhouse and Energy Reporting ('NGER') scheme.
-
-**Usage**
-
-```r
-cer_nger_corporate(year = 2025)
-```
-
-**Arguments**
-
-- `year`: Integer. Reporting year ending 30 June.
-
-**Returns**
-
-A `cer_tbl` with one row per reporting corporation.
-
-**Example**
-
-```r
-op <- options(cer.cache_dir = tempdir())
-try({
-  x <- cer_nger_corporate(year = 2025)
-  head(x)
+  x <- x[order(-x$total_scope_1_emissions_t_co2_e), ]
+  head(x[c("organisation_name", "total_scope_1_emissions_t_co2_e")])
 })
 options(op)
 ```
@@ -646,32 +605,33 @@ options(op)
 
 ## `cer_nger_electricity()`
 
-**NGER electricity sector facility emissions**
+**Emissions and output of power stations**
 
-Facility-level Scope 1 emissions and generated electricity for facilities in the electricity generation sector that met the NGER reporting threshold.
+Electricity produced and emissions of each power station that has to report under the National Greenhouse and Energy Reporting (NGER) scheme.
 
 **Usage**
 
 ```r
-cer_nger_electricity(year = 2025, facility = NULL)
+cer_nger_electricity(year = NULL, facility = NULL, totals = FALSE)
 ```
 
 **Arguments**
 
-- `year`: Integer. Reporting year ending 30 June.
-- `facility`: Optional character vector of facility name substrings (case-insensitive).
+- `year`: A financial year, as the year it ends in (`2025`) or as text (`"2024-25"`), from 2012-13. `NULL`, the default, gives the newest.
+- `facility`: Text to look for in the name of the power station, ignoring case. Several are matched as "any of".
+- `totals`: `TRUE` to include the rows with company totals.
 
 **Returns**
 
-A `cer_tbl` with one row per generator facility.
+A cer_tbl with one row per power station: `reporting_entity`, `facility_name`, `type`, `state`, `electricity_production_gj`, `electricity_production_mwh`, `total_scope_1_emissions_t_co2_e`, `total_scope_2_emissions_t_co2_e`, `total_emissions_t_co2_e`, `emission_intensity_t_co2_e_mwh`, `grid_connected` (`"On"` or `"Off"`), `grid`, `primary_fuel`, `important_notes` and `financial_year`. The files for 2012-13 and 2013-14 do not give the state, megawatt hours, intensity, grid or fuel, which are missing for those years.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
 try({
-  e <- cer_nger_electricity(year = 2025, facility = "Bayswater")
-  head(e)
+  e <- cer_nger_electricity(2025)
+  tapply(e$electricity_production_mwh, e$primary_fuel, sum)
 })
 options(op)
 ```
@@ -680,29 +640,29 @@ options(op)
 
 ## `cer_nger_scope()`
 
-**Select NGER columns by scope with explicit errors**
+**Choose a scope of emissions**
 
-Given an NGER corporate-level data frame from `cer_nger_corporate()`, select the requested scope columns and error if they are not present. Avoids the silent-misaggregation failure mode where a user sums a column that is actually Scope 1+2 combined when they intended Scope 1 only.
+Adds one column, `emissions_t_co2e`, with the scope you ask for, and says in the table which scope it is. This is to avoid adding up the wrong one.
 
 **Usage**
 
 ```r
 cer_nger_scope(
   x,
-  scope = c("1_plus_2", "1", "2_market", "2_location"),
+  scope = c("1_plus_2", "1", "2_location", "2_market"),
   col_pattern = NULL
 )
 ```
 
 **Arguments**
 
-- `x`: A `cer_tbl` or data frame from `cer_nger_corporate()`.
-- `scope`: One of `"1_plus_2"` (default), `"1"`, `"2_market"`, or `"2_location"`.
-- `col_pattern`: Optional regex override for the target column.
+- `x`: A table from `cer_nger_corporate()` or `cer_nger_electricity()`.
+- `scope`: `"1_plus_2"` (the default, with location-based scope 2), `"1"`, `"2_location"` or `"2_market"`. The last is for companies only.
+- `col_pattern`: For a table from elsewhere: a regular expression that matches the name of the one column to use. Say what it holds with `scope`, or the `scope` column will be missing.
 
 **Returns**
 
-A data frame with an `emissions_t_co2e` column populated by the requested scope and a `scope` column recording which scope was selected.
+`x` as a data frame, with `emissions_t_co2e` (tonnes of carbon dioxide equivalent), `scope` and `scope_source_column` added, and `market_based_coverage` for `"2_market"`.
 
 **Example**
 
@@ -710,7 +670,9 @@ A data frame with an `emissions_t_co2e` column populated by the requested scope 
 op <- options(cer.cache_dir = tempdir())
 try({
   x <- cer_nger_corporate(2025)
-  cer_nger_scope(x, scope = "1")
+  sum(cer_nger_scope(x, "1")$emissions_t_co2e)
+  market <- cer_nger_scope(x, "2_market")
+  sum(!is.na(market$emissions_t_co2e))
 })
 options(op)
 ```
@@ -719,9 +681,9 @@ options(op)
 
 ## `cer_qcmr()`
 
-**Quarterly Carbon Market Report data workbook**
+**Data behind the Quarterly Carbon Market Report**
 
-Aggregate carbon market statistics from the CER's Quarterly Carbon Market Report, including ACCU issuances, LGC creations, STC volumes, unit surrenders, and Safeguard Mechanism developments.
+The Regulator's quarterly report on Australia's carbon and renewable energy markets comes with a workbook that holds the numbers behind its figures. This reads one figure, or the list of figures.
 
 **Usage**
 
@@ -731,23 +693,21 @@ cer_qcmr(quarter = "latest", sheet = "Contents")
 
 **Arguments**
 
-- `quarter`: Character. Quarter identifier in `"YYYYqN"` form (e.g. `"2025q4"` for the December 2025 quarter). Defaults to `"latest"`, which resolves to the most recent release.
-- `sheet`: Sheet name or integer index. The CER QCMR workbook contains a `Contents` sheet (default) plus one sheet per figure (e.g. `"Figure 1.1"`, `"Figure 3.14"`). Pass a figure name to extract that figure's data.
+- `quarter`: `"latest"` (the default), or a quarter such as `"2025q4"` or `"2025-Q4"`. Workbooks begin with the December quarter of 2023. Earlier reports are PDFs only, but the figures in a workbook go back many years.
+- `sheet`: `"Contents"` (the default) for the list of figures, or a figure: `"Figure 1.1"` or `"1.1"`.
 
 **Returns**
 
-A `cer_tbl` with the requested sheet's contents.
+A cer_tbl. The list of figures has `figure`, `title` and `section`. A figure has the columns of its sheet, usually `year` and `quarter` and then one for each category, in lower case with underscores. The text printed under a table is in the attribute `"notes"`. Small numbers that the Regulator gives only as, say, "<0.1" are missing, and a warning says how many there are. Some figures are only a picture, mostly those of prices, because the Regulator may not publish the numbers. These stop with an error that says so.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
 try({
-  # Contents sheet lists all available figures
-  toc <- cer_qcmr("latest")
-  head(toc)
-  # Fetch a specific figure
-  fig <- cer_qcmr("latest", sheet = "Figure 1.1")
+  figures <- cer_qcmr("2025q4")
+  figures[grepl("holdings", figures$title), ]
+  cer_qcmr("2025q4", "Figure 1.1")
 })
 options(op)
 ```
@@ -756,9 +716,9 @@ options(op)
 
 ## `cer_qcmr_reference()`
 
-**QCMR headline reference totals**
+**Headline totals from the Quarterly Carbon Market Report**
 
-Bundled quarterly Clean Energy Regulator QCMR headline figures for cross-validation of live-fetched aggregates.
+Ten series from the workbook behind the Regulator's quarterly report, for checking totals that you have worked out from its detailed files. They come with the package, so this works without a connection. The header says which report they are from. For a newer one, use `cer_qcmr()`.
 
 **Usage**
 
@@ -768,27 +728,31 @@ cer_qcmr_reference(quarter = NULL, measure = NULL)
 
 **Arguments**
 
-- `quarter`: Optional character filter (e.g. `"2024-Q4"`).
-- `measure`: Optional character filter (e.g. `"accu_cumulative_issuances"`).
+- `quarter`: Quarters to keep, such as `"2024-Q4"`. `NULL` (the default) keeps all of them.
+- `measure`: Series to keep:
+  - `accu_issuances`, `accu_cumulative_issuances`: Australian carbon credit units (ACCUs) issued;
+  - `accu_projects_registered`, `accu_cumulative_projects_registered`: projects registered under the ACCU Scheme. Projects that have since been revoked are left out, so leave out those with the status `"revoked"` in `cer_accu_projects()` before you compare;
+  - `safeguard_accu_surrenders`, `safeguard_smc_surrenders`: ACCUs and Safeguard Mechanism credit units (SMCs) surrendered by Safeguard facilities;
+  - `lgc_validations`, `lgc_cumulative_validations`: large-scale generation certificates validated;
+  - `sres_solar_installations`, `sres_cumulative_solar_installations`: small-scale rooftop solar systems installed.
 
 **Returns**
 
-A `cer_tbl` of reference totals.
+A cer_tbl with `quarter`, `measure`, `value`, `unit`, `source` (the figure and its column) and `note`.
 
 **Example**
 
 ```r
-cer_qcmr_reference()
-cer_qcmr_reference(quarter = "2024-Q4")
+cer_qcmr_reference("2024-Q4")[, c("measure", "value", "unit")]
 ```
 
 ---
 
 ## `cer_reconcile()`
 
-**Reconcile an aggregate against the QCMR headline figure**
+**Compare a total with the Regulator's headline total**
 
-Compares a scalar or data-frame sum against the CER Quarterly Carbon Market Report headline for the same quarter and measure. Warns on absolute percentage gap > 2% (default). Small gaps (sub-1%) are expected because ACCU project registers are retroactively revised between QCMR releases.
+Checks a number of yours against `cer_qcmr_reference()` and warns if they are far apart.
 
 **Usage**
 
@@ -798,31 +762,39 @@ cer_reconcile(value, quarter, measure, sum_column = NULL, warn_pct = 0.02)
 
 **Arguments**
 
-- `value`: Numeric scalar or data frame. If a data frame, pass `sum_column` to pick which numeric column to sum.
-- `quarter`: Character, e.g. `"2024-Q4"` or `"2023-24"`.
-- `measure`: Character, matching a `measure` value in `cer_qcmr_reference()`. For example `"accu_cumulative_issuances"`, `"lgc_validations"`, `"safeguard_accu_surrenders"`.
-- `sum_column`: Column name to sum when `value` is a data frame.
-- `warn_pct`: Warn if |pct_diff| > this threshold. Default 0.02.
+- `value`: One number, or a data frame with a column to add up.
+- `quarter`: One quarter, such as `"2024-Q4"`.
+- `measure`: One of the series in `cer_qcmr_reference()`.
+- `sum_column`: The column to add up, if `value` is a data frame with more than one column of numbers.
+- `warn_pct`: Warn if the difference is a larger share of the headline total than this. The default, 0.02, is 2 per cent.
 
 **Returns**
 
-A one-row data frame: `measure`, `quarter`, `value`, `reference`, `diff`, `pct_diff`, `unit`, `source`.
+A data frame with one row: `measure`, `quarter`, `value`, `reference` (the headline total), `diff` (`value` less `reference`), `pct_diff` (`diff` as a share of `reference`, so 0.01 is 1 per cent, or missing if `reference` is zero), `unit` and `source`.
 
 **Example**
 
 ```r
-cer_reconcile(value = 158.4e6,
-              quarter = "2024-Q4",
-              measure = "accu_cumulative_issuances")
+cer_reconcile(158.4e6, "2024-Q4", "accu_cumulative_issuances")
+
+
+op <- options(cer.cache_dir = tempdir())
+try({
+  # Everything issued up to today, so more than at the end of the quarter
+  projects <- cer_accu_projects()
+  cer_reconcile(projects, "2026-Q3", "accu_cumulative_issuances",
+                sum_column = "accus_total_units_issued", warn_pct = 0.1)
+})
+options(op)
 ```
 
 ---
 
 ## `cer_safeguard_baseline_trajectory()`
 
-**Default Safeguard baseline emissions intensity trajectory**
+**How the default Safeguard baseline falls**
 
-Returns the baseline emissions intensity, per unit of a production variable, for a facility whose baseline is set at the default emissions intensity in Schedule 1 of the Safeguard Mechanism Rule 2015 and the default emissions reduction contribution (ERC) in section 31:
+The baseline per unit of output for a product, using the default emissions intensity and the default rate of decline in the Safeguard Rule:
 
 **Usage**
 
@@ -832,50 +804,66 @@ cer_safeguard_baseline_trajectory(industry, from_year = 2023, to_year = 2030)
 
 **Arguments**
 
-- `industry`: Character scalar: a `production_variable` from `cer_safeguard_industry_baselines()` (case-insensitive), or its Schedule 1 section number, e.g. `"7"` for aluminium.
-- `from_year`: Start year (default 2023 for FY 2023-24).
-- `to_year`: End year (default 2030 for FY 2030-31).
+- `industry`: A product from `cer_safeguard_industry_baselines()`, ignoring case, or its section number in Schedule 1 as text, such as `"7"` for aluminium.
+- `from_year, to_year`: The first and last financial year, as the year they start in: `2023` is 2023-24, the first year of the reformed mechanism.
 
 **Returns**
 
-A data frame with `year`, `financial_year`, `default_emissions_intensity`, `decline_factor` (the default ERC) and `baseline` (t CO2-e per unit of the production variable).
+A data frame with `year` (the year it starts in), `financial_year`, `default_emissions_intensity`, `decline_factor` (ERC_tERC[t]) and `baseline`, in tonnes of carbon dioxide equivalent per unit of the product.
 
 **Example**
 
 ```r
 cer_safeguard_baseline_trajectory("Aluminium")
-cer_safeguard_baseline_trajectory("63", from_year = 2023, to_year = 2035)
+cer_safeguard_baseline_trajectory("63", to_year = 2035)
 ```
 
 ---
 
 ## `cer_safeguard_facilities()`
 
-**Safeguard Mechanism facility-level data**
+**Emissions and baselines of Safeguard facilities**
 
-Covered emissions, baselines, Safeguard Mechanism Credits (SMCs) issued or surrendered, and abatement information for facilities above the 100,000 tonne CO2e threshold.
+Covered emissions, baseline, credits and net position of each facility under the Safeguard Mechanism, for one financial year.
 
 **Usage**
 
 ```r
-cer_safeguard_facilities(year = 2025)
+cer_safeguard_facilities(year = NULL)
 ```
 
 **Arguments**
 
-- `year`: Integer. Reporting year ending 30 June (e.g. `2025` for 2024-25). Defaults to the most recently released year.
+- `year`: A financial year, as the year it ends in (`2025`) or as text (`"2024-25"`), from 2016-17. `NULL`, the default, gives the newest.
 
 **Returns**
 
-A `cer_tbl` with one row per facility.
+A cer_tbl with one row per facility. If the operator changed during the year there is a row for each. Amounts are tonnes of carbon dioxide equivalent, or units (one unit is one tonne).
+
+- `facility_name`, `responsible_emitter`, `responsible_emitter_abn_acn` (to 2022-23), `state_territory_of_operation`, `anzsic` (industry, from 2023-24);
+- `type_of_baseline`: to 2022-23, in that year's own words;
+- `erc`: the emissions reduction contribution, the factor by which the baseline has been scaled down, from 2023-24;
+- `baseline_emissions_number`, `covered_emissions`, `borrowing_adjustment_amount`;
+- `accus_issued`, `accus_deemed_surrendered`, `accus_surrendered`, `smcs_surrendered`;
+- `net_emissions_number`: covered emissions plus ACCUs issued, less units surrendered or deemed surrendered;
+- `net_position_number`: net emissions less the baseline, so a facility above its baseline has a positive number;
+- `smcs_issued`, `units_relinquished`;
+- `mymp_baseline_number`, `cumulative_mymp_net_emissions_number`, `cumulative_mymp_net_position_number`, `mymp_start_date`, `mymp_end_date`: for multi-year monitoring periods;
+- `excess_emissions_start_date`, `excess_emissions_end_date`: to 2022-23. The Regulator now publishes these in a separate table;
+- `ghg_carbon_dioxide`, `ghg_methane`, `ghg_nitrous_oxide`, `ghg_other`: covered emissions by gas, from 2023-24;
+- `notes`, `financial_year`;
+- `regime`: `"pre_reform"` or `"post_reform"`;
+- `eligible_only`: `TRUE` for a facility that is listed only because it can earn SMCs (section 58B of the Rule), which the Regulator says in `notes`;
+- `teba_declared`: whether the facility is in `cer_safeguard_teba_facilities()` for that year.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
 try({
-  f <- cer_safeguard_facilities(year = 2025)
-  head(f)
+  s <- cer_safeguard_facilities(2025)
+  s <- s[order(-s$covered_emissions), ]
+  head(s[c("facility_name", "covered_emissions", "baseline_emissions_number")])
 })
 options(op)
 ```
@@ -884,9 +872,9 @@ options(op)
 
 ## `cer_safeguard_industry_baselines()`
 
-**Safeguard default emissions intensities by production variable**
+**Default emissions intensities in the Safeguard Rule**
 
-The default (industry-average) emissions intensity for every production variable in Schedule 1 of the Safeguard Mechanism Rule 2015 that has one, read from the Rule by `data-raw/safeguard_industry_baselines.R`. Production variables whose default is yet to be specified are omitted.
+The default (industry average) emissions intensity of each product in Schedule 1 of the Safeguard Rule. The Rule calls products "production variables".
 
 **Usage**
 
@@ -896,22 +884,22 @@ cer_safeguard_industry_baselines()
 
 **Returns**
 
-A `cer_tbl` with columns `section`, `production_variable`, `default_emissions_intensity`, `unit` (the Rule's wording) and `source` (section and compilation date).
+A cer_tbl with `section` (of Schedule 1, as text), `production_variable`, `default_emissions_intensity`, `unit` (in the Rule's words) and `source`.
 
 **Example**
 
 ```r
 b <- cer_safeguard_industry_baselines()
-b[b$production_variable %in% c("Aluminium", "Alumina"), ]
+b[b$production_variable %in% c("Aluminium", "Alumina"), 1:4]
 ```
 
 ---
 
 ## `cer_safeguard_teba_facilities()`
 
-**Trade-exposed baseline-adjusted (TEBA) facility list**
+**Trade-exposed facilities with a slower decline**
 
-Returns the Clean Energy Regulator's table of trade-exposed baseline-adjusted (TEBA) determinations, bundled by `data-raw/safeguard_teba_facilities.R`. A TEBA determination sets a slower decline in a facility's emissions reduction contribution (ERC) than the default, for the financial years it covers. A facility appears once per determination, so a revoked and replaced determination gives two rows.
+Facilities with a trade-exposed baseline-adjusted (TEBA) determination, which makes their baseline fall more slowly than the default for the financial years it covers.
 
 **Usage**
 
@@ -921,21 +909,22 @@ cer_safeguard_teba_facilities()
 
 **Returns**
 
-A `cer_tbl` with columns `facility_name`, `responsible_emitter`, `start_date`, `end_date` (the financial years covered), `facility_type`, `decline_rate`, `erc_2023_24` to `erc_2026_27` (`NA` where the determination does not apply), `status` (`"current"` or `"historical"`) and `historical_reason`.
+A cer_tbl with one row per determination. If one was revoked and replaced, the facility has two rows. Columns: `facility_name`, `responsible_emitter`, `start_date` and `end_date` (the financial years covered), `facility_type`, `decline_rate`, `erc_2023_24` to `erc_2026_27` (the emissions reduction contribution, missing for years not covered), `status` (`"current"` or `"historical"`) and `historical_reason`.
 
 **Example**
 
 ```r
-cer_safeguard_teba_facilities()
+teba <- cer_safeguard_teba_facilities()
+teba[teba$status == "current", c("facility_name", "decline_rate", "erc_2024_25")]
 ```
 
 ---
 
 ## `cer_sha256()`
 
-**Compute the SHA-256 digest of a file**
+**SHA-256 digest of a file**
 
-Compute the SHA-256 digest of a file
+SHA-256 digest of a file
 
 **Usage**
 
@@ -945,27 +934,28 @@ cer_sha256(file)
 
 **Arguments**
 
-- `file`: Path to a local file.
+- `file`: Path of a file.
 
 **Returns**
 
-A length-1 character string (hex digest), or `NA` if the file does not exist. Uses `digest::digest()` when the `digest` package is available (recommended for research work), falling back to `tools::md5sum()` otherwise.
+The digest as 64 characters, or `NA` if there is no such file.
 
 **Example**
 
 ```r
-f <- tempfile()
-writeLines("hello", f)
-cer_sha256(f)
+path <- tempfile()
+writeBin(charToRaw("abc"), path)
+cer_sha256(path)
+unlink(path)
 ```
 
 ---
 
 ## `cer_snapshot()`
 
-**Pin or inspect the session snapshot date**
+**Label a session with a date**
 
-Call once at the top of an analysis script to declare the vintage of CER data you intend to use. Every subsequent cer_* fetch records this date in the `cer_tbl` provenance header, in `cer_manifest()` entries, and in `cer_cite()` output.
+Records a date that is then written into the header of every table, into `cer_manifest()` and into `cer_cite()`. Use it to say which edition of the data an analysis is meant to be based on.
 
 **Usage**
 
@@ -975,11 +965,11 @@ cer_snapshot(date)
 
 **Arguments**
 
-- `date`: ISO `"YYYY-MM-DD"` character, `Date`, or `POSIXct`. Pass `NULL` to clear.
+- `date`: A date, or text such as `"2026-04-24"`. `NULL` removes it. Leave it out to see the date set.
 
 **Returns**
 
-Invisibly, the new pinned date (as `Date`), or `NULL`.
+The date, or `NULL` if there is none. Invisibly when setting it.
 
 **Example**
 
@@ -993,36 +983,42 @@ cer_snapshot(NULL)
 
 ## `cer_sres_installations()`
 
-**SRES small-scale installations by postcode**
+**Rooftop solar, batteries and water heaters by postcode**
 
-Monthly Small-scale Renewable Energy Scheme ('SRES') installation counts or capacity by postcode. Covers rooftop solar PV, solar water heaters, air-source heat pumps, and small batteries.
+Small systems installed under the Small-scale Renewable Energy Scheme (SRES) in each postcode and month since January 2011, as a number of systems or as capacity.
 
 **Usage**
 
 ```r
 cer_sres_installations(
-  technology = c("solar_pv", "swh", "heat_pump", "battery"),
+  technology = c("solar_pv", "swh", "heat_pump", "battery", "wind", "hydro"),
   postcode = NULL,
-  measure = c("installations", "capacity")
+  measure = c("installations", "capacity"),
+  by = c("month", "total")
 )
 ```
 
 **Arguments**
 
-- `technology`: Character. One of `"solar_pv"` (default), `"swh"` (solar water heater), `"heat_pump"`, or `"battery"`.
-- `postcode`: Optional character vector of 4-digit Australian postcodes to filter on.
-- `measure`: Character. `"installations"` (default, counts) or `"capacity"` (total kW installed).
+- `technology`: One of `"solar_pv"` (solar panels, the default), `"swh"` (solar water heaters), `"heat_pump"` (air source heat pump water heaters), `"battery"` (from July 2025), `"wind"` or `"hydro"`.
+- `postcode`: Postcodes to keep. They are text of four digits, and `800` is read as `"0800"`. `NULL` keeps all.
+- `measure`: `"installations"` (the default) for the number of systems, or `"capacity"`. The Regulator gives no capacity for water heaters and heat pumps.
+- `by`: `"month"` (the default), or `"total"` for one row per postcode.
 
 **Returns**
 
-A `cer_tbl`. For `measure = "installations"` columns include postcode and per-month install counts. For `measure = "capacity"`, per-month kW capacity.
+A cer_tbl. With `by = "month"` it has one row per postcode and month: `postcode`, `month` (its first day) and the figure. With `by = "total"` it has one row per postcode: `postcode`, `period_2001_2010` (which the Regulator only gives as a total) and the figure for all years. The name of the figure says what it is: `installations`, `capacity_kw`, or for batteries `capacity_kwh`, the energy they can store. For wind and hydro, months with no installations anywhere in Australia are left out. A few systems are under postcode `"0000"`, which is not a real one.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-inst <- cer_sres_installations(postcode = c("2000", "3000"))
-head(inst)
+try({
+  solar <- cer_sres_installations("solar_pv", by = "total")
+  head(solar[order(-solar$installations), ])
+
+  cer_sres_installations("battery", postcode = "2000", measure = "capacity")
+})
 options(op)
 ```
 
@@ -1030,9 +1026,9 @@ options(op)
 
 ## `cer_to_carbondata()`
 
-**Remap an ACCU project data frame to the carbondata voluntary- project schema**
+**ACCU projects in the columns of OffsetsDB**
 
-The `carbondata` R package exposes Verra, Gold Standard, ACR, and CAR voluntary projects under a unified schema. This function renames ACCU register columns to match, so an analyst can compare ACCU issuance patterns against international voluntary markets on a consistent basis.
+OffsetsDB, by CarbonPlan, puts the projects of the large voluntary carbon registries in one table. The function `co2_offsets_db()` of the \href{https://CRAN.R-project.org/package=#1}{\pkg{#1}}carbondatacarbondata package downloads it. It does not cover Australia. This gives the ACCU Scheme's projects the same column names, so that the two can be stacked.
 
 **Usage**
 
@@ -1042,21 +1038,17 @@ cer_to_carbondata(x)
 
 **Arguments**
 
-- `x`: A `cer_tbl` from `cer_accu_projects()`.
+- `x`: Projects from `cer_accu_projects()`.
 
 **Returns**
 
-A data frame with carbondata-style columns: `project_id`, `project_name`, `methodology`, `project_type`, `country`, `registry`, `issued_credits_to_date`, `retired_credits_to_date`.
+A data frame with one row per project: `project_id`, `name`, `registry`, `proponent`, `project_type`, `status`, `country`, `listed_at` (when it was registered), `issued` and `retired`, and also `method_name`, which OffsetsDB does not have. `retired` is missing. The register does not say which project the ACCUs that are surrendered or cancelled came from. ACCUs relinquished are something else: they are given back when carbon is lost or was credited by mistake.
 
 **Example**
 
 ```r
 op <- options(cer.cache_dir = tempdir())
-try({
-  ccy <- cer_accu_projects()
-  carb <- cer_to_carbondata(ccy)
-  head(carb)
-})
+try(head(cer_to_carbondata(cer_accu_projects(state = "NT"))))
 options(op)
 ```
 

@@ -287,7 +287,13 @@ safeguard_products <- function() {
 #'
 #' The default (industry average) emissions intensity of each product in
 #' Schedule 1 of the Safeguard Rule. The Rule calls products "production
-#' variables". Those whose default has not been set are left out.
+#' variables".
+#'
+#' Eleven production variables are left out, because the Rule does not give one
+#' number for them. For run-of-mine coal the default depends on the mine's own
+#' emissions, and petroleum refining has two, depending on the fuel standards
+#' the refinery meets. The rest, such as renewable diesel and rare earths, have
+#' no default.
 #'
 #' The table comes with the package. It was read from the compilation of the
 #' Rule named in `source`. Later amendments can add products or change values.

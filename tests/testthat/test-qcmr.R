@@ -11,8 +11,8 @@ test_that("the newest report that has a workbook is used", {
 test_that("quarters can be written in several ways, and a missing one is explained", {
   local_site()
   for (q in c("2026q3", "2026-Q3", "2026 Q3")) expect_equal(nrow(quiet(cer_qcmr(q))), 33L)
-  expect_error(cer_qcmr("2022q2"), "no workbook for the june quarter of 2022", class = "cer_missing")
-  expect_error(cer_qcmr("2030q1"), "newest report is for the december quarter of 2026")
+  expect_error(cer_qcmr("2022q2"), "no workbook for the June quarter of 2022", class = "cer_missing")
+  expect_error(cer_qcmr("2030q1"), "newest report is for the December quarter of 2026")
   for (bad in list("2026", "2026q5", "Q4 2025", 2026, NA, c("2026q1", "2026q2"))) {
     expect_error(cer_qcmr(bad), "must be \"latest\" or a quarter")
   }
@@ -29,6 +29,7 @@ test_that("a figure is a table of numbers", {
   expect_true(is.na(x$total[x$year == 2012]))
   expect_equal(cer_qcmr("latest", "1.1")$total, x$total)
   expect_error(cer_qcmr("latest", "7.7"), "has no sheet \"7.7\"")
+  for (bad in list(1, 1.1, NA, c("1.1", "1.2"), NULL)) expect_error(cer_qcmr("latest", bad), "or one figure")
 })
 
 test_that("small numbers, remarks and pictures are not passed off as data", {

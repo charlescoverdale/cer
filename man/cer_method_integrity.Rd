@@ -10,8 +10,8 @@ cer_method_integrity(tier = NULL, status = NULL)
 \item{tier, status}{No longer used. They stop with an explanation.}
 }
 \value{
-A \link[=print.cer_tbl]{cer_tbl} with columns \code{method}, \code{recommendation} (its number in the
-report, missing if there was none), \code{finding} (in this package's words)
+A data frame with columns \code{method}, \code{recommendation} (its number in
+the report, missing if there was none), \code{finding} (in this package's words)
 and \code{page}.
 }
 \description{
