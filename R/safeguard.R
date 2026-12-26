@@ -208,9 +208,9 @@ cer_safeguard_facilities <- function(year = 2025) {
 #'   and Reporting Standard (Revised Edition)}. World Resources
 #'   Institute.
 #'
-#' Department of Climate Change, Energy, the Environment and Water
-#'   (annual). \emph{NGER Technical Guidelines}. Methodology for
-#'   Scope 1 and Scope 2 calculations.
+#' Clean Energy Regulator (annual). \emph{NGER reporting guides}, on how
+#'   companies estimate their emissions and energy.
+#'   \url{https://cer.gov.au/schemes/national-greenhouse-and-energy-reporting-scheme/report-emissions-and-energy/nger-reporting-guides}
 #'
 #' @family nger
 #' @export

@@ -12,6 +12,9 @@ or were not what they claimed to be, and are gone:
   review of the Safeguard Mechanism, and planning documents that do not bear
   on the functions citing them have been removed too. `citation("cer")`
   included the first; if you copied it, please take it out.
+* `cer_nger_corporate()` cited the department's NGER Technical Guidelines as
+  an annual publication. They have been discontinued. The help now points to
+  the Clean Energy Regulator's reporting guides.
 * `cer_method_determination()` linked 18 of 19 methods to unrelated laws. It
   now links each to its own law, looked up on the Federal Register of
   Legislation.
