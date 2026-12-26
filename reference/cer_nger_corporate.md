@@ -40,9 +40,9 @@ Determination 2008* (as amended annually).
 Greenhouse Gas Protocol (2004). *A Corporate Accounting and Reporting
 Standard (Revised Edition)*. World Resources Institute.
 
-Department of Climate Change, Energy, the Environment and Water
-(annual). *NGER Technical Guidelines*. Methodology for Scope 1 and Scope
-2 calculations.
+Clean Energy Regulator (annual). *NGER reporting guides*, on how
+companies estimate their emissions and energy.
+<https://cer.gov.au/schemes/national-greenhouse-and-energy-reporting-scheme/report-emissions-and-energy/nger-reporting-guides>
 
 ## See also
 
