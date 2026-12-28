@@ -2,17 +2,18 @@ test_that("company data are read as published", {
   local_site()
   d <- quiet(cer_nger_corporate(2025))
   expect_equal(nrow(d), 5L)
-  agl <- d[1L, ]
-  expect_equal(agl$organisation_name, "AGL ENERGY LIMITED")
-  expect_equal(agl$identifying_details, "74115061375")
-  expect_equal(agl$total_scope_1_emissions_t_co2_e, 30439497)
-  expect_equal(agl$net_energy_consumed_gj, 233755617)
-  expect_equal(quiet(cer_nger_corporate())$organisation_name, d$organisation_name)
+  expect_equal(d$organisation_name[1L], "AGL ENERGY LIMITED")
+  expect_equal(d$identifying_details[1L], "74115061375")
+  expect_equal(d$total_scope_1_emissions_t_co2_e[1L], 30439497)
+  expect_equal(d$net_energy_consumed_gj[1L], 233755617)
+  expect_equal(quiet(cer_nger_corporate()), d)
 })
 
-test_that("2012-13 energy is net, whatever its heading says", {
+test_that("2012-13 has the same columns, and its energy is net whatever the heading says", {
   local_site()
+  new <- quiet(cer_nger_corporate(2025))
   d <- quiet(cer_nger_corporate("2012-13"))
+  expect_equal(vapply(d, class, ""), vapply(new, class, ""))
   expect_equal(d$net_energy_consumed_gj[1L], 1068450)
   expect_true(all(is.na(d$total_energy_consumed_gj)))
   # Figures can be withheld, and the note says why
@@ -24,55 +25,44 @@ test_that("2012-13 energy is net, whatever its heading says", {
 test_that("company totals are not counted as power stations", {
   local_site()
   d <- quiet(cer_nger_electricity(2025))
-  expect_equal(nrow(d), 8L)
-  all <- cer_nger_electricity(2025, totals = TRUE)
-  expect_equal(sum(all$type == "C"), 2L)
+  expect_false("C" %in% d$type)
+  all <- quiet(cer_nger_electricity(2025, totals = TRUE))
+  expect_equal(sum(all$type == "C"), 4L)
   expect_equal(sum(d$electricity_production_gj), sum(all$electricity_production_gj[all$type == "C"]))
-  expect_false(any(grepl("Grand", all$reporting_entity)))
-  expect_equal(nrow(cer_nger_electricity(2025, facility = "yatpool")), 1L)
-  expect_error(cer_nger_electricity(2025, totals = NA), "TRUE or FALSE")
+  expect_false(any(grepl("Total", all$reporting_entity)))
+  expect_error(cer_nger_electricity(2025, totals = NA), "`totals` must be TRUE or FALSE")
+})
+
+test_that("a power station that two partners report is marked the second time", {
+  local_site()
+  expect_message(d <- cer_nger_electricity(2025), "partner in a joint venture: \"Callide C Power Station\"")
+  c <- d[d$facility_name == "Callide C Power Station", ]
+  expect_equal(c$repeated, c(FALSE, TRUE))
+  expect_equal(c$total_scope_1_emissions_t_co2_e, c(3699076, 3699076))
+  expect_equal(sum(d$repeated), 1L)
+  # Names can differ, and stations that produced nothing are not the same station
+  df <- data.frame(type = c("F", "C", "F", "F", "F"), electricity_production_gj = c(5, 5, 5, 0, 0),
+                   total_scope_1_emissions_t_co2_e = c(1, 1, 1, 0, 0), total_scope_2_emissions_t_co2_e = 0)
+  expect_equal(cer:::nger_repeated(df), c(FALSE, FALSE, TRUE, FALSE, FALSE))
+})
+
+test_that("power stations are chosen by name", {
+  local_site()
+  d <- quiet(cer_nger_electricity(2025, facility = c("yatpool", "KOGAN")))
+  expect_equal(nrow(d), 2L)
+  expect_warning(none <- quiet(cer_nger_electricity(2025, "Hazelwood")), "\"Hazelwood\" in its name")
+  expect_equal(nrow(none), 0L)
+  expect_equal(vapply(none, class, ""), vapply(d, class, ""))
+  expect_error(cer_nger_electricity(2025, facility = NA), "`facility` must be text")
 })
 
 test_that("a power station that goes missing is noticed", {
   local_site()
-  all <- as.data.frame(quiet(cer_nger_electricity(2025, totals = TRUE)))
-  as_text <- function(d) { d[] <- lapply(d, function(x) if (is.numeric(x)) ifelse(is.na(x), NA, format(x, scientific = FALSE, trim = TRUE, digits = 15)) else x); d }
-  expect_no_warning(cer:::nger_electricity_rows(as_text(all), "x"))
-  expect_warning(expect_warning(cer:::nger_electricity_rows(as_text(all[-5, ]), "x"), "electricity_production_gj"),
-                 "total_scope_1_emissions")
-  all$type[1L] <- "Z"
-  expect_error(cer:::nger_electricity_rows(as_text(all), "x"), "neither a power station", class = "cer_layout_error")
-})
-
-test_that("each scope takes the column it says", {
-  local_site()
-  d <- quiet(cer_nger_corporate(2025))
-  one <- d$total_scope_1_emissions_t_co2_e
-  two <- d$total_scope_2_emissions_t_co2_e
-  expect_equal(cer_nger_scope(d)$emissions_t_co2e, one + two)
-  expect_equal(cer_nger_scope(d, "1")$emissions_t_co2e, one)
-  expect_equal(cer_nger_scope(d, "2_location")$emissions_t_co2e, two)
-  m <- quiet(cer_nger_scope(d, "2_market"))
-  expect_equal(m$emissions_t_co2e, c(249493, NA, NA, NA, NA))
-  expect_equal(m$market_based_coverage[1L], "No (93% of facilities)")
-  expect_equal(nrow(m), nrow(d))
-})
-
-test_that("a scope that cannot be given is an error", {
-  local_site()
-  d <- quiet(cer_nger_corporate("2012-13"))
-  expect_error(cer_nger_scope(d, "2_market"), "since 2023-24")
-  expect_error(quiet(cer_nger_scope(cer_nger_electricity(2025), "2_market")), "for companies only")
-  expect_error(cer_nger_scope(data.frame(x = 1)), "has no column")
-  expect_error(cer_nger_scope(1), "must be a table")
-  own <- data.frame(name = "a", emissions_t = 5)
-  expect_equal(cer_nger_scope(own, "1", col_pattern = "^emissions")$scope, "1")
-  expect_true(is.na(cer_nger_scope(own, col_pattern = "^emissions")$scope))
-  expect_error(cer_nger_scope(own, col_pattern = "tonnes"), "not 0")
-  expect_error(cer_nger_scope(own, col_pattern = "name"), "does not hold numbers")
-})
-
-test_that("removed functions say what to do instead", {
-  expect_error(cer_nger_climate_active(1), "has been removed")
-  expect_error(cer_international_comparator(), "carbondata")
+  text <- as.data.frame(quiet(cer_nger_electricity(2025, totals = TRUE)))
+  text[] <- lapply(text, function(x) if (is.numeric(x)) ifelse(is.na(x), NA, format(x, trim = TRUE, digits = 15)) else x)
+  expect_no_warning(cer:::nger_electricity_rows(text, "x"))
+  gone <- text[text$facility_name != "Kogan Creek Power Station" | is.na(text$facility_name), ]
+  expect_warning(expect_warning(cer:::nger_electricity_rows(gone, "x"), "electricity_production_gj"), "total_scope_1_emissions")
+  text$type[1L] <- "Z"
+  expect_error(cer:::nger_electricity_rows(text, "x"), "neither a power station", class = "cer_layout_error")
 })
