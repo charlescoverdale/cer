@@ -4,11 +4,12 @@
 #
 # Rscript data-raw/safeguard_teba_facilities.R
 
-devtools::load_all(quiet = TRUE)
+pkgload::load_all(quiet = TRUE)
+source("data-raw/stamp.R")
 page <- "https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data"
-links <- cer_find_document(page, "trade-exposed-baseline-adjusted-table", "the TEBA table")
-stopifnot(length(links) > 0L)
-file <- cer_file(links[1L], "the TEBA table")
+file_link <- "/document/trade-exposed-baseline-adjusted-table"
+saved <- cer_get(page, "the TEBA page", cer_check_page(file_link))
+file <- yearly_download(cer_links(saved$path, file_link), "the TEBA table", "^Facility name$", saved$down)
 raw <- cer_read(file, header = "^Facility name$")
 print(names(raw))
 
@@ -17,8 +18,8 @@ short <- sub("^([0-9]{4})_[0-9]{2}([0-9]{2})_erc$", "erc_\\1_\\2", year)
 out <- data.frame(
   facility_name = raw$facility_name,
   responsible_emitter = raw$responsible_emitter,
-  start_date = cer_date(raw$start_date),
-  end_date = cer_date(raw$end_date),
+  start_date = cer_date(raw$start_date, "start_date"),
+  end_date = cer_date(raw$end_date, "end_date"),
   facility_type = raw$facility_type,
   decline_rate = cer_number(raw$decline_rate, "decline_rate")
 )
@@ -41,5 +42,5 @@ for (i in seq_len(nrow(out))) {
 }
 
 utils::write.csv(out, "inst/extdata/safeguard_teba_facilities.csv", row.names = FALSE, na = "")
-bundled_stamp("safeguard_teba_facilities.csv", page, "Safeguard trade-exposed baseline-adjusted (TEBA) facilities", file$sha256)
+stamp("safeguard_teba_facilities.csv", page, "Safeguard trade-exposed baseline-adjusted (TEBA) facilities")
 message(nrow(out), " determinations, ", sum(out$status == "current"), " current")

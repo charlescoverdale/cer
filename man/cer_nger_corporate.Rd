@@ -5,50 +5,61 @@
 \title{Emissions and energy use of companies}
 \source{
 Clean Energy Regulator, Annual NGER data publication,
-\url{https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication}.
-Licensed under CC BY 4.0.
+\url{https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication}. Licensed
+under CC BY 4.0. The scheme is set up by the \emph{National Greenhouse and Energy Reporting
+Act 2007}.
 }
 \usage{
 cer_nger_corporate(year = NULL)
 }
 \arguments{
-\item{year}{A financial year, as the year it ends in (\code{2025}) or as text
-(\code{"2024-25"}), from 2008-09. \code{NULL}, the default, gives the newest.}
+\item{year}{A financial year, as the year it ends in (\code{2025}) or as text (\code{"2024-25"}),
+from 2008-09. \code{NULL}, the default, gives the newest.}
 }
 \value{
-A \link[=print.cer_tbl]{cer_tbl} with one row per company or group:
+A data frame with one row per company or group (see \code{\link[=print.cer_tbl]{print.cer_tbl()}}):
 \itemize{
 \item \code{organisation_name};
 \item \code{identifying_details}: the company's ABN or ACN, as text without spaces;
-\item \code{total_scope_1_emissions_t_co2_e}, \code{total_scope_2_emissions_t_co2_e}:
-tonnes of carbon dioxide equivalent. Scope 2 is location-based: see
-\code{\link[=cer_nger_scope]{cer_nger_scope()}};
-\item \code{net_energy_consumed_gj}, \code{total_energy_consumed_gj}: gigajoules, one of
-them missing;
+\item \code{total_scope_1_emissions_t_co2_e}, \code{total_scope_2_emissions_t_co2_e}: tonnes of
+carbon dioxide equivalent. Scope 2 is the location-based figure, which every company
+has to report;
+\item \code{net_energy_consumed_gj}, \code{total_energy_consumed_gj}: gigajoules, one of them missing;
 \item \code{important_notes}: the reason, if a company's figures are withheld;
 \item \code{financial_year}.
 }
+
+The Regulator has two more files for recent years, which are not read: holders of a
+reporting transfer certificate, and the market-based scope 2 emissions that some
+companies also report.
 }
 \description{
-Scope 1 and scope 2 emissions and energy use of each company, or group of
-companies, that has to publish them under the National Greenhouse and Energy
-Reporting (NGER) scheme. Only those above a threshold are published.
+Greenhouse gas emissions and energy use of each company, or group of companies, that
+the National Greenhouse and Energy Reporting (NGER) scheme makes public, for one
+financial year.
 }
+\section{Do not add companies up to a national total}{
+
+Scope 1 emissions come from a company's own sites. Scope 2 emissions come from making
+the electricity that it buys, so they are also the scope 1 emissions of a power station,
+which may belong to another company. The scheme also leaves out farming, forestry, homes
+and private cars.
+}
+
 \section{Comparing years}{
 
-The Regulator has changed the names of the columns several times. This
-function gives every year the same ones. Two things did change:
+Every year has the same columns, though the Regulator has renamed them several times.
+Three things did change:
 \itemize{
-\item up to 2011-12 the energy figure is total energy consumed, and from 2012-13
-it is net energy consumed, which leaves out energy that was turned into
-another kind. They are in separate columns. (The 2012-13 file calls its
-figure "total", but the Regulator's page for that year says that it is
-net, and the figures agree with the page.);
+\item a company is only listed if its scope 1 and scope 2 emissions together reach a
+threshold. It was 125,000 tonnes in 2008-09, 87,500 in 2009-10 and has been 50,000
+since;
+\item up to 2011-12 the energy figure is total energy consumed. From 2012-13 it is net, which
+leaves out energy that was turned into another kind. They are in separate columns. (The
+2012-13 file calls its figure "total". The Regulator's page for that year says that it
+is net, and has the same figures.);
 \item company numbers are only given from 2013-14.
 }
-
-Do not add companies up to get a national total. Scope 2 emissions of one
-company are scope 1 emissions of a power station that may belong to another.
 }
 
 \examples{
@@ -63,8 +74,7 @@ options(op)
 }
 }
 \seealso{
-Other nger:
-\code{\link[=cer_nger_electricity]{cer_nger_electricity()}},
-\code{\link[=cer_nger_scope]{cer_nger_scope()}}
+Other company and power station emissions:
+\code{\link[=cer_nger_electricity]{cer_nger_electricity()}}
 }
-\concept{nger}
+\concept{company and power station emissions}

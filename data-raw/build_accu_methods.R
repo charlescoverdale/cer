@@ -12,6 +12,7 @@
 # It stops if anything does not add up.
 
 pkgload::load_all(quiet = TRUE)
+source("data-raw/stamp.R")
 
 fr <- httr2::request("https://api.prod.legislation.gov.au/v1/titles") |>
   httr2::req_url_query(
@@ -40,16 +41,21 @@ methods <- methods[methods$principal &
   grepl("Methodology Determination [0-9]{4}$", methods$title) &
   !grepl("Variation|Amendment|Revocation|Repeal", methods$title), ]
 
+# Some early methods were remade in the same year as "1.1" and "1.2".
+version <- function(title) {
+  found <- regmatches(title, regexec("[- ]([0-9]\\.[0-9])\\) *Methodology Determination", title))
+  vapply(found, function(m) if (length(m) == 2L) m[2L] else NA_character_, "")
+}
+
 methods$method <- accu_method_name(methods$title)
 methods$year <- as.integer(sub("^.* ", "", methods$title))
-methods$version <- accu_method_version(methods$title)
+methods$version <- version(accu_plain_title(methods$title))
 stopifnot(!anyNA(methods$commenced), is.na(methods$ended) == methods$in_force,
           !anyDuplicated(methods[c("method", "year", "version")]))
 
 # The method type, from the CER's register. cer_accu_projects() cannot be used
 # here, because it needs the table that this script builds.
-register <- cer_file(ACCU_PROJECT_CSV, "the ACCU Scheme project register")
-p <- cer_read(register, header = "^Project ID$")
+p <- cer_read(cer_file(ACCU_REGISTER, "the ACCU project register", "^Project ID$"), "^Project ID$")
 at <- accu_method_row(p$method, p$method_url, methods)
 if (anyNA(at)) stop("Not on the Federal Register: ", toString(unique(p$method[is.na(at)])))
 type <- tapply(p$method_type, at, function(x) paste(unique(x), collapse = "; "))
@@ -78,6 +84,5 @@ methods <- methods[order(!methods$in_force, methods$method, -methods$year, -xtfr
                    c("method", "year", "version", "method_type", "in_force", "commenced", "ended",
                      "instrument", "title", "source_url")]
 utils::write.csv(methods, "inst/extdata/accu_methods.csv", row.names = FALSE, na = "")
-bundled_stamp("accu_methods.csv", "https://www.legislation.gov.au/",
-              "ACCU Scheme methods on the Federal Register of Legislation")
+stamp("accu_methods.csv", "https://www.legislation.gov.au/", "ACCU Scheme methods on the Federal Register of Legislation")
 print(methods[c("method", "year", "version", "method_type", "in_force", "commenced", "ended")], row.names = FALSE)

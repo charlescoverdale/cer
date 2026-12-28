@@ -2,12 +2,12 @@
 % Please edit documentation in R/cer_tbl.R
 \name{print.cer_tbl}
 \alias{print.cer_tbl}
-\title{Print a cer_tbl}
+\title{Print a table with its source}
 \usage{
 \method{print}{cer_tbl}(x, ...)
 }
 \arguments{
-\item{x}{A \code{cer_tbl}.}
+\item{x}{A table from one of this package's functions.}
 
 \item{...}{Passed on to the method for data frames.}
 }
@@ -15,12 +15,11 @@
 \code{x}, invisibly.
 }
 \description{
-The package's functions return data frames of class \code{cer_tbl}, which print
-with where the data came from: the address of the file, its licence, when it
-was downloaded and the start of its SHA-256 digest. In every other way they
-are ordinary data frames. A selection of rows keeps the header; most other
-operations drop it.
+The package's functions return data frames of class \code{cer_tbl}, which print with
+the address of their source, its licence and the date it was downloaded. In every
+other way they are ordinary data frames. A selection of rows still prints with its
+source. Most other operations, such as choosing columns, drop it.
 }
 \examples{
-cer_accu_methods(in_force = TRUE)[1:3, c("method", "year")]
+head(cer_accu_methods(in_force = TRUE), 2)
 }

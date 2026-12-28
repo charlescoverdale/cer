@@ -1,5 +1,4 @@
-"file","title","url","built","sha256"
-"accu_methods.csv","ACCU Scheme methods on the Federal Register of Legislation","https://www.legislation.gov.au/","2026-12-26",
-"qcmr_headline_totals.csv","Headline totals from the Quarterly Carbon Market Report workbook, September quarter 2026","https://cer.gov.au/document/qcmr-data-workbook-september-quarter-2026","2026-12-26","720e3d44d47b2c1d896dbb632fc64bd2e85290f962a26b17666733f7fcf37b1f"
-"safeguard_industry_baselines.csv","Safeguard Mechanism default emissions intensities (Schedule 1, compilation of 2024-08-31)","https://www.legislation.gov.au/F2015L01637/latest/text","2026-12-26",
-"safeguard_teba_facilities.csv","Safeguard trade-exposed baseline-adjusted (TEBA) facilities","https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data","2026-12-26","bfd1ad46642e754694b7a4baa62fb27c65b61bf0256d5f13fbd14114c7eb35bb"
+"file","title","url","built"
+"accu_methods.csv","ACCU Scheme methods on the Federal Register of Legislation","https://www.legislation.gov.au/","2026-12-28"
+"safeguard_industry_baselines.csv","Safeguard Mechanism default emissions intensities (Schedule 1, compilation of 2024-08-31)","https://www.legislation.gov.au/F2015L01637/latest/text","2026-12-28"
+"safeguard_teba_facilities.csv","Safeguard trade-exposed baseline-adjusted (TEBA) facilities","https://cer.gov.au/markets/reports-and-data/safeguard-data/trade-exposed-baseline-adjusted-facility-data","2026-12-28"

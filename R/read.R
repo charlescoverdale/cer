@@ -1,53 +1,45 @@
-# Reading the CER's files.
+# Reading the CER's files, and the arguments that functions share.
 #
-# Everything is read as text and converted by rules, because R's own guesses
-# go wrong here: postcodes lose their leading zero, "N/A" in one cell turns a
-# column of numbers into text, and dates are day first.
+# Everything is read as text and converted by rules, because R's own guesses go
+# wrong here: postcodes lose their leading zero, "N/A" in one cell turns a column of
+# numbers into text, and dates are day first.
 
-# Read a data file. Returns a data frame of text with the CER's own column
-# names. `header` is a pattern that the header row must contain: workbooks
-# have a title and notes above it, and their number differs between files.
+# Stop because a file is not laid out as this version of the package expects.
+cer_changed <- function(what, detail) {
+  cli::cli_abort(c("Could not read {what}, which has changed.", "x" = "{detail}",
+                   "i" = "Please report it at {.url {CER_ISSUES}}."),
+                 class = "cer_layout_error", call = NULL)
+}
+
+# --- Files -------------------------------------------------------------------
+
+# A data file as a data frame of text, with the CER's own column names in lower case.
+# `header` is a pattern that one cell of the header row must match: there can be a
+# title and notes above it, and their number differs between files.
 cer_read <- function(file, header, sheet = 1L) {
-  kind <- cer_kind(readBin(file$path, "raw", 512L))
-  raw <- if (kind == "xlsx") {
-    as.data.frame(suppressMessages(readxl::read_excel(
-      file$path, sheet = sheet, col_names = FALSE, col_types = "text",
-      .name_repair = "minimal"
-    )))
-  } else {
-    utils::read.csv(text = cer_read_text(file$path), header = FALSE,
-                    colClasses = "character", check.names = FALSE,
-                    na.strings = character(0), blank.lines.skip = TRUE)
-  }
+  raw <- tryCatch(cer_rows(file$path, sheet), error = function(e) {
+    cli::cli_abort(c("Could not read the saved copy of {file$title}.",
+                     "x" = "{strsplit(conditionMessage(e), '\n')[[1L]][1L]}",
+                     "i" = "Delete it with {.run cer::cer_clear_cache()} and try again."),
+                   class = "cer_layout_error", call = NULL)
+  })
   cer_table(raw, header, file$title)
 }
 
-# Split a sheet into its header and its rows.
-cer_table <- function(raw, header, what) {
-  is_header <- function(i) {
-    cells <- trimws(as.character(unlist(raw[i, ], use.names = FALSE)))
-    cells <- cells[!is.na(cells) & nzchar(cells)]
-    length(cells) >= 2L && any(grepl(header, cells, ignore.case = TRUE))
+# The cells of a workbook's sheet or of a text file, as text.
+cer_rows <- function(path, sheet = 1L, n = -1L) {
+  if (cer_kind(path) == "xlsx") {
+    return(as.data.frame(suppressMessages(readxl::read_excel(
+      path, sheet = sheet, col_names = FALSE, col_types = "text", .name_repair = "minimal"
+    ))))
   }
-  row <- Find(is_header, seq_len(min(nrow(raw), 20L)))
-  if (is.null(row)) {
-    cli::cli_abort(c(
-      "The layout of {what} has changed, and this version of cer cannot read it.",
-      "i" = "Please report it at {.url https://github.com/charlescoverdale/cer/issues}."
-    ), class = "cer_layout_error", call = NULL)
-  }
-  names <- as.character(unlist(raw[row, ], use.names = FALSE))
-  out <- raw[-seq_len(row), !is.na(names) & nzchar(trimws(names)), drop = FALSE]
-  names(out) <- cer_clean_names(names[!is.na(names) & nzchar(trimws(names))])
-  out[] <- lapply(out, cer_missing)
-  out <- out[rowSums(!is.na(out)) > 0L, , drop = FALSE]
-  rownames(out) <- NULL
-  out
+  utils::read.csv(text = cer_text(path), header = FALSE, colClasses = "character", check.names = FALSE,
+                  na.strings = character(0), blank.lines.skip = TRUE, nrows = n)
 }
 
-# Most of the CER's text files are UTF-8, and some are Windows-1252. Read as
-# UTF-8, those stop at the first unusual letter and the rest is lost.
-cer_read_text <- function(path) {
+# Most of the CER's text files are UTF-8, and some are Windows-1252. Read as UTF-8,
+# those stop at the first unusual letter and the rest is lost.
+cer_text <- function(path) {
   bytes <- readBin(path, what = "raw", n = file.size(path))
   txt <- rawToChar(bytes[bytes != as.raw(0)])
   if (!validUTF8(txt)) txt <- iconv(txt, from = "CP1252", to = "UTF-8", sub = "byte")
@@ -55,10 +47,60 @@ cer_read_text <- function(path) {
   sub("^\ufeff", "", txt)
 }
 
-cer_clean_names <- function(x) {
-  x <- gsub("[^a-z0-9]+", "_", tolower(x))
-  gsub("^_+|_+$", "", x)
+# The number of the header row, or NULL.
+cer_header_row <- function(raw, header) {
+  Find(function(i) {
+    cells <- trimws(as.character(unlist(raw[i, ], use.names = FALSE)))
+    cells <- cells[!is.na(cells) & nzchar(cells)]
+    length(cells) >= 2L && any(grepl(header, cells, ignore.case = TRUE))
+  }, seq_len(min(nrow(raw), 20L)))
 }
+
+# Split a sheet into its header and its rows.
+cer_table <- function(raw, header, what) {
+  row <- cer_header_row(raw, header)
+  if (is.null(row)) cer_changed(what, "The row with the column names could not be found.")
+  title <- trimws(as.character(unlist(raw[row, ], use.names = FALSE)))
+  named <- !is.na(title) & nzchar(title)
+  out <- raw[-seq_len(row), named, drop = FALSE]
+  names(out) <- gsub("^_+|_+$", "", gsub("[^a-z0-9]+", "_", tolower(title[named])))
+  out[] <- lapply(out, cer_missing)
+  out <- out[rowSums(!is.na(out)) > 0L, , drop = FALSE]
+  if (nrow(out) == 0L) cer_changed(what, "It has column names but no rows.")
+  rownames(out) <- NULL
+  out
+}
+
+# A column the package needs. The CER renames columns between years.
+cer_need <- function(df, column, what) {
+  if (!column %in% names(df)) cer_changed(what, paste0("It has no column called \"", column, "\"."))
+  df[[column]]
+}
+
+# Rename columns to one set of names. `spec` is a named vector: the name to use, and
+# a pattern for the names the CER has given it. A column that matches nothing is
+# reported and kept, so that a new one is noticed.
+cer_standard <- function(df, spec, what, required) {
+  used <- character(0)
+  out <- list()
+  for (name in names(spec)) {
+    hit <- setdiff(grep(spec[[name]], names(df), value = TRUE), used)
+    if (length(hit) > 1L) {
+      cer_changed(what, paste0("More than one column could be \"", name, "\": ", toString(hit), "."))
+    }
+    if (length(hit) == 0L && name %in% required) cer_need(df, name, what)
+    out[[name]] <- if (length(hit) == 1L) df[[hit]] else rep(NA_character_, nrow(df))
+    used <- c(used, hit)
+  }
+  extra <- setdiff(names(df), used)
+  extra <- extra[!vapply(df[extra], function(x) all(is.na(x)), NA)]
+  if (length(extra) > 0L) {
+    cli::cli_warn("{what}: {length(extra)} new column{?s}, kept at the end as text: {.field {extra}}.")
+  }
+  cbind(as.data.frame(out), df[extra])
+}
+
+# --- Cells -------------------------------------------------------------------
 
 # The CER writes "missing" in several ways, sometimes with a stray quote mark.
 cer_missing <- function(x) {
@@ -67,63 +109,38 @@ cer_missing <- function(x) {
   x
 }
 
-# Text to numbers. Stops if a cell is neither a number nor missing: a figure
-# that cannot be read should not turn into a gap.
+# Text to numbers, and to dates. A cell that is neither missing nor readable is an
+# error: it should not turn into a gap.
 cer_number <- function(x, column) {
   plain <- gsub("[, ]", "", x)
-  bad <- !is.na(plain) & !grepl("^[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][-+]?[0-9]+)?$", plain)
-  if (any(bad)) {
-    cli::cli_abort(c(
-      "Column {.field {column}} has a value that is not a number: {.val {x[bad][1L]}}.",
-      "i" = "Please report it at {.url https://github.com/charlescoverdale/cer/issues}."
-    ), class = "cer_layout_error", call = NULL)
-  }
+  cer_unreadable(x, !is.na(plain) & !grepl("^[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][-+]?[0-9]+)?$", plain), column, "a number")
   as.numeric(plain)
 }
 
-# Dates are day/month/year, or the year first. An Excel cell gives the number
-# of days since 30 December 1899.
-cer_date <- function(x) {
+# Dates are day/month/year, or the year first. An Excel cell gives the number of days
+# since 30 December 1899.
+cer_date <- function(x, column) {
   out <- as.Date(rep(NA_character_, length(x)))
-  dmy <- !is.na(x) & grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$", x)
-  ymd <- !is.na(x) & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", x)
-  num <- !is.na(x) & grepl("^[0-9]{5}(\\.[0-9]+)?$", x)
+  dmy <- grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$", x)
+  ymd <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}", x)
+  day <- grepl("^[0-9]{5}(\\.[0-9]+)?$", x)
   out[dmy] <- as.Date(x[dmy], format = "%d/%m/%Y")
-  out[ymd] <- as.Date(substr(x[ymd], 1L, 10L))
-  out[num] <- as.Date(floor(as.numeric(x[num])), origin = "1899-12-30")
+  out[ymd] <- as.Date(substr(x[ymd], 1L, 10L), format = "%Y-%m-%d")
+  out[day] <- as.Date(floor(as.numeric(x[day])), origin = "1899-12-30")
+  cer_unreadable(x, !is.na(x) & is.na(out), column, "a date")
   out
 }
 
-# "Mar-23" to 1 March 2023. Month names are matched in English whatever the
-# computer's language.
-cer_month <- function(x) {
-  part <- regmatches(x, regexec("^([A-Za-z]{3})[a-z]*[- ]([0-9]{2}|[0-9]{4})$", x))
-  as.Date(vapply(part, function(p) {
-    m <- if (length(p) == 3L) match(tolower(p[2L]), tolower(month.abb)) else NA
-    if (is.na(m)) return(NA_character_)
-    y <- as.integer(p[3L])
-    sprintf("%04d-%02d-01", if (y < 100L) 2000L + y else y, m)
-  }, ""))
+cer_unreadable <- function(x, bad, column, kind) {
+  if (any(bad)) cer_changed(paste0("column \"", column, "\""), paste0("\"", x[bad][1L], "\" is not ", kind, "."))
 }
 
 # Postcodes are text of four digits. Excel stores some as numbers.
 cer_postcode <- function(x) {
   x <- sub("\\.0+$", "", trimws(as.character(x)))
-  short <- !is.na(x) & grepl("^[0-9]{1,3}$", x)
+  short <- grepl("^[0-9]{1,3}$", x)
   x[short] <- sprintf("%04d", as.integer(x[short]))
   x
-}
-
-# A column the package needs. The CER renames columns between years, so this
-# says plainly when one has gone, instead of carrying on without it.
-cer_need <- function(df, column, what) {
-  if (!column %in% names(df)) {
-    cli::cli_abort(c(
-      "{what} no longer has a {.field {column}} column, so this version of cer cannot read it properly.",
-      "i" = "Please report it at {.url https://github.com/charlescoverdale/cer/issues}."
-    ), class = "cer_layout_error", call = NULL)
-  }
-  df[[column]]
 }
 
 # --- Arguments ---------------------------------------------------------------
@@ -150,43 +167,50 @@ cer_state_code <- function(state) {
   unique(x)
 }
 
-# Rows whose text contains any of `patterns`, ignoring case. The patterns are
-# plain text, so "(sequestration" is safe.
-cer_contains <- function(x, patterns, arg) {
-  if (is.null(patterns)) return(rep(TRUE, length(x)))
-  if (!is.character(patterns) || length(patterns) == 0L || anyNA(patterns) || any(!nzchar(patterns))) {
+# One of `choices`, or the first if the argument was left alone.
+cer_choice <- function(x, choices, arg) {
+  if (identical(x, choices)) return(choices[1L])
+  i <- if (is.character(x) && length(x) == 1L) pmatch(x, choices) else NA
+  if (is.na(i)) cli::cli_abort("{.arg {arg}} must be one of {.val {choices}}, not {.val {x}}.", call = NULL)
+  choices[i]
+}
+
+# Text to look for, or NULL.
+cer_patterns <- function(x, arg) {
+  if (!is.null(x) && (!is.character(x) || length(x) == 0L || anyNA(x) || any(!nzchar(trimws(x))))) {
     cli::cli_abort("{.arg {arg}} must be text to look for, or NULL for everything.", call = NULL)
   }
+  x
+}
+
+# Which of `x` contain any of `patterns`, ignoring case. The patterns are plain text,
+# so "(sequestration" is safe.
+cer_contains <- function(x, patterns) {
+  if (length(patterns) == 0L) return(rep(TRUE, length(x)))
   hit <- lapply(tolower(patterns), function(p) grepl(p, tolower(x), fixed = TRUE))
   Reduce(`|`, hit) & !is.na(x)
 }
 
-# A single financial year, given as the calendar year it ends in or as
-# "2024-25". Returns the year it ends in.
-cer_year <- function(year, first, arg = "year") {
-  ok <- length(year) == 1L && !is.na(year)
-  if (ok && is.character(year) && grepl("^[0-9]{4}[-/][0-9]{2}([0-9]{2})?$", year)) {
-    from <- as.integer(substr(year, 1L, 4L))
-    ok <- (from + 1L) %% 100L == as.integer(substr(year, nchar(year) - 1L, nchar(year)))
-    year <- from + 1L
+# A single financial year, given as the calendar year it ends in or as "2024-25".
+# Returns the year it ends in.
+cer_year <- function(year, first) {
+  y <- NA_real_
+  if (length(year) == 1L && is.numeric(year)) y <- as.numeric(year)
+  if (length(year) == 1L && is.character(year)) {
+    x <- gsub("[/\u2013]", "-", trimws(year))
+    if (grepl("^[0-9]{4}$", x)) y <- as.numeric(x)
+    if (grepl("^[0-9]{4}-([0-9]{2}|[0-9]{4})$", x)) {
+      end <- as.numeric(substr(x, 1L, 4L)) + 1
+      if (end %% 100 == as.numeric(substr(x, nchar(x) - 1L, nchar(x)))) y <- end
+    }
   }
-  y <- if (ok) suppressWarnings(as.numeric(year)) else NA
   if (is.na(y) || y != round(y) || y < first || y > 2100) {
     cli::cli_abort(c(
-      "{.arg {arg}} must be a financial year from {first}, as the year it ends in or as text.",
+      "{.arg year} must be one financial year from {cer_fy(first)}, as the year it ends in or as text.",
       "i" = "For July 2024 to June 2025, use {.val {2025}} or {.val 2024-25}."
     ), call = NULL)
   }
   as.integer(y)
 }
 
-cer_fy <- function(end) sprintf("%d-%02d", end - 1L, end %% 100L)
-
-cer_as_date <- function(x, arg) {
-  if (is.null(x)) return(NULL)
-  d <- tryCatch(as.Date(x), error = function(e) NA)
-  if (length(d) != 1L || is.na(d)) {
-    cli::cli_abort("{.arg {arg}} must be a single date such as {.val 2020-06-30}.", call = NULL)
-  }
-  d
-}
+cer_fy <- function(end) sprintf("%d-%02d", as.integer(end) - 1L, as.integer(end) %% 100L)

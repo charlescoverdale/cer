@@ -2,12 +2,12 @@
 % Please edit documentation in R/accu.R
 \name{cer_accu_projects}
 \alias{cer_accu_projects}
-\title{ACCU Scheme project register}
+\title{Carbon credit projects}
 \source{
 Clean Energy Regulator, ACCU project and contract register,
 \url{https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register}.
-Licensed under CC BY 4.0. The scheme is set up by the \emph{Carbon Credits
-(Carbon Farming Initiative) Act 2011}.
+Licensed under CC BY 4.0. The scheme is set up by the \emph{Carbon Credits (Carbon
+Farming Initiative) Act 2011}.
 }
 \usage{
 cer_accu_projects(
@@ -18,61 +18,52 @@ cer_accu_projects(
 }
 \arguments{
 \item{state}{Australian states to keep, as codes or names (\code{"NSW"},
-\code{c("VIC", "Queensland")}). A project in several states is kept if any of
-them matches. The 44 or so projects listed as "Nation Wide" are only in
-the full register. \code{NULL} keeps everything.}
+\code{c("VIC", "Queensland")}). A project in several states is kept if any of them
+matches. Projects listed as "Nation Wide" are only in the full register. \code{NULL}
+keeps everything.}
 
-\item{method}{Text to look for in the method's title, ignoring case, such as
-\code{"savanna"} or \code{"landfill gas"}. Several are matched as "any of".}
+\item{method}{Text to look for in the title of the method, ignoring case, such as
+\code{"savanna"} or \code{"landfill gas"}. Several are matched as "any of". See
+\code{\link[=cer_accu_methods]{cer_accu_methods()}} for the titles.}
 
-\item{status}{\code{"all"} (the default), \code{"active"}, \code{"completed"} or
-\code{"revoked"}. The register marks revoked projects. This package calls the
-others completed once their crediting period has ended, and active before
-that.}
+\item{status}{\code{"all"} (the default), \code{"active"}, \code{"completed"} or \code{"revoked"}. The
+register marks revoked projects. This package calls the others completed once their
+crediting period has ended, and active before that.}
 }
 \value{
-A \link[=print.cer_tbl]{cer_tbl} with one row per project. The columns are the register's
-own, in lower case with underscores, plus:
+A data frame with one row per project (see \code{\link[=print.cer_tbl]{print.cer_tbl()}}). The columns
+are the register's own, in lower case with underscores, plus:
 \itemize{
 \item \code{method_name}: the method's name without its legal wrapping;
-\item \code{chubb_recommendation}: the number of the recommendation that the
-Independent Review of ACCUs made about the method, if it made one (see
-\code{\link[=cer_method_integrity]{cer_method_integrity()}});
 \item \code{status}: see above;
-\item \code{accus_relinquished}: ACCUs handed back, adding the two columns the
-register gives for Kyoto and non-Kyoto units.
+\item \code{accus_relinquished}: ACCUs handed back, adding the two columns the register
+gives for Kyoto and non-Kyoto units.
 }
 
-Issued ACCUs are in \code{accus_total_units_issued}.
+All ACCUs issued are in \code{accus_total_units_issued}.
 }
 \description{
-Every project in the Clean Energy Regulator's register of the Australian
-Carbon Credit Unit (ACCU) Scheme, with its proponent, method, location,
-crediting period and the ACCUs issued to it in each financial year.
+Every project in the Clean Energy Regulator's register of the Australian Carbon
+Credit Unit (ACCU) Scheme, with its proponent, method, location, crediting period
+and the ACCUs issued to it in each financial year. One ACCU stands for one tonne of
+carbon dioxide equivalent, stored or not emitted.
 }
 \details{
-The Regulator updates the register about once a month and keeps no earlier
-versions. The file is kept for a day and then downloaded again: see
-\code{\link[=cer_clear_cache]{cer_clear_cache()}}.
+The register is replaced at the same address when it is updated, so save a copy
+if you need to repeat your work.
 }
 \examples{
 \donttest{
 op <- options(cer.cache_dir = tempdir())
 try({
-  nt <- cer_accu_projects(state = "NT", method = "savanna")
-  sum(nt$accus_total_units_issued)
+  fires <- cer_accu_projects(state = "NT", method = "savanna")
+  sum(fires$accus_total_units_issued)
 })
 options(op)
 }
 }
 \seealso{
-Other accu:
-\code{\link[=cer_accu_aggregate]{cer_accu_aggregate()}},
-\code{\link[=cer_accu_contracts]{cer_accu_contracts()}},
-\code{\link[=cer_accu_issuances]{cer_accu_issuances()}},
-\code{\link[=cer_accu_methods]{cer_accu_methods()}},
-\code{\link[=cer_accu_relinquishments]{cer_accu_relinquishments()}},
-\code{\link[=cer_method_determination]{cer_method_determination()}},
-\code{\link[=cer_method_integrity]{cer_method_integrity()}}
+Other carbon credits:
+\code{\link[=cer_accu_methods]{cer_accu_methods()}}
 }
-\concept{accu}
+\concept{carbon credits}

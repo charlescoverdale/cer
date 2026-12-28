@@ -6,31 +6,24 @@
 \alias{cer-package}
 \title{cer: data from the Australian Clean Energy Regulator}
 \description{
-Downloads the Regulator's registers and yearly files, and returns data frames
-with numbers as numbers and dates as dates. No account or key is needed.
+Downloads files that the Regulator publishes and returns data frames with
+numbers as numbers and dates as dates. No account or key is needed.
 }
 \details{
 \itemize{
-\item Australian carbon credit units (ACCUs): \code{\link[=cer_accu_projects]{cer_accu_projects()}},
-\code{\link[=cer_accu_issuances]{cer_accu_issuances()}}, \code{\link[=cer_accu_contracts]{cer_accu_contracts()}},
-\code{\link[=cer_accu_relinquishments]{cer_accu_relinquishments()}}, \code{\link[=cer_accu_methods]{cer_accu_methods()}}.
-\item The Safeguard Mechanism: \code{\link[=cer_safeguard_facilities]{cer_safeguard_facilities()}},
-\code{\link[=cer_safeguard_baseline_trajectory]{cer_safeguard_baseline_trajectory()}},
-\code{\link[=cer_safeguard_industry_baselines]{cer_safeguard_industry_baselines()}}, \code{\link[=cer_safeguard_teba_facilities]{cer_safeguard_teba_facilities()}}.
-\item National Greenhouse and Energy Reporting (NGER): \code{\link[=cer_nger_corporate]{cer_nger_corporate()}},
-\code{\link[=cer_nger_electricity]{cer_nger_electricity()}}, \code{\link[=cer_nger_scope]{cer_nger_scope()}}.
-\item The Renewable Energy Target: \code{\link[=cer_lgc_power_stations]{cer_lgc_power_stations()}},
-\code{\link[=cer_sres_installations]{cer_sres_installations()}}.
-\item The Quarterly Carbon Market Report: \code{\link[=cer_qcmr]{cer_qcmr()}}, and
-\code{\link[=cer_reconcile]{cer_reconcile()}} to check your totals against it.
+\item Large emitters under the Safeguard Mechanism: \code{\link[=cer_safeguard_facilities]{cer_safeguard_facilities()}},
+with the Mechanism's own rules in \code{\link[=cer_safeguard_industry_baselines]{cer_safeguard_industry_baselines()}} and
+\code{\link[=cer_safeguard_baseline_trajectory]{cer_safeguard_baseline_trajectory()}}.
+\item Companies and power stations: \code{\link[=cer_nger_corporate]{cer_nger_corporate()}} and
+\code{\link[=cer_nger_electricity]{cer_nger_electricity()}}.
+\item Australian carbon credit units (ACCUs): \code{\link[=cer_accu_projects]{cer_accu_projects()}} and
+\code{\link[=cer_accu_methods]{cer_accu_methods()}}.
+\item Rooftop solar, batteries and water heaters: \code{\link[=cer_sres_installations]{cer_sres_installations()}}.
 }
 
-Every table prints with the address of the file it came from, when it was
-downloaded and its SHA-256 digest. \code{\link[=cer_manifest]{cer_manifest()}} lists the files used in a
-session and \code{\link[=cer_cite]{cer_cite()}} gives a citation for one.
-
-Downloads are kept for a day in the folder that \code{\link[=cer_cache_info]{cer_cache_info()}} shows. The
-options \code{cer.cache_ttl} (in hours) and \code{cer.cache_dir} change that.
+Every table prints with the address of its source and the date it was
+downloaded. Downloads are saved and used again for a day: see
+\code{\link[=cer_clear_cache]{cer_clear_cache()}}.
 
 The data are published at \url{https://cer.gov.au/markets/reports-and-data} under
 a Creative Commons Attribution 4.0 licence. The package is not connected with

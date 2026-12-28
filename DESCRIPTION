@@ -1,22 +1,19 @@
 Package: cer
-Title: Download and Tidy Australian Clean Energy Regulator Data
+Title: Read Data from the Australian Clean Energy Regulator
 Version: 0.2.1.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Downloads data published by the Australian Clean Energy
-    Regulator <https://cer.gov.au/markets/reports-and-data> and returns
-    data frames with numbers and dates converted. Covers the project and
-    contract registers of the Australian Carbon Credit Unit (ACCU)
-    Scheme, the baselines and covered emissions of Safeguard Mechanism
-    facilities, corporate and electricity sector emissions from the
-    National Greenhouse and Energy Reporting (NGER) scheme, accredited
-    renewable power stations, small-scale installations by postcode, and
-    the workbooks behind the Quarterly Carbon Market Report. Also gives
-    the laws behind each ACCU method, the Safeguard Mechanism's default
-    emissions intensities, a check of totals against the Regulator's own,
-    and a record of the files used. The data are licensed under Creative
-    Commons Attribution 4.0 International.
+Description: Reads data that the Australian Clean Energy Regulator publishes at
+    <https://cer.gov.au/markets/reports-and-data> into data frames with the same
+    columns every year. Covers the emissions and baselines of the large
+    industrial facilities under the Safeguard Mechanism, the emissions and
+    energy use of companies and power stations in the National Greenhouse and
+    Energy Reporting scheme, the register of projects that earn Australian
+    carbon credit units and the methods they use, and rooftop solar, batteries
+    and water heaters by postcode. Also gives the default emissions intensities
+    in the Safeguard Mechanism's rules and how they fall over time. The data are
+    licensed under the Creative Commons Attribution 4.0 licence.
 License: MIT + file LICENSE
 URL: https://charlescoverdale.github.io/cer/, https://github.com/charlescoverdale/cer
 BugReports: https://github.com/charlescoverdale/cer/issues
@@ -26,11 +23,11 @@ Imports:
     cli (>= 3.6.0),
     httr2 (>= 1.2.2),
     readxl (>= 1.4.0),
+    rlang (>= 1.1.0),
     stats,
     tools,
     utils
 Suggests:
-    jsonlite,
     knitr,
     rmarkdown,
     testthat (>= 3.2.0),
@@ -40,5 +37,5 @@ VignetteBuilder:
 Config/roxygen2/version: 8.1.0
 Config/testthat/edition: 3
 Encoding: UTF-8
-Language: en-US
+Language: en-GB
 Roxygen: list(markdown = TRUE)

@@ -3,47 +3,49 @@
 \name{cer_safeguard_baseline_trajectory}
 \alias{cer_safeguard_baseline_trajectory}
 \title{How the default Safeguard baseline falls}
+\source{
+\emph{National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule 2015}
+(F2015L01637), compilation of 31 August 2024, sections 10 to 13 and 31 to 34 and Schedule 1,
+\url{https://www.legislation.gov.au/F2015L01637/latest/text}.
+}
 \usage{
 cer_safeguard_baseline_trajectory(industry, from_year = 2023, to_year = 2030)
 }
 \arguments{
-\item{industry}{A product from \code{\link[=cer_safeguard_industry_baselines]{cer_safeguard_industry_baselines()}}, ignoring
-case, or its section number in Schedule 1 as text, such as \code{"7"} for
-aluminium.}
+\item{industry}{A product from \code{\link[=cer_safeguard_industry_baselines]{cer_safeguard_industry_baselines()}}, ignoring case, or its
+section number in Schedule 1 as text, such as \code{"7"} for aluminium.}
 
-\item{from_year, to_year}{The first and last financial year, as the year they
-\strong{start} in: \code{2023} is 2023-24, the first year of the reformed mechanism.}
+\item{from_year, to_year}{The first and last financial year, as the year they \strong{start} in:
+\code{2023} is 2023-24, the first year of the reformed Mechanism.}
 }
 \value{
 A data frame with \code{year} (the year it starts in), \code{financial_year},
-\code{default_emissions_intensity}, \code{decline_factor} (\eqn{ERC_t}{ERC[t]}) and
-\code{baseline}, in tonnes of carbon dioxide equivalent per unit of the product.
+\code{default_emissions_intensity}, \code{decline_factor} (\eqn{ERC_t}{ERC[t]}) and \code{baseline}, in
+tonnes of carbon dioxide equivalent per unit of the product.
 }
 \description{
-The baseline per unit of output for a product, using the default emissions
-intensity and the default rate of decline in the Safeguard Rule:
+The baseline per unit of a product, year by year, using the default emissions intensity
+and the default rate of decline in the Safeguard Rule:
 }
 \details{
 \deqn{b_t = EI \times ERC_t}{b[t] = EI * ERC[t]}
 
-\eqn{EI} is the default (industry average) emissions intensity in Schedule 1.
-\eqn{ERC_t}{ERC[t]} is the default emissions reduction contribution in section 31:
-0.951 in 2023-24, falling by 0.049 a year to 0.657 in 2029-30, and by 0.03285
-a year after that until it reaches zero.
+\eqn{EI} is the default emissions intensity in Schedule 1. \eqn{ERC_t}{ERC[t]} is the
+default emissions reduction contribution in section 31: 0.951 in 2023-24, falling by
+0.049 a year to 0.657 in 2029-30, and by 0.03285 a year after that until it reaches zero.
 }
 \section{Which facilities this describes}{
 
 Few facilities follow this path exactly before 2029-30.
 \itemize{
-\item An existing facility moves from its own emissions intensity to the default
-one over the years to 2029-30 (sections 11 to 13), so its baseline is a mix
-of the two.
-\item A new facility, or an existing one making something new, uses the
-best practice intensity in Schedule 1, which is lower.
-\item A trade-exposed facility can have a slower decline: see
-\code{\link[=cer_safeguard_teba_facilities]{cer_safeguard_teba_facilities()}}.
-\item A baseline that comes to less than 100,000 tonnes is raised to that, unless
-a borrowing adjustment is what brought it down (section 10).
+\item A facility that was already operating can move from its own emissions intensity to
+the default one over the years to 2029-30, so its baseline is a mix of the two
+(sections 11 to 13).
+\item A new facility uses the best practice intensity in Schedule 1 if there is one. So does
+an older one that starts to make something new.
+\item A trade-exposed facility can have a slower decline (section 34).
+\item A baseline that comes to less than 100,000 tonnes is raised to that, unless a borrowing
+adjustment is what brought it down (section 10).
 }
 }
 
@@ -51,15 +53,9 @@ a borrowing adjustment is what brought it down (section 10).
 cer_safeguard_baseline_trajectory("Aluminium")
 cer_safeguard_baseline_trajectory("63", to_year = 2035)
 }
-\references{
-\emph{National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule 2015}
-(F2015L01637), compilation No. 13 of 31 August 2024, sections 31 to 33 and
-Schedule 1. \url{https://www.legislation.gov.au/F2015L01637/latest/text}
-}
 \seealso{
-Other safeguard:
+Other Safeguard Mechanism:
 \code{\link[=cer_safeguard_facilities]{cer_safeguard_facilities()}},
-\code{\link[=cer_safeguard_industry_baselines]{cer_safeguard_industry_baselines()}},
-\code{\link[=cer_safeguard_teba_facilities]{cer_safeguard_teba_facilities()}}
+\code{\link[=cer_safeguard_industry_baselines]{cer_safeguard_industry_baselines()}}
 }
-\concept{safeguard}
+\concept{Safeguard Mechanism}

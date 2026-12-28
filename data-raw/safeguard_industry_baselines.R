@@ -8,7 +8,7 @@
 #
 # Rscript data-raw/safeguard_industry_baselines.R
 
-devtools::load_all(quiet = TRUE)
+source("data-raw/stamp.R")
 
 latest <- "https://www.legislation.gov.au/F2015L01637/latest/text"
 page <- paste(readLines(latest, warn = FALSE), collapse = "\n")
@@ -77,6 +77,6 @@ out$source <- sprintf("Safeguard Mechanism Rule 2015, Schedule 1, section %s (co
                       out$section, compilation)
 stopifnot(!anyDuplicated(out$section), nrow(out) >= 81L)
 utils::write.csv(out, "inst/extdata/safeguard_industry_baselines.csv", row.names = FALSE)
-bundled_stamp("safeguard_industry_baselines.csv", latest,
-              sprintf("Safeguard Mechanism default emissions intensities (Schedule 1, compilation of %s)", compilation))
+stamp("safeguard_industry_baselines.csv", latest,
+      sprintf("Safeguard Mechanism default emissions intensities (Schedule 1, compilation of %s)", compilation))
 message(nrow(out), " of ", nrow(all), " production variables have a default")

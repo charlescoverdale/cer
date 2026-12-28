@@ -4,40 +4,40 @@
 \alias{cer_safeguard_industry_baselines}
 \title{Default emissions intensities in the Safeguard Rule}
 \source{
-\emph{National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule
-2015}, \url{https://www.legislation.gov.au/F2015L01637/latest/text}.
+\emph{National Greenhouse and Energy Reporting (Safeguard Mechanism) Rule 2015},
+\url{https://www.legislation.gov.au/F2015L01637/latest/text}. Based on content from the
+Federal Register of Legislation, licensed under CC BY 4.0. For the latest information
+on Australian Government legislation go to \url{https://www.legislation.gov.au}.
 }
 \usage{
 cer_safeguard_industry_baselines()
 }
 \value{
-A \link[=print.cer_tbl]{cer_tbl} with \code{section} (of Schedule 1, as text),
-\code{production_variable}, \code{default_emissions_intensity}, \code{unit} (in the
-Rule's words) and \code{source}.
+A data frame (see \code{\link[=print.cer_tbl]{print.cer_tbl()}}) with \code{section} (of Schedule 1, as text),
+\code{production_variable}, \code{default_emissions_intensity}, \code{unit} (in the Rule's words,
+except that section 57 on electricity is shortened) and \code{source}.
 }
 \description{
-The default (industry average) emissions intensity of each product in
-Schedule 1 of the Safeguard Rule. The Rule calls products "production
-variables".
+The default emissions intensity of each product in Schedule 1 of the Safeguard Rule:
+how much the industry emits on average for one tonne, or other unit, of what it makes.
+The Rule calls products "production variables".
 }
 \details{
-Eleven production variables are left out, because the Rule does not give one
-number for them. For run-of-mine coal the default depends on the mine's own
-emissions, and petroleum refining has two, depending on the fuel standards
-the refinery meets. The rest, such as renewable diesel and rare earths, have
-no default.
+Eleven production variables are left out, because the Rule does not give one number
+for them. For run-of-mine coal the default depends on the mine's own emissions, and for
+petroleum refining on the fuel standards the refinery meets. The rest, such as renewable
+diesel and rare earths, have no default.
 
-The table comes with the package. It was read from the compilation of the
-Rule named in \code{source}. Later amendments can add products or change values.
+The table comes with the package. It was read from the compilation of the Rule named in
+\code{source}. Later amendments can add products or change values.
 }
 \examples{
 b <- cer_safeguard_industry_baselines()
 b[b$production_variable \%in\% c("Aluminium", "Alumina"), 1:4]
 }
 \seealso{
-Other safeguard:
+Other Safeguard Mechanism:
 \code{\link[=cer_safeguard_baseline_trajectory]{cer_safeguard_baseline_trajectory()}},
-\code{\link[=cer_safeguard_facilities]{cer_safeguard_facilities()}},
-\code{\link[=cer_safeguard_teba_facilities]{cer_safeguard_teba_facilities()}}
+\code{\link[=cer_safeguard_facilities]{cer_safeguard_facilities()}}
 }
-\concept{safeguard}
+\concept{Safeguard Mechanism}
