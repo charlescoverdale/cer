@@ -1,6 +1,6 @@
 # cer
 
-> Download data published by Australia's Clean Energy Regulator: carbon credits (ACCUs), Safeguard Mechanism facilities, renewable power stations and small-scale systems, and company emissions (NGER). Install with `install.packages("cer")`. This page describes the development version on GitHub: results differ from version 0.2.1 on CRAN, which has errors (see NEWS).
+> Reads data that the Australian Clean Energy Regulator publishes at (https://cer.gov.au/markets/reports-and-data) into data frames with the same columns every year. Covers the emissions and baselines of the large industrial facilities under the Safeguard Mechanism, the emissions and energy use of companies and power stations in the National Greenhouse and Energy Reporting scheme, the register of projects that earn Australian carbon credit units and the methods they use, and rooftop solar, batteries and water heaters by postcode. Also gives the default emissions intensities in the Safeguard Mechanism's rules and how they fall over time. The data are licensed under the Creative Commons Attribution 4.0 licence. Install with `install.packages("cer")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/cer/main/llms-full.txt
 
@@ -8,37 +8,19 @@ Version: 0.2.1.9000. License: MIT.
 
 ## Functions
 
-- [`cer_accu_aggregate()`](https://charlescoverdale.github.io/cer/reference/cer_accu_aggregate.html): Split ACCUs by the methods the Independent Review examined
-- [`cer_accu_contracts()`](https://charlescoverdale.github.io/cer/reference/cer_accu_contracts.html): Carbon abatement contract register
-- [`cer_accu_issuances()`](https://charlescoverdale.github.io/cer/reference/cer_accu_issuances.html): ACCUs issued to each project
-- [`cer_accu_methods()`](https://charlescoverdale.github.io/cer/reference/cer_accu_methods.html): Methods of the ACCU Scheme
-- [`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.html): ACCU Scheme project register
-- [`cer_accu_relinquishments()`](https://charlescoverdale.github.io/cer/reference/cer_accu_relinquishments.html): ACCUs handed back by each project
-- [`cer_cache_info()`](https://charlescoverdale.github.io/cer/reference/cer_cache_info.html): Files this package has downloaded
-- [`cer_cite()`](https://charlescoverdale.github.io/cer/reference/cer_cite.html): Cite a table or a file of the Clean Energy Regulator
+- [`cer_accu_methods()`](https://charlescoverdale.github.io/cer/reference/cer_accu_methods.html): Methods of the carbon credit scheme
+- [`cer_accu_projects()`](https://charlescoverdale.github.io/cer/reference/cer_accu_projects.html): Carbon credit projects
 - [`cer_clear_cache()`](https://charlescoverdale.github.io/cer/reference/cer_clear_cache.html): Delete the files this package has downloaded
-- [`cer_deposit_zenodo()`](https://charlescoverdale.github.io/cer/reference/cer_deposit_zenodo.html): Deposit the files used in this session on Zenodo
-- [`cer_legislative_instrument()`](https://charlescoverdale.github.io/cer/reference/cer_legislative_instrument.html): Address of a law on the Federal Register of Legislation
-- [`cer_lgc_power_stations()`](https://charlescoverdale.github.io/cer/reference/cer_lgc_power_stations.html): Accredited renewable power stations
-- [`cer_manifest()`](https://charlescoverdale.github.io/cer/reference/cer_manifest.html): The files used in this session
-- [`cer_manifest_clear()`](https://charlescoverdale.github.io/cer/reference/cer_manifest_clear.html): Forget the files used so far
-- [`cer_manifest_write()`](https://charlescoverdale.github.io/cer/reference/cer_manifest_write.html): Save the session manifest
-- [`cer_method_determination()`](https://charlescoverdale.github.io/cer/reference/cer_method_determination.html): Address of the law behind an ACCU method
-- [`cer_method_integrity()`](https://charlescoverdale.github.io/cer/reference/cer_method_integrity.html): What the Independent Review said about ACCU methods
 - [`cer_nger_corporate()`](https://charlescoverdale.github.io/cer/reference/cer_nger_corporate.html): Emissions and energy use of companies
 - [`cer_nger_electricity()`](https://charlescoverdale.github.io/cer/reference/cer_nger_electricity.html): Emissions and output of power stations
-- [`cer_nger_scope()`](https://charlescoverdale.github.io/cer/reference/cer_nger_scope.html): Choose a scope of emissions
-- [`cer_qcmr()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr.html): Data behind the Quarterly Carbon Market Report
-- [`cer_qcmr_reference()`](https://charlescoverdale.github.io/cer/reference/cer_qcmr_reference.html): Headline totals from the Quarterly Carbon Market Report
-- [`cer_reconcile()`](https://charlescoverdale.github.io/cer/reference/cer_reconcile.html): Compare a total with the Regulator's headline total
 - [`cer_safeguard_baseline_trajectory()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_baseline_trajectory.html): How the default Safeguard baseline falls
-- [`cer_safeguard_facilities()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_facilities.html): Emissions and baselines of Safeguard facilities
+- [`cer_safeguard_facilities()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_facilities.html): Australia's largest emitters and their limits
 - [`cer_safeguard_industry_baselines()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_industry_baselines.html): Default emissions intensities in the Safeguard Rule
-- [`cer_safeguard_teba_facilities()`](https://charlescoverdale.github.io/cer/reference/cer_safeguard_teba_facilities.html): Trade-exposed facilities with a slower decline
-- [`cer_sha256()`](https://charlescoverdale.github.io/cer/reference/cer_sha256.html): SHA-256 digest of a file
-- [`cer_snapshot()`](https://charlescoverdale.github.io/cer/reference/cer_snapshot.html): Label a session with a date
 - [`cer_sres_installations()`](https://charlescoverdale.github.io/cer/reference/cer_sres_installations.html): Rooftop solar, batteries and water heaters by postcode
-- [`cer_to_carbondata()`](https://charlescoverdale.github.io/cer/reference/cer_to_carbondata.html): ACCU projects in the columns of OffsetsDB
+
+## Guides
+
+- [The Safeguard Mechanism before and after July 2023](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html)
 
 ## Documentation
 

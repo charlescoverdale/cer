@@ -1,59 +1,73 @@
+---
+output:
+  github_document:
+    html_preview: false
+    md_extensions: -implicit_figures
+---
+
 <!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
+                      dev.args = list(type = "cairo"))
 options(width = 100)
+library(cer)
+fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+
+# The three traps under the first heading
+all_rows <- cer_nger_electricity("2024-25", totals = TRUE)
+added_up <- sum(all_rows$total_scope_1_emissions_t_co2_e) / 1e6
+once <- sum(all_rows$total_scope_1_emissions_t_co2_e[all_rows$type == "F" & !all_rows$repeated]) / 1e6
+stopifnot(round(once, 1) == 135.8, added_up > 2 * once)  # the CER's Grand Total is 135,821,941 t
+
+latest <- cer_safeguard_facilities("2024-25")
+stopifnot(length(unique(latest$facility_name[!latest$eligible_only])) == 208)  # as the CER says
 ```
 
 # cer
 
+<!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/cer)](https://CRAN.R-project.org/package=cer) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/cer)](https://cran.r-project.org/package=cer) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/cer)](https://CRAN.R-project.org/package=cer) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
 
-An R package for data published by Australia's [Clean Energy Regulator](https://cer.gov.au): carbon credits, the emissions of large industrial facilities, renewable energy, and greenhouse gas reporting.
+Read the Australian Clean Energy Regulator's data on emissions, carbon credits and small renewable systems into R.
 
-## What is the Clean Energy Regulator?
+## Australia names its biggest emitters, one site at a time
 
-The Clean Energy Regulator (CER) is the Australian Government agency that runs the country's main carbon and clean energy schemes:
+Which gas plant released the most greenhouse gas last year? Which power station? Who earned the carbon credits, and for doing what? In Australia the answers are public, with names attached.
 
-* The **Australian Carbon Credit Unit (ACCU) Scheme**. Projects that avoid emissions or store carbon earn one ACCU for each tonne of carbon dioxide equivalent. Almost 200 million had been issued by the end of September 2026.
-* The **Safeguard Mechanism**. Facilities that emit more than 100,000 tonnes a year must keep their net emissions below a baseline, which has fallen each year since a reform in July 2023. In 2024-25 it covered 208 facilities and 132.8 million tonnes.
-* The **Renewable Energy Target**. Large power stations earn large-scale generation certificates (LGCs), and rooftop solar and other small systems earn small-scale technology certificates (STCs). Electricity retailers have to buy and surrender both.
-* The **National Greenhouse and Energy Reporting (NGER) Scheme**. Large companies report their emissions and energy each year.
+They come from the [Clean Energy Regulator](https://cer.gov.au) (CER), which runs the Australian Government's schemes to measure and cut emissions:
 
-The CER publishes data on all four under a Creative Commons licence.
+- **The Safeguard Mechanism** sets a limit, called a baseline, for industrial sites that emit more than 100,000 tonnes a year. Since a reform in July 2023 baselines fall every year
+- **National Greenhouse and Energy Reporting (NGER)** makes large companies report their emissions and energy each year
+- **The Australian Carbon Credit Unit (ACCU) Scheme** gives a project one credit for each tonne of emissions it avoids or stores
+- **The Small-scale Renewable Energy Scheme** supports rooftop solar, batteries and efficient water heaters, and counts them by postcode
 
-## Why does this package exist?
+The files are free, but each has a trap:
 
-There is no API. The data are spread over many pages, as spreadsheets and text files whose addresses, headings and layout change from year to year. Some examples of what that means in practice:
+- **Emissions are listed more than once.** The power station file for 2024-25 also has a total for each company, and lists a station once for each partner in a joint venture. Add up the column and you get `r fmt(added_up, 1)` million tonnes. The right answer is `r fmt(once, 1)`
+- **Some sites are listed but not covered.** The Safeguard file for 2024-25 has `r sum(latest$eligible_only)` rows for sites that the scheme did not cover that year, but that could still earn credits. The CER leaves them out of its own totals
+- **Names and places change.** Each year's file has its own address, its own headings and its own number of title rows
 
-* The company emissions file for 2012-13 has a column headed "Corporate Total Energy Consumed" that holds net energy.
-* The power station file for each year lists the total of every company as if it were a power station, so adding up the column counts emissions twice.
-* The Safeguard file lists facilities the scheme does not cover. The CER leaves them out of its own totals.
-* The list of accredited power stations stops at the end of last year. This year's are in another file.
+`cer` finds the right file, reads it, marks the rows that would mislead you, and gives every year the same columns. If the CER changes a file in a way the package does not know, you get an error or a warning, not a wrong number.
 
-`cer` finds the current file, reads it, checks that it has the layout it should have, and returns the same columns with the same meaning every year. If the CER changes the layout in a way the package does not know, you get an error or a warning, not a wrong number.
+## How is this different from what already exists?
 
-```r
-# Without this package: the landing page links to a year page, which
-# links to the table (the first "2024-25" link is a PDF of insights)
-base  <- "https://cer.gov.au"
-links <- function(url) {
-  rvest::html_attr(rvest::html_elements(rvest::read_html(url), "a"), "href")
-}
-year  <- grep("2024-25-baselines-and-emissions-data",
-              links(paste0(base, "/markets/reports-and-data/safeguard-data")),
-              value = TRUE)[1]
-slug  <- grep("^/document/baselines-and-emissions-table-2024-25",
-              links(paste0(base, year)), value = TRUE)[1]
-path  <- tempfile(fileext = ".xlsx")
-download.file(paste0(base, slug), path, mode = "wb")
-raw   <- readxl::read_excel(path, sheet = 1)
-# ... find the header row, rename columns, turn text into numbers ...
+You can download the files yourself. For the Safeguard Mechanism in one year that looks like this:
 
-# With this package
-library(cer)
-cer_safeguard_facilities(2025)
+```{r, eval = FALSE}
+# Without cer
+# ... open the CER's Safeguard page, find the page for 2024-25, copy the file's address ...
+download.file(address, "safeguard.xlsx", mode = "wb")
+raw <- readxl::read_excel("safeguard.xlsx", skip = 3)
+# ... rename 23 columns, turn "N/A" into missing values and text into numbers,
+# mark the sites that are not covered, start again for a year with other headings ...
+
+# With cer
+sites <- cer_safeguard_facilities("2024-25")
 ```
+
+A search of R-universe, which includes everything on CRAN, finds no other package for the CER's data. [readabs](https://CRAN.R-project.org/package=readabs) reads statistics from the Australian Bureau of Statistics, and [aemo](https://CRAN.R-project.org/package=aemo) reads electricity prices and demand from the market operator.
 
 ## Installation
 
@@ -65,128 +79,210 @@ install.packages("cer")
 devtools::install_github("charlescoverdale/cer")
 ```
 
-This page describes the development version. The version on CRAN (0.2.1) has errors that change results: see [NEWS](https://github.com/charlescoverdale/cer/blob/main/NEWS.md).
+This page describes the development version. **The version on CRAN gives wrong results for several functions**: the [change log](https://charlescoverdale.github.io/cer/news/) lists them.
 
 ## Examples
 
-The largest Safeguard facilities in 2024-25:
+Five questions, from the largest gas plant down to the battery in a garage.
+
+### 1. Who are the biggest emitters?
 
 ```{r}
 library(cer)
 
-s <- cer_safeguard_facilities("2024-25")
-s <- s[order(-s$covered_emissions), ]
-head(as.data.frame(s)[c("facility_name", "covered_emissions", "baseline_emissions_number", "smcs_issued")], 5)
+sites <- cer_safeguard_facilities("2024-25")
+sites <- sites[!sites$eligible_only, ]     # only the sites that the scheme covered
+sites <- sites[order(-sites$covered_emissions), ]
 
-# The CER's total leaves out facilities that are listed only because they can
-# still earn credits
-sum(s$covered_emissions[!s$eligible_only]) / 1e6
+data.frame(site = sites$facility_name, state = sites$state_territory_of_operation,
+           million_tonnes = round(sites$covered_emissions / 1e6, 1))[1:6, ]
 ```
 
-Carbon credits by the kind of project, over the life of the scheme:
+```{r, include = FALSE}
+by_site <- sort(tapply(sites$covered_emissions, sites$facility_name, sum), decreasing = TRUE)
+top20 <- sum(by_site[1:20]) / sum(by_site)
+stopifnot(grepl("Gorgon", sites$facility_name[1]), any(grepl("Qantas", sites$facility_name[1:6])))
+```
+
+The largest is Gorgon, a gas project in Western Australia. An airline is on the list too: Qantas counts as one "national facility". The top 20 made `r fmt(100 * top20)` per cent of the emissions of all `r length(by_site)` sites.
+
+### 2. Do the limits bite?
+
+Every year has the same columns, so you can stack them and count the sites that emitted more than their baseline:
+
+```{r bite, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Bar chart of the number of sites above their Safeguard baseline in each year from 2016-17 to 2024-25"}
+years <- do.call(rbind, lapply(2017:2025, cer_safeguard_facilities))
+over <- years[!years$eligible_only & !is.na(years$baseline_emissions_number) &
+                years$covered_emissions > years$baseline_emissions_number, ]
+sites_over <- tapply(over$facility_name, over$financial_year, function(x) length(unique(x)))
+
+par(mar = c(2.5, 4, 2.5, 0.5), las = 1, bty = "l")
+at <- barplot(sites_over, col = rep(c("#9fb4c7", "#1f4e79"), c(7, 2)), border = NA,
+              ylim = c(0, 180), ylab = "Number of sites", axisnames = FALSE)
+axis(1, at, names(sites_over), tick = FALSE, line = -0.5, cex.axis = 0.9)
+box()
+text(at, sites_over, sites_over, pos = 3)
+title("Sites that emitted more than their baseline", adj = 0, font.main = 1)
+legend("topleft", c("Before the reform", "After"), fill = c("#9fb4c7", "#1f4e79"), border = NA, bty = "n")
+```
+
+```{r, include = FALSE}
+stopifnot(length(sites_over) == 9, max(sites_over[1:7]) < 40, min(sites_over[8:9]) > 140)
+last <- years[years$financial_year == "2024-25", ]
+units <- sum(last$accus_surrendered, last$accus_deemed_surrendered, last$smcs_surrendered, na.rm = TRUE)
+stopifnot(round(units / 1e6, 1) == 13.4)  # as the CER says
+```
+
+They do now. Before the reform at most `r max(sites_over[1:7])` sites a year were over. In 2024-25 it was `r sites_over[["2024-25"]]`. (Before the reform, sites that were held to a baseline over several years together had none for a single year, and are not counted.) Being over has a price: a site can hand in credits to cover the difference, and `r fmt(units / 1e6, 1)` million were handed in for 2024-25. The [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html) goes further into what changed and what can be compared.
+
+### 3. Where do the credits come from?
 
 ```{r}
-p <- cer_accu_projects()
-by_type <- aggregate(accus_total_units_issued ~ method_type, p, sum)
-by_type[order(-by_type$accus_total_units_issued), ]
+projects <- cer_accu_projects()
+
+credits <- aggregate(accus_total_units_issued ~ method_type, projects, sum)
+credits$share_pct <- round(100 * proportions(credits$accus_total_units_issued), 1)
+credits[order(-credits$share_pct), ][1:5, ]
 ```
 
-Rooftop solar systems installed in three postcodes since 2011:
+```{r, include = FALSE}
+top <- credits$method_type[which.max(credits$share_pct)]
+stopifnot(top == "Vegetation", max(credits$share_pct) > 50)
+regrowth <- grepl("Human-Induced Regeneration", projects$method)
+regrowth_pct <- 100 * sum(projects$accus_total_units_issued[regrowth]) / sum(projects$accus_total_units_issued)
+stopifnot(regrowth_pct > 30)
+```
+
+More than half of all the credits issued since the scheme began went to vegetation projects. `r fmt(regrowth_pct)` per cent went to one kind, "human-induced regeneration" of native forest. How much forest those projects really brought back is disputed: see the two studies in *Communications Earth & Environment* under [Academic references](#academic-references).
+
+### 4. How dirty is each kind of power?
 
 ```{r}
-solar <- cer_sres_installations("solar_pv", postcode = c("2000", "3029", "4350"))
-aggregate(installations ~ postcode, solar, sum)
+stations <- cer_nger_electricity("2024-25")
+stations <- stations[!stations$repeated, ]  # listed again for a second partner
+
+fuel <- aggregate(cbind(mwh = electricity_production_mwh, tonnes = total_scope_1_emissions_t_co2_e) ~ primary_fuel,
+                  stations, sum)
+fuel$tonnes_per_mwh <- round(fuel$tonnes / fuel$mwh, 2)
+fuel[order(-fuel$mwh), ][1:6, ]
 ```
 
-A figure from the CER's Quarterly Carbon Market Report, as numbers:
-
-```{r}
-x <- cer_qcmr("2026q3", "Figure 1.1")
-tail(as.data.frame(x)[c("year", "quarter", "vegetation", "waste", "total")], 4)
+```{r, include = FALSE}
+coal <- fuel$primary_fuel %in% c("Black Coal", "Brown Coal")
+coal_power <- 100 * sum(fuel$mwh[coal]) / sum(fuel$mwh)
+coal_tonnes <- 100 * sum(fuel$tonnes[coal]) / sum(fuel$tonnes)
+stopifnot(coal_tonnes > coal_power, sum(fuel$tonnes) == 135821941)  # the CER's Grand Total
 ```
 
-How to cite a table, with the day it was downloaded and a digest of the file:
+Coal made `r fmt(coal_power)` per cent of the electricity that these companies reported, and `r fmt(coal_tonnes)` per cent of the emissions. `primary_fuel` is only a station's main source, and the emissions are everything the station released, so wind and solar are not quite zero.
 
-```{r}
-cat(cer_cite(p))
+### 5. How fast are batteries spreading?
+
+```{r batteries, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Bar chart of batteries installed each month under the Small-scale Renewable Energy Scheme since July 2025"}
+batteries <- cer_sres_installations("battery")
+month <- tapply(batteries$installations, format(batteries$month, "%Y-%m"), sum)
+month <- month[month > 0]
+
+par(mar = c(2.5, 4, 2.5, 0.5), las = 1, bty = "l")
+at <- barplot(month / 1000, col = "#4f7942", border = NA, axisnames = FALSE,
+              ylim = c(0, 1.15 * max(month) / 1000), ylab = "Thousand a month")
+box()
+show <- substr(names(month), 6, 7) %in% c("01", "04", "07", "10")
+axis(1, at[show], format(as.Date(paste0(names(month)[show], "-01")), "%b %Y"), tick = FALSE, line = -0.5)
+title("Batteries installed under the scheme, by month of installation", adj = 0, font.main = 1)
 ```
+
+```{r, include = FALSE}
+stopifnot(names(month)[1] == "2025-07", names(which.max(month)) == "2026-04")
+postcode <- tapply(batteries$installations, batteries$postcode, sum)
+```
+
+Batteries joined the scheme in July 2025. By the latest file, `r fmt(sum(month))` had been installed, `r fmt(max(postcode))` of them in postcode `r names(which.max(postcode))` alone. April 2026 was the busiest month, just before the [support for each kilowatt hour](https://cer.gov.au/schemes/renewable-energy-target/small-scale-renewable-energy-scheme/small-scale-renewable-energy-systems/solar-batteries) of capacity fell in May. The last few months will rise: an installation has a year to claim its certificates, and is counted when it does.
 
 ## Functions
 
-### Data
-
-| Function | What it gives | From |
+| Source | What it covers | From |
 |---|---|---|
-| `cer_accu_projects()` | Every ACCU project: proponent, state, method, crediting period, ACCUs issued by year | 2012 |
-| `cer_accu_issuances()` | The same, for projects whose crediting period starts between two dates | 2012 |
-| `cer_accu_relinquishments()` | Projects that have given ACCUs back | 2012 |
-| `cer_accu_contracts()` | Contracts to sell ACCUs to the government, by auction | 2015 |
-| `cer_safeguard_facilities()` | Emissions, baseline, credits and net position of each Safeguard facility | 2016-17 |
-| `cer_nger_corporate()` | Scope 1 and 2 emissions and energy of large companies | 2008-09 |
-| `cer_nger_electricity()` | Emissions and output of each power station | 2012-13 |
-| `cer_lgc_power_stations()` | Power stations accredited for the Renewable Energy Target: state, fuel, capacity | 2001 |
-| `cer_sres_installations()` | Solar panels, solar water heaters, heat pumps, batteries, wind and hydro by postcode and month | 2001 |
-| `cer_qcmr()` | Any figure in the Quarterly Carbon Market Report's workbook | 2023 Q4 |
+| [ACCU project register](https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register) | Every carbon credit project | 2012 |
+| [Safeguard data](https://cer.gov.au/markets/reports-and-data/safeguard-data) | Large industrial sites | 2016-17 |
+| [NGER data](https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication) | Large companies | 2008-09 |
+| | Power stations | 2012-13 |
+| [Small-scale installation data](https://cer.gov.au/markets/reports-and-data/small-scale-installation-postcode-data) | Solar panels, batteries, hot water, small wind and hydro, by postcode | 2001 |
 
-### Tables that come with the package
+### Carbon credits
 
-Each is built from its source by a script in `data-raw/`.
-
-| Function | What it gives |
+| Function | Description |
 |---|---|
-| `cer_accu_methods()` | All `r nrow(cer_accu_methods())` ACCU methods, with their dates and the law behind each |
-| `cer_method_integrity()` | What the 2022 Independent Review found on the four methods it looked at |
-| `cer_safeguard_industry_baselines()` | The default emissions intensity of `r nrow(cer_safeguard_industry_baselines())` products in the Safeguard Rule |
-| `cer_safeguard_baseline_trajectory()` | How a product's default baseline falls year by year |
-| `cer_safeguard_teba_facilities()` | Trade-exposed facilities whose baseline falls more slowly |
-| `cer_qcmr_reference()` | Quarterly headline totals from the Quarterly Carbon Market Report |
+| `cer_accu_projects()` | The project register: who, where, by what method, and credits issued each year |
+| `cer_accu_methods()` | All `r nrow(cer_accu_methods())` methods a project could use, with the dates and law of each |
 
-### Working with the data
+### Safeguard Mechanism
 
-| Function | What it does |
+| Function | Description |
 |---|---|
-| `cer_reconcile()` | Compares your total with the CER's own |
-| `cer_accu_aggregate()` | Splits ACCUs by the methods the Independent Review examined |
-| `cer_nger_scope()` | Picks out scope 1, scope 2 or both from an NGER table |
-| `cer_to_carbondata()` | Gives ACCU projects the columns of `carbondata`'s registry tables |
-| `cer_method_determination()`, `cer_legislative_instrument()` | Address of the law behind a method, or of any instrument |
-| `cer_cite()` | A citation for a table, as text, BibTeX or APA |
-| `cer_manifest()`, `cer_manifest_write()`, `cer_manifest_clear()` | A list of the files read this session, with a digest of each |
-| `cer_snapshot()` | A date to label the session's files with |
-| `cer_deposit_zenodo()` | Puts the files read this session in a Zenodo draft, so others can repeat the work |
-| `cer_sha256()` | The SHA-256 digest of a file |
-| `cer_cache_info()`, `cer_clear_cache()` | Looks at or clears the downloaded files |
+| `cer_safeguard_facilities()` | Emissions, baseline and credits of each site |
+| `cer_safeguard_industry_baselines()` | The default emissions per unit of `r nrow(cer_safeguard_industry_baselines())` products, from the Safeguard Rule |
+| `cer_safeguard_baseline_trajectory()` | How a product's default falls year by year |
 
-Downloads are kept in a cache folder for a day, then fetched again. Change that with `options(cer.cache_ttl = )`, in seconds.
+### Companies and power stations
 
-## Guides
+| Function | Description |
+|---|---|
+| `cer_nger_corporate()` | Emissions and energy of each large company |
+| `cer_nger_electricity()` | Emissions, output and fuel of each power station |
 
-* [ACCUs and the Independent Review](https://charlescoverdale.github.io/cer/articles/offsets-integrity-primer.html)
-* [The Safeguard Mechanism before and after July 2023](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html)
-* [Scope 1 and scope 2 in NGER data](https://charlescoverdale.github.io/cer/articles/nger-scope-reconciliation.html)
-* [Renewable energy certificates and the shortfall charge](https://charlescoverdale.github.io/cer/articles/ret-compliance-primer.html)
-* [How the numbers are worked out and checked](https://charlescoverdale.github.io/cer/articles/methodology.html)
+### Small renewable systems
 
-## Data source and licence
+| Function | Description |
+|---|---|
+| `cer_sres_installations()` | Installations or capacity by postcode and month, for six technologies |
 
-The data come from <https://cer.gov.au/markets/reports-and-data> and are under a [Creative Commons Attribution 4.0 licence](https://cer.gov.au/about-us/our-policies/copyright). The CER asks for one of two attributions:
+### Saved files
 
-- If you use the data as supplied: *Licensed from the Clean Energy Regulator, Commonwealth of Australia under a Creative Commons Attribution 4.0 licence.*
-- If you change them or derive something from them: *Based on Clean Energy Regulator material licensed under a Creative Commons Attribution 4.0 licence.*
+| Function | Description |
+|---|---|
+| `cer_clear_cache()` | Delete the files the package has saved |
 
-The package renames columns and turns text into numbers and dates, so the second usually applies. The package itself is not connected with the CER.
+### Good to know
+
+- **Saved files.** Downloads are kept in `tools::R_user_dir("cer", "cache")` and used for a day. `options(cer.cache_ttl = 168)` keeps them for a week (it is in hours), and `options(cer.cache_dir = "path")` saves elsewhere
+- **When the CER's site is down,** you get the saved copy and a warning with its date
+- **Financial years** run from July to June. `2025`, `"2024-25"` and `"2024/25"` all mean the year that ended in June 2025. Only `cer_safeguard_baseline_trajectory()` counts by the year they start in
+- **New data** come out by the end of February for companies and power stations, and by the middle of April for the Safeguard Mechanism. The project register and the counts of small systems are updated through the year
+- **Old data change too.** The CER corrects past years, so the same call can give slightly different totals later
+- **Tonnes** are of carbon dioxide or its equivalent in other gases
+- **Scope 1** is what a site releases itself. **Scope 2** comes from the electricity it buys, so one company's scope 2 is a power station's scope 1. Don't add them up across companies
+- **NGER is not the whole country.** Farming, forestry, private cars and homes are not in it
+- **Company data stop at a threshold:** 125,000 tonnes in 2008-09, 87,500 in 2009-10 and 50,000 since. Fewer companies in the early years does not mean fewer emissions
+- **Tables that come with the package,** from the Safeguard Rule and the Federal Register of Legislation, were built on `r trimws(format(as.Date(cer:::bundled_read("sources.csv")$built[1]), "%e %B %Y"))`. For legal purposes read the law itself
+
+## Academic references
+
+- Best, R., Burke, P. J. and Nishitateno, S. (2019). Evaluating the effectiveness of Australia's Small-scale Renewable Energy Scheme for rooftop solar. *Energy Economics*, 84, 104475. [doi:10.1016/j.eneco.2019.104475](https://doi.org/10.1016/j.eneco.2019.104475). Uses postcode data to measure how much the subsidy raised the number of solar panels.
+- Brain, T. L., Harris, S. J. and Kelly, B. F. J. (2026). Cap-and-trade frameworks for reducing fossil fuel emissions: insight from Australia's safeguard mechanism and its impact on the coal sector. *Climate Policy*. [doi:10.1080/14693062.2026.2683087](https://doi.org/10.1080/14693062.2026.2683087). Works out how baselines will move for each coal mine, and finds the incentive to cut emissions too weak.
+- Macintosh, A., Butler, D., Larraondo, P., Evans, M. C., Ansell, D., Waschka, M., Fensham, R., Eldridge, D., Lindenmayer, D., Gibbons, P. and Summerfield, P. (2024). Australian human-induced native forest regeneration carbon offset projects have limited impact on changes in woody vegetation cover and carbon removals. *Communications Earth & Environment*, 5, 149. [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x). Compares 182 projects with the land next to them, and finds little sign that the projects caused the regrowth.
+- Moore, T., O'Reilly-Nugent, A., Clarke, K. and Waters, C. (2025). National-scale datasets underestimate vegetation recovery in Australian human-induced native forest regeneration carbon sequestration projects. *Communications Earth & Environment*, 6, 802. [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z). Argues the other side: that national maps of tree cover miss part of the regrowth.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it adds |
 |---|---|
-| [`carbondata`](https://github.com/charlescoverdale/carbondata) | Carbon markets elsewhere: the EU, UK, RGGI and California schemes, and voluntary registries |
-| [`aemo`](https://github.com/charlescoverdale/aemo) | Australian Energy Market Operator: electricity prices, demand and dispatch |
-| [`ato`](https://github.com/charlescoverdale/ato) | Australian Taxation Office statistics |
-| [`climatekit`](https://github.com/charlescoverdale/climatekit) | Climate indices from daily weather data |
-| [`readabs`](https://github.com/mattcowgill/readabs) | Australian Bureau of Statistics |
-| [`readrba`](https://github.com/mattcowgill/readrba) | Reserve Bank of Australia |
+| [aemo](https://github.com/charlescoverdale/aemo) | Electricity prices, demand and generation from the Australian Energy Market Operator |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon markets elsewhere, and voluntary carbon credits |
+| [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices from daily weather data |
+| [readabs](https://CRAN.R-project.org/package=readabs) | Statistics from the Australian Bureau of Statistics |
+| [ozmaps](https://CRAN.R-project.org/package=ozmaps) | Maps of Australia and its states |
 
-## Issues
+## Licence
 
-Please report bugs or requests at <https://github.com/charlescoverdale/cer/issues>.
+The package is under the MIT licence and is not connected with the CER. The CER publishes its data under a [Creative Commons Attribution 4.0 licence](https://cer.gov.au/about-us/our-policies/copyright). The package renames columns and turns text into numbers, so the attribution to use is:
+
+> Based on Clean Energy Regulator material licensed under a Creative Commons Attribution 4.0 licence.
+
+The tables of methods and of default emissions come from Australian law, also under a [Creative Commons Attribution 4.0 licence](https://www.legislation.gov.au/terms-of-use). Based on content from the Federal Register of Legislation at `r trimws(format(as.Date(cer:::bundled_read("sources.csv")$built[1]), "%e %B %Y"))`. For the latest information on Australian Government legislation please go to <https://www.legislation.gov.au>.
+
+Please report problems at [GitHub Issues](https://github.com/charlescoverdale/cer/issues).
+
+## Keywords
+
+Australia, Clean Energy Regulator, greenhouse gas emissions, Safeguard Mechanism, NGER, carbon credits, ACCU, power stations, rooftop solar, home batteries, postcodes

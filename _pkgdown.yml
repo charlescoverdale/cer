@@ -9,70 +9,37 @@ navbar:
     right: [search, github]
 
 articles:
-  - title: "Guides"
+  - title: "Guide"
     navbar: ~
     contents:
-      - offsets-integrity-primer
       - safeguard-reform
-      - nger-scope-reconciliation
-      - ret-compliance-primer
-      - methodology
 
 reference:
   - title: "Carbon credits"
     contents:
       - cer_accu_projects
-      - cer_accu_issuances
-      - cer_accu_relinquishments
-      - cer_accu_contracts
       - cer_accu_methods
-      - cer_accu_aggregate
-      - cer_method_integrity
-      - cer_method_determination
-      - cer_to_carbondata
 
   - title: "Safeguard Mechanism"
     contents:
       - cer_safeguard_facilities
       - cer_safeguard_industry_baselines
       - cer_safeguard_baseline_trajectory
-      - cer_safeguard_teba_facilities
 
-  - title: "Company and power station emissions"
+  - title: "Companies and power stations"
     contents:
       - cer_nger_corporate
       - cer_nger_electricity
-      - cer_nger_scope
 
-  - title: "Renewable energy"
+  - title: "Small renewable systems"
     contents:
-      - cer_lgc_power_stations
       - cer_sres_installations
 
-  - title: "Quarterly Carbon Market Report"
+  - title: "Saved files"
     contents:
-      - cer_qcmr
-      - cer_qcmr_reference
-      - cer_reconcile
-
-  - title: "Sources and records"
-    contents:
-      - cer_cite
-      - cer_manifest
-      - cer_manifest_write
-      - cer_manifest_clear
-      - cer_snapshot
-      - cer_sha256
-      - cer_deposit_zenodo
-      - cer_legislative_instrument
-
-  - title: "Downloaded files"
-    contents:
-      - cer_cache_info
       - cer_clear_cache
 
   - title: "Package"
     contents:
       - cer-package
-      - cer-defunct
       - print.cer_tbl

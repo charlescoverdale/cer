@@ -1,93 +1,111 @@
 # cer (development version)
 
-Every function was checked against the files on the Clean Energy Regulator's
-(CER's) website, and most of them have been rewritten. **Results change.** If
-you have used cer 0.2.1 or earlier, please run your code again.
+## Cut to nine functions
+
+The package had 33 functions. It now does one thing: it reads the Clean Energy
+Regulator's (CER's) data on carbon credits, large emitters, power stations and
+small renewable systems. Fewer functions can be checked more thoroughly.
+
+| Removed | Use instead |
+|---|---|
+| `cer_accu_issuances()`, `cer_accu_relinquishments()`, `cer_accu_aggregate()` | `cer_accu_projects()`, which has the columns to filter and add up |
+| `cer_accu_contracts()` | The contract table on the CER's [register page](https://cer.gov.au/markets/reports-and-data/accu-project-and-contract-register) |
+| `cer_method_determination()`, `cer_legislative_instrument()` | `cer_accu_methods()`, which gives each method's instrument and address |
+| `cer_method_integrity()` | The report of the Independent Review of ACCUs |
+| `cer_safeguard_teba_facilities()` | The columns `teba_declared` and `erc` of `cer_safeguard_facilities()` |
+| `cer_nger_scope()`, `cer_nger_climate_active()` | The scope 1 and scope 2 columns of `cer_nger_corporate()` |
+| `cer_lgc_power_stations()` | The CER's [data on large-scale renewables](https://cer.gov.au/markets/reports-and-data/large-scale-renewable-energy-data) |
+| `cer_qcmr()`, `cer_qcmr_reference()`, `cer_reconcile()` | The data workbook of each [Quarterly Carbon Market Report](https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports) |
+| `cer_international_comparator()`, `cer_to_carbondata()` | The carbondata package |
+| `cer_cite()`, `cer_snapshot()`, `cer_sha256()`, `cer_deposit_zenodo()`, `cer_manifest()`, `cer_manifest_write()`, `cer_manifest_clear()` | Printing a table shows its source and the time it was downloaded |
+| `cer_cache_info()` | `tools::R_user_dir("cer", "cache")` is the folder |
+
+It no longer needs digest, jsonlite or openssl. It now needs rlang, which the
+error messages used before without saying so.
+
+## If you used a removed function
+
+These faults are in version 0.2.1:
+
+* `cer_method_determination()` linked 18 of 19 methods to unrelated laws, such as
+  a food standard. The instrument numbers in `cer_accu_methods()` were each opened
+  on the Federal Register of Legislation and match its titles.
+* `cer_accu_relinquishments()` returned all 3,144 projects, not the 21 that had
+  given credits back. The dates in `cer_accu_issuances()`, the auction in
+  `cer_accu_contracts()` and the technology in `cer_lgc_power_stations()` did
+  nothing either.
+* `cer_lgc_power_stations()` left out every station accredited in the current year.
+* `cer_method_integrity()` sorted methods into tiers and attributed some of that to
+  the Independent Review. The tiers were this package's own opinion.
+* `cer_to_carbondata()` counted credits given back to the CER as credits retired.
+* `cer_reconcile()` counted a misspelt column as zero.
+* `cer_international_comparator()` returned prices that had been typed in, with no
+  date or exact source.
+* `cer_nger_scope()` failed on its default setting for almost every year.
+* `cer_deposit_zenodo()` uploaded a list of the files and not the files.
+
+**References.** Four papers and reports named in the help pages and guides could not
+be traced: "The emperor's new clothes: assessing the integrity of ACCUs", "Response
+to the Chubb Review", "Carbon Market Indicators: methodology and data dictionary", and
+an issues paper for the 2026 ACCU review. `citation("cer")` included the first. If
+you copied one, please take it out.
 
 ## Results that were wrong
 
-* `cer_sres_installations()` returned rooftop solar for all of Australia,
-  whatever `technology` and `postcode` you asked for. Each technology now comes
-  from its own sheet. Wind and hydro are new. The table is in long form, with a
-  row for each postcode and month, and battery capacity is in kilowatt hours.
-* Filters that did nothing now work: `state` and `status` in
-  `cer_accu_projects()`, `from` and `to` in `cer_accu_issuances()`, `auction` in
-  `cer_accu_contracts()`, and `technology` in `cer_lgc_power_stations()`.
-  `cer_accu_relinquishments()` returned every project, not only the 21 that
-  have given ACCUs back. `cer_accu_projects()` now gives all projects by
-  default, which is what it did before in practice.
-* `cer_nger_electricity()` returned company totals among the power stations, so
-  a sum counted everything at least twice. They are left out, unless
-  `totals = TRUE`. In four years the first power station was taken for the
-  heading and lost.
-* `cer_lgc_power_stations()` left out every station accredited this year.
-* `cer_safeguard_facilities()` includes facilities that the scheme does not
-  cover, which the CER leaves out of its own totals. A new column,
-  `eligible_only`, marks them. Every year now has the same columns, and
-  baselines are numbers, not text.
-* `cer_safeguard_industry_baselines()` had no row for 12 products in the
-  Safeguard Rule, electricity generation and rail freight among them. It now has
-  every product with a default: 93.
-* `cer_nger_corporate()` gave net energy for 2012-13 as total energy, as the
-  CER's own heading does. 2015-16, which failed, now loads.
-* `cer_nger_scope()` failed on its default setting for almost every year. It
-  now adds scope 1 and scope 2, and market-based scope 2 is new.
-* `cer_accu_methods()` listed ten closed methods as active, with wrong dates. It
-  is now built from the Federal Register of Legislation, and has every method
-  made for the scheme.
-* `cer_method_determination()` linked 18 of 19 methods to unrelated laws, such
-  as a food standard. Each now links to its own.
-* `cer_to_carbondata()` used column names that no source has, and counted ACCUs
-  given back as credits retired. It now returns the columns of OffsetsDB, which
-  `carbondata` reads, and `retired` is missing because the register does not
-  give it.
-* `cer_reconcile()` counted a misspelt column as zero. `cer_qcmr_reference()`
-  gave the wrong figure numbers as its source, and said that the count of
-  projects includes revoked ones. The CER leaves them out.
-* `cer_deposit_zenodo()` uploaded a list of the files and not the files. It now
-  sends both, as a private draft, and needs to know who is making the deposit.
-  It follows Zenodo's documentation but has not been tried on the live service.
+**Please run your code again if you used one of these.**
 
-## Opinions and references that are gone
+* `cer_sres_installations()` returned rooftop solar for all of Australia, whatever
+  `technology` and `postcode` you asked for. Each technology now comes from its own
+  sheet, and wind and hydro are new. The table has a row for each postcode and month,
+  and battery capacity is in kilowatt hours.
+* `cer_accu_projects()` ignored `state` and `status`. For New South Wales it gave all
+  3,144 projects, and now gives the 946 that are there. `status` is now `"all"` by
+  default, which is what you got before in practice.
+* `cer_nger_electricity()` returned company totals among the power stations. They are
+  left out, unless `totals = TRUE`. It also has a station once for each partner in a
+  joint venture, with the same figures each time. The new column `repeated` marks the
+  second one. Emissions in 2024-25 added up to 279.0 million tonnes, and are
+  135.8 million with `!repeated`, which is the CER's own total. In four years the
+  first power station was taken for the heading and lost.
+* `cer_safeguard_facilities()` includes facilities that the scheme does not cover,
+  which the CER leaves out of its own totals. A new column, `eligible_only`, marks
+  them. Every year now has the same columns, and baselines are numbers, not text.
+* `cer_safeguard_industry_baselines()` had no row for 12 products in the Safeguard
+  Rule, electricity generation and rail freight among them. It now has every product
+  with a single default: 93.
+* `cer_nger_corporate()` gave net energy for 2012-13 as total energy, as the CER's own
+  heading does. 2015-16, which failed, now loads.
+* `cer_accu_methods()` listed ten closed methods as active, with wrong dates. It is
+  now built from the Federal Register of Legislation, and has every method made for
+  the scheme.
+* The `chubb_flag` column of `cer_accu_projects()` is gone. It came from the tiers
+  described above.
 
-* `cer_method_integrity()` sorted methods into tiers and attributed some of that
-  to the Independent Review of ACCUs. The tiers were this package's own opinion.
-  The function now gives the Review's finding on each of the four methods it
-  looked at, with the page of the report. The `chubb_flag` column of
-  `cer_accu_projects()` is replaced by `chubb_recommendation`.
-* Every reference was looked up. Four papers and reports could not be traced:
-  "The emperor's new clothes: assessing the integrity of ACCUs", "Response to the
-  Chubb Review", "Carbon Market Indicators: methodology and data dictionary", and
-  an issues paper for the 2026 ACCU review. `citation("cer")` included the first;
-  if you copied it, please take it out. References that had nothing to do with
-  the functions citing them have been removed too.
-* `cer_international_comparator()` is gone. Its prices had been typed in, with no
-  date or exact source. Use the `carbondata` package.
-  `cer_nger_climate_active()` is gone too: it changed nothing in any table.
+## When something goes wrong
+
+* A wrong argument stops at once, and the message says what is allowed. A `facility`,
+  `postcode` or `method` that matches nothing gives an empty table with the usual
+  columns, and says so.
+* When the CER's website is down, the copy you downloaded last is used, with a warning
+  that gives its date. Without a copy, the error says what could not be downloaded and
+  from where. It used to say that the dataset did not exist.
+* A web page, a PDF, an empty reply or half a file is never saved as data.
+* A change in the layout of a file is an error or a warning. It used to give a table
+  with a column missing, or a filter that did nothing. Dates that cannot be read are
+  an error too.
 
 ## Other changes
 
-* Downloads are fetched again after a day. Before, they were kept for ever, so
-  registers that the CER updates each month never changed. The printed date is
-  the day the file was downloaded, not the day you asked for it. Set
-  `options(cer.cache_ttl = )`, in seconds, to change this.
-* When the CER's website does not answer, the error says so. It used to say that
-  the dataset did not exist.
-* A change in the layout of a file is an error or a warning. It used to give a
-  table with a column missing, or a filter that did nothing.
+* Downloads are fetched again after a day. Before, they were kept for ever, so tables
+  that the CER updates never changed. Set `options(cer.cache_ttl = )`, in hours, to
+  change this.
 * `cer_clear_cache()` deletes only files that cer downloaded. If you had pointed
   `options(cer.cache_dir = )` at a folder with your own work in it, it deleted
   everything there, including subfolders.
-* `cer_manifest("yaml")` works, and the manifest records the title of each file.
-* `cer_qcmr()` takes a figure's number and returns it as a table of numbers. The
-  CER has published these workbooks since the December quarter of 2023. For 2022
-  the function tried to read a PDF.
-* `year` defaults to the newest year published in `cer_safeguard_facilities()`,
-  `cer_nger_corporate()` and `cer_nger_electricity()`.
-* The guides are rewritten and show real results. The one on renewable energy
-  certificates gave the wrong charge for small-scale certificates (AUD 40; it is
-  AUD 65), and charged for a shortfall that can be carried forward.
-* The package needs httr2 1.2.2 or later, and no longer needs digest or openssl.
+* `year` defaults to the newest year published, and can be written `"2024-25"`.
+* The guide to the Safeguard Mechanism is rewritten and shows real results. The other
+  guides are gone.
+* The package needs httr2 1.2.2 or later.
 
 # cer 0.2.1
 

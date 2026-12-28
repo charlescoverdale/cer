@@ -12,12 +12,13 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 options(width = 90)
+fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 ```
 
-The Safeguard Mechanism sets a baseline for the net emissions of Australia's
-largest industrial facilities. It began on 1 July 2016 and was reformed on
-1 July 2023. Since then baselines fall every year, and a facility that stays
-below its baseline can earn Safeguard Mechanism Credits (SMCs). This guide shows
+The Safeguard Mechanism limits the net emissions of Australia's largest
+industrial facilities. Each has a limit, called a baseline. The scheme began on
+1 July 2016 and was reformed on 1 July 2023. Since then baselines fall every year,
+and a facility that stays below its baseline can earn credits. This guide shows
 what can be compared across the reform and what cannot.
 
 ## Nine years in one table
@@ -30,38 +31,43 @@ years <- do.call(rbind, lapply(2017:2025, cer_safeguard_facilities))
 table(years$financial_year, years$regime)
 ```
 
-## Total emissions
+## Emissions can be compared, with care
 
-From 2023-24 the CER's file also lists facilities that the mechanism does not
-cover that year but that can still earn credits. Leave them out to match the
-CER's own totals:
+From 2023-24 the file also lists facilities that the scheme does not cover that
+year but that can still earn credits. Leave them out to match the Regulator's own
+totals:
 
 ```{r}
 covered <- years[!years$eligible_only, ]
 total <- aggregate(covered_emissions ~ financial_year, covered, sum)
 total$million_tonnes <- round(total$covered_emissions / 1e6, 1)
-total[c("financial_year", "million_tonnes")]
+total$facilities <- as.vector(tapply(covered$facility_name, covered$financial_year,
+                                     function(x) length(unique(x))))
+total[c("financial_year", "facilities", "million_tonnes")]
 ```
 
-Covered emissions are a facility's own (scope 1) emissions, with a few
-exceptions, both before and after. So this series can be read across the reform,
-with some care: facilities come and go as they cross the threshold of 100,000
-tonnes a year, and the rules for estimating emissions are amended from time to
-time.
+```{r, include = FALSE}
+# As the Regulator says for the first and last year
+stopifnot(total$facilities[c(1, 9)] == c(203, 208), total$million_tonnes[c(1, 9)] == c(131.3, 132.8))
+```
 
-## Baselines
+Covered emissions are what a facility releases itself (scope 1), with a few
+exceptions, both before and after the reform. Two things move the total apart from
+real cuts: facilities come and go as they cross the threshold of 100,000 tonnes a
+year, and the Regulator corrects past years.
 
-Baselines cannot be compared in the same way. Before the reform the CER used
-several kinds:
+## Baselines cannot
+
+Before the reform there were several kinds of baseline:
 
 ```{r}
 table(years$type_of_baseline[years$financial_year == "2021-22"])
 ```
 
-They were also mostly well above what facilities emitted. Emissions less the
-baseline, before any credits are used, show how much changed. `above` counts the
-rows with emissions over the baseline, and `million_tonnes` is the sum of all
-the gaps:
+Most were well above what facilities emitted. Taking the baseline away from
+emissions, before any credits are used, shows how much changed. In this table `above`
+counts the rows with emissions over the baseline, and `million_tonnes` adds up the
+gaps of all rows, so it is negative when there is room to spare:
 
 ```{r}
 position <- function(year) {
@@ -70,68 +76,74 @@ position <- function(year) {
   c(rows = nrow(x), no_baseline = sum(is.na(gap)), above = sum(gap > 0, na.rm = TRUE),
     million_tonnes = round(sum(gap, na.rm = TRUE) / 1e6, 1))
 }
-sapply(c("2021-22", "2022-23", "2023-24", "2024-25"), position)
+p <- sapply(c("2021-22", "2022-23", "2023-24", "2024-25"), position)
+p
 ```
 
-In 2021-22 ten facilities were above their baseline. In each year since the
-reform it has been 148. (A facility in a multi-year period is held to its baseline
-over several years together. Before the reform the CER gave no baseline for the
-single year in that case, which is what `no_baseline` counts.)
+```{r, include = FALSE}
+stopifnot(p["above", 3:4] > 3 * p["above", 1:2], p["million_tonnes", 1:2] < -20, p["million_tonnes", 3:4] > -10)
+```
+
+In 2021-22, `r p["above", "2021-22"]` rows were above their baseline. In 2024-25 it was
+`r p["above", "2024-25"]`. A row is a facility, or part of its year if the operator
+changed.
+
+`no_baseline` before the reform counts facilities in a multi-year monitoring period.
+They are held to their baseline over two or three years together, and the Regulator
+then gives no baseline for a single year. In 2024-25 it is one facility that has none,
+for the reason given in `notes`.
 
 ## Credits
 
-A facility above its baseline can surrender Australian Carbon Credit Units
-(ACCUs) or SMCs to make up the difference. SMCs issued and SMCs surrendered are
-separate columns, and should not be added together:
+A facility above its baseline can hand in Australian carbon credit units (ACCUs) or
+Safeguard Mechanism credit units (SMCs). SMCs earned and SMCs handed in are separate
+columns, and should not be added together. Some ACCUs count as handed in without
+being so, and have their own column, `accus_deemed_surrendered`:
 
 ```{r}
-credits <- aggregate(cbind(smcs_issued, smcs_surrendered, accus_surrendered) ~ financial_year,
-                     years[years$regime == "post_reform", ], sum, na.rm = TRUE,
-                     na.action = na.pass)
+after <- years[years$regime == "post_reform", ]
+credits <- aggregate(cbind(smcs_issued, smcs_surrendered, accus_surrendered,
+                           accus_deemed_surrendered) ~ financial_year,
+                     after, sum, na.rm = TRUE, na.action = na.pass)
 credits
 ```
 
+```{r, include = FALSE}
+last <- credits[credits$financial_year == "2024-25", ]
+accus <- (last$accus_surrendered + last$accus_deemed_surrendered) / 1e6
+stopifnot(round(accus, 1) == 10.8, round(last$smcs_surrendered / 1e6, 1) == 2.6)  # the Regulator's
+```
+
+For 2024-25 that makes `r fmt(accus, 1)` million ACCUs and
+`r fmt(last$smcs_surrendered / 1e6, 1)` million SMCs, the figures the Regulator gives.
+The deadline is 1 April after the end of the year.
+
 ## How fast baselines fall
 
-In outline, a baseline is production times emissions intensity times the
-*emissions reduction contribution* (ERC). By default the ERC started at 0.951 in 2023-24 and falls by
-0.049 a year to 0.657 in 2029-30. For aluminium, with the default intensity from
-Schedule 1 of the Safeguard Rule:
+In outline, a baseline is production, times emissions for each unit produced, times
+the *emissions reduction contribution* (ERC). By default the ERC was 0.951 in 2023-24
+and falls by 0.049 a year to 0.657 in 2029-30. For aluminium, with the default
+emissions from Schedule 1 of the Safeguard Rule:
 
 ```{r}
 cer_safeguard_baseline_trajectory("Aluminium", 2023, 2032)
 ```
 
 The fall is a fixed step each year, not a percentage of the year before. After
-2029-30 the Rule has a smaller step, which leads to zero in 2049-50.
+2029-30 the Rule has a smaller step, which leads to zero in 2049-50. The Regulator
+calls the rates after June 2030 indicative, because they will be set in blocks of
+five years.
 
-Facilities that are "trade-exposed" can apply for a slower fall:
+Trade-exposed facilities can apply for a slower fall, which lasts three years.
+`teba_declared` marks them, and `erc` shows the difference:
 
 ```{r}
-teba <- cer_safeguard_teba_facilities()
-teba[teba$status == "current", c("facility_name", "decline_rate", "erc_2024_25")][1:6, ]
-
 x <- years[years$financial_year == "2024-25", ]
-sum(x$teba_declared)
+table(erc = x$erc, trade_exposed = x$teba_declared)
 ```
 
-The table comes with the package and is dated. A facility whose `erc` in the
-yearly data is above the default but which is not in the table gives a warning.
-
-## Checking against the quarterly report
-
-The Quarterly Carbon Market Report gives units surrendered by quarter:
-
-```{r}
-surrendered <- cer_qcmr_reference(measure = "safeguard_accu_surrenders")
-tail(as.data.frame(surrendered)[c("quarter", "value")], 8)
+```{r, include = FALSE}
+stopifnot(all(x$erc[!x$teba_declared] == 0.902), all(x$erc[x$teba_declared] > 0.902))
 ```
 
-Most are surrendered in the March quarter, just before the deadline of 1 April.
-
-A total of your own can be compared with one of these:
-
-```{r}
-r <- cer_reconcile(8.8e6, quarter = "2026-Q1", measure = "safeguard_accu_surrenders")
-r[c("value", "reference", "pct_diff")]
-```
+In 2024-25 the default was 0.902, and `r sum(x$teba_declared)` facilities had a higher one.
