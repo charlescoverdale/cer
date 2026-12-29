@@ -15,7 +15,9 @@ emissions:
 
 - **The Safeguard Mechanism** sets a limit, called a baseline, for
   industrial sites that emit more than 100,000 tonnes a year. Since a
-  reform in July 2023 baselines fall every year
+  reform in July 2023 the limit falls every year for each tonne of
+  product. In tonnes, the baseline of a site that produces more can
+  still rise
 - **National Greenhouse and Energy Reporting (NGER)** makes large
   companies report their emissions and energy each year
 - **The Australian Carbon Credit Unit (ACCU) Scheme** gives a project
@@ -27,8 +29,8 @@ The files are free, but each has a trap:
 
 - **Emissions are listed more than once.** The power station file for
   2024-25 also has a total for each company, and lists a station once
-  for each partner in a joint venture. Add up the column and you get
-  279.0 million tonnes. The right answer is 135.8
+  for each partner in a joint venture. Add up the column in the CSV file
+  and you get 279.0 million tonnes. The right answer is 135.8
 - **Some sites are listed but not covered.** The Safeguard file for
   2024-25 has 19 rows for sites that the scheme did not cover that year,
   but that could still earn credits. The CER leaves them out of its own
@@ -313,7 +315,8 @@ has a year to claim its certificates, and is counted when it does.
   *Climate Policy*.
   [doi:10.1080/14693062.2026.2683087](https://doi.org/10.1080/14693062.2026.2683087).
   Works out how baselines will move for each coal mine, and finds the
-  incentive to cut emissions too weak.
+  incentive to cut emissions too weak. Most open-pit mines are due a
+  rising baseline.
 - Macintosh, A., Butler, D., Larraondo, P., Evans, M. C., Ansell, D.,
   Waschka, M., Fensham, R., Eldridge, D., Lindenmayer, D., Gibbons, P.
   and Summerfield, P. (2024). Australian human-induced native forest

@@ -105,7 +105,8 @@ Every year has the same columns, so years can be stacked with
 Regulator did not publish in a year are missing throughout. The
 Mechanism was reformed on 1 July 2023, and `regime` says which side of
 that a year is on. Baselines were set by different rules before and
-after, and only the newer ones fall each year.
+after. Since the reform a baseline is production times a rate that falls
+each year, so in tonnes it can rise when a site produces more.
 
 ## Multi-year monitoring periods
 
