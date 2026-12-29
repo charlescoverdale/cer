@@ -1,50 +1,32 @@
 # cer
 
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
+
 Read the Australian Clean Energy Regulator’s data on emissions, carbon
 credits and small renewable systems into R.
 
-## Australia names its biggest emitters, one site at a time
+## About the data
 
-Which gas plant released the most greenhouse gas last year? Which power
-station? Who earned the carbon credits, and for doing what? In Australia
-the answers are public, with names attached.
+The [Clean Energy Regulator](https://cer.gov.au) (CER) runs the
+Australian Government’s schemes to measure and cut emissions. The
+package covers four of them:
 
-They come from the [Clean Energy Regulator](https://cer.gov.au) (CER),
-which runs the Australian Government’s schemes to measure and cut
-emissions:
+- The Safeguard Mechanism, which sets limits for industrial sites that
+  emit more than 100,000 tonnes a year
+- National Greenhouse and Energy Reporting, under which large companies
+  report their emissions and energy use
+- The Australian Carbon Credit Unit Scheme, which gives projects a
+  credit for each tonne of emissions they avoid or store
+- The Small-scale Renewable Energy Scheme, which supports rooftop solar,
+  batteries and efficient water heaters
 
-- **The Safeguard Mechanism** sets a limit, called a baseline, for
-  industrial sites that emit more than 100,000 tonnes a year. Since a
-  reform in July 2023 the formula for baselines has a factor that falls
-  every year. A baseline can still rise: in 2024-25 it did at 62 of the
-  185 sites covered in both years. The
-  [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html)
-  says why
-- **National Greenhouse and Energy Reporting (NGER)** makes large
-  companies report their emissions and energy each year
-- **The Australian Carbon Credit Unit (ACCU) Scheme** gives a project
-  one credit for each tonne of emissions it avoids or stores
-- **The Small-scale Renewable Energy Scheme** supports rooftop solar,
-  batteries and efficient water heaters, and counts them by postcode
-
-The files are free, but each has a trap:
-
-- **Emissions are listed more than once.** The power station file for
-  2024-25 also has a total for each company, and lists a station once
-  for each partner in a joint venture. Add up the column in the CSV file
-  and you get 279.0 million tonnes. The right answer is 135.8
-- **Some sites are listed but not covered.** The Safeguard file for
-  2024-25 has 19 rows for sites that the scheme did not cover that year,
-  but that could still earn credits. The CER leaves them out of its own
-  totals
-- **Names and places change.** Each year’s file is at a new address, and
-  the headings, the columns and the lines above them differ between
-  years
-
-`cer` finds the right file, reads it, marks the rows that would mislead
-you, and gives every year the same columns. If the CER changes the
-layout of a file, you get an error or a warning, not a table with holes
-in it.
+The files are free. `cer` finds them, reads them, and returns the same
+columns for every year. Some files contain totals and repeated rows, so
+that adding up a column gives the wrong answer. The package marks those
+rows. If the layout of a file has changed, you get an error or a
+warning.
 
 ## How is this different from what already exists?
 
@@ -127,19 +109,12 @@ years <- do.call(rbind, lapply(2017:2025, cer_safeguard_facilities))
 over <- years[!years$eligible_only & !is.na(years$baseline_emissions_number) &
                 years$covered_emissions > years$baseline_emissions_number, ]
 sites_over <- tapply(over$facility_name, over$financial_year, function(x) length(unique(x)))
-
-par(mar = c(2.5, 4, 2.5, 0.5), las = 1, bty = "l")
-at <- barplot(sites_over, col = rep(c("#9fb4c7", "#1f4e79"), c(7, 2)), border = NA,
-              ylim = c(0, 180), ylab = "Number of sites", axisnames = FALSE)
-axis(1, at, names(sites_over), tick = FALSE, line = -0.5, cex.axis = 0.9)
-box()
-text(at, sites_over, sites_over, pos = 3)
-title("Sites that emitted more than their baseline", adj = 0, font.main = 1)
-legend("topleft", c("Before the reform", "After"), fill = c("#9fb4c7", "#1f4e79"), border = NA, bty = "n")
 ```
 
 ![Bar chart of the number of sites above their Safeguard baseline in
 each year from 2016-17 to 2024-25](reference/figures/README-bite-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/cer/blob/main/README.Rmd).)
 
 They do now. Before the reform at most 35 sites a year were over. In
 2024-25 it was 148. The CER says 141, which is that number without the 7
@@ -207,14 +182,6 @@ wind and solar are not quite zero.
 batteries <- cer_sres_installations("battery")
 month <- tapply(batteries$installations, format(batteries$month, "%Y-%m"), sum)
 month <- month[month > 0]
-
-par(mar = c(2.5, 4, 2.5, 0.5), las = 1, bty = "l")
-at <- barplot(month / 1000, col = "#4f7942", border = NA, axisnames = FALSE,
-              ylim = c(0, 1.15 * max(month) / 1000), ylab = "Thousand a month")
-box()
-show <- substr(names(month), 6, 7) %in% c("01", "04", "07", "10")
-axis(1, at[show], format(as.Date(paste0(names(month)[show], "-01")), "%b %Y"), tick = FALSE, line = -0.5)
-title("Batteries installed under the scheme, by month of installation", adj = 0, font.main = 1)
 ```
 
 ![Bar chart of batteries installed each month under the Small-scale
