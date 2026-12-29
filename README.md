@@ -62,12 +62,14 @@ raw <- readxl::read_excel("safeguard.xlsx", skip = 3)
 sites <- cer_safeguard_facilities("2024-25")
 ```
 
-A search of R-universe, which includes everything on CRAN, finds no
-other package for the CER’s data.
 [readabs](https://CRAN.R-project.org/package=readabs) reads statistics
 from the Australian Bureau of Statistics, and
 [aemo](https://CRAN.R-project.org/package=aemo) reads electricity prices
 and demand from the market operator.
+
+We found no package for the CER’s data (we searched R-universe, which
+includes everything on CRAN), so we built `cer`. You ask for a scheme
+and a year, and get a data frame with the same columns every time.
 
 ## Installation
 
