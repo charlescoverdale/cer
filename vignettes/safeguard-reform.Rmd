@@ -89,7 +89,7 @@ table(years$type_of_baseline[years$financial_year == "2021-22"])
 Most were well above what facilities emitted. Taking the baseline away from
 emissions, before any credits are used, shows how much changed. In this table `above`
 counts the rows with emissions over the baseline, and `million_tonnes` adds up the
-gaps of all rows, so it is negative when there is room to spare:
+gaps of all rows that have a baseline, so it is negative when there is room to spare:
 
 
 ``` r

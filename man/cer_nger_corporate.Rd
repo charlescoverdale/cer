@@ -25,7 +25,7 @@ A data frame with one row per company or group (see \code{\link[=print.cer_tbl]{
 carbon dioxide equivalent. Scope 2 is the location-based figure, which every company
 has to report;
 \item \code{net_energy_consumed_gj}, \code{total_energy_consumed_gj}: gigajoules, one of them missing;
-\item \code{important_notes}: the reason, if a company's figures are withheld;
+\item \code{important_notes}: the Regulator's remarks, such as why a figure is withheld;
 \item \code{financial_year}.
 }
 
@@ -42,7 +42,8 @@ financial year.
 
 Scope 1 emissions come from a company's own sites. Scope 2 emissions come from making
 the electricity that it buys, so they are also the scope 1 emissions of a power station,
-which may belong to another company. The scheme also leaves out farming, forestry, homes
+which may belong to another company. A joint venture can be in the figures of more than
+one partner: \code{important_notes} says so for Callide C in 2024-25. The scheme also leaves out farming, forestry, homes
 and private cars.
 }
 
@@ -57,7 +58,7 @@ since;
 \item up to 2011-12 the energy figure is total energy consumed. From 2012-13 it is net, which
 leaves out energy that was turned into another kind. They are in separate columns. (The
 2012-13 file calls its figure "total". The Regulator's page for that year says that it
-is net, and has the same figures.);
+is net.);
 \item company numbers are only given from 2013-14.
 }
 }

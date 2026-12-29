@@ -23,10 +23,12 @@ A data frame with one row per method (see \code{\link[=print.cer_tbl]{print.cer_
 \item \code{version}: the number in its title, such as \code{"1.1"}, if it has one. Some early
 methods were remade within a year;
 \item \code{method_type}: the Regulator's grouping, such as \code{"Vegetation"}, as given in its
-project register. Missing if no project has used the method;
+project register. For an unused method it is the group of other versions with the
+same name, and missing if there are none;
 \item \code{in_force}, \code{commenced}, \code{ended}: from the Federal Register. Many early methods
 were backdated, most of them to 1 July 2010, so \code{commenced} can be before the year
-in the title;
+in the title. \code{ended} is the first day on which the register shows the method as
+repealed;
 \item \code{instrument}: its number on the Federal Register, and \code{title}, its full title there;
 \item \code{source_url}: the address of the law.
 }

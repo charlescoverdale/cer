@@ -36,8 +36,8 @@ A data frame with one row per method (see `print.cer_tbl()`):
 - `method`: its name without the legal wrapping;
 - `year`: the year in its title. A method can have several versions;
 - `version`: the number in its title, such as `"1.1"`, if it has one. Some early methods were remade within a year;
-- `method_type`: the Regulator's grouping, such as `"Vegetation"`, as given in its project register. Missing if no project has used the method;
-- `in_force`, `commenced`, `ended`: from the Federal Register. Many early methods were backdated, most of them to 1 July 2010, so `commenced` can be before the year in the title;
+- `method_type`: the Regulator's grouping, such as `"Vegetation"`, as given in its project register. For an unused method it is the group of other versions with the same name, and missing if there are none;
+- `in_force`, `commenced`, `ended`: from the Federal Register. Many early methods were backdated, most of them to 1 July 2010, so `commenced` can be before the year in the title. `ended` is the first day on which the register shows the method as repealed;
 - `instrument`: its number on the Federal Register, and `title`, its full title there;
 - `source_url`: the address of the law.
 
@@ -145,7 +145,7 @@ A data frame with one row per company or group (see `print.cer_tbl()`):
 - `identifying_details`: the company's ABN or ACN, as text without spaces;
 - `total_scope_1_emissions_t_co2_e`, `total_scope_2_emissions_t_co2_e`: tonnes of carbon dioxide equivalent. Scope 2 is the location-based figure, which every company has to report;
 - `net_energy_consumed_gj`, `total_energy_consumed_gj`: gigajoules, one of them missing;
-- `important_notes`: the reason, if a company's figures are withheld;
+- `important_notes`: the Regulator's remarks, such as why a figure is withheld;
 - `financial_year`.
 
 The Regulator has two more files for recent years, which are not read: holders of a reporting transfer certificate, and the market-based scope 2 emissions that some companies also report.

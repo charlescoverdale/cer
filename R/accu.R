@@ -111,10 +111,12 @@ accu_register <- function(df) {
 #'   * `version`: the number in its title, such as `"1.1"`, if it has one. Some early
 #'     methods were remade within a year;
 #'   * `method_type`: the Regulator's grouping, such as `"Vegetation"`, as given in its
-#'     project register. Missing if no project has used the method;
+#'     project register. For an unused method it is the group of other versions with the
+#'     same name, and missing if there are none;
 #'   * `in_force`, `commenced`, `ended`: from the Federal Register. Many early methods
 #'     were backdated, most of them to 1 July 2010, so `commenced` can be before the year
-#'     in the title;
+#'     in the title. `ended` is the first day on which the register shows the method as
+#'     repealed;
 #'   * `instrument`: its number on the Federal Register, and `title`, its full title there;
 #'   * `source_url`: the address of the law.
 #' @source Based on content from the Federal Register of Legislation, licensed under

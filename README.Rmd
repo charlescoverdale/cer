@@ -131,9 +131,11 @@ stopifnot(length(sites_over) == 9, max(sites_over[1:7]) < 40, min(sites_over[8:9
 last <- years[years$financial_year == "2024-25", ]
 units <- sum(last$accus_surrendered, last$accus_deemed_surrendered, last$smcs_surrendered, na.rm = TRUE)
 stopifnot(round(units / 1e6, 1) == 13.4)  # as the CER says
+several_years <- sum(!is.na(over$cumulative_mymp_net_emissions_number[over$financial_year == "2024-25"]))
+stopifnot(sites_over[["2024-25"]] - several_years == 141)  # as the CER says
 ```
 
-They do now. Before the reform at most `r max(sites_over[1:7])` sites a year were over. In 2024-25 it was `r sites_over[["2024-25"]]`. (Before the reform, sites that were held to a baseline over several years together had none for a single year, and are not counted.) Being over has a price: a site can hand in credits to cover the difference, and `r fmt(units / 1e6, 1)` million were handed in for 2024-25. The [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html) goes further into what changed and what can be compared.
+They do now. Before the reform at most `r max(sites_over[1:7])` sites a year were over. In 2024-25 it was `r sites_over[["2024-25"]]`. The CER says `r sites_over[["2024-25"]] - several_years`, which is that number without the `r several_years` sites that have several years to get under their baseline. (Before the reform, sites that were held to a baseline over several years together had none for a single year, and are not counted.) Being over has a price: a site can hand in credits to cover the difference, and `r fmt(units / 1e6, 1)` million were handed in for 2024-25. The [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html) goes further into what changed and what can be compared.
 
 ### 3. Where do the credits come from?
 
@@ -153,7 +155,7 @@ regrowth_pct <- 100 * sum(projects$accus_total_units_issued[regrowth]) / sum(pro
 stopifnot(regrowth_pct > 30)
 ```
 
-More than half of all the credits issued since the scheme began went to vegetation projects. `r fmt(regrowth_pct)` per cent went to one kind, "human-induced regeneration" of native forest. How much forest those projects really brought back is disputed: see the two studies in *Communications Earth & Environment* under [Academic references](#academic-references).
+More than half of all the credits issued since the scheme began went to vegetation projects. `r fmt(regrowth_pct)` per cent went to one kind, "human-induced regeneration" of native forest. How much forest those projects really brought back is disputed: see the study by Macintosh and others, the comment on it by Moore and others, and the reply, under [Academic references](#academic-references).
 
 ### 4. How dirty is each kind of power?
 
@@ -260,15 +262,16 @@ Batteries joined the scheme in July 2025. By the latest file, `r fmt(sum(month))
 
 - Best, R., Burke, P. J. and Nishitateno, S. (2019). Evaluating the effectiveness of Australia's Small-scale Renewable Energy Scheme for rooftop solar. *Energy Economics*, 84, 104475. [doi:10.1016/j.eneco.2019.104475](https://doi.org/10.1016/j.eneco.2019.104475). Uses postcode data to measure how much the subsidy raised the uptake of solar panels.
 - Brain, T. L., Harris, S. J. and Kelly, B. F. J. (2026). Cap-and-trade frameworks for reducing fossil fuel emissions: insight from Australia's safeguard mechanism and its impact on the coal sector. *Climate Policy*. [doi:10.1080/14693062.2026.2683087](https://doi.org/10.1080/14693062.2026.2683087). Works out how baselines will move for each coal mine, and finds the incentive to cut emissions too weak.
-- Macintosh, A., Butler, D., Larraondo, P., Evans, M. C., Ansell, D., Waschka, M., Fensham, R., Eldridge, D., Lindenmayer, D., Gibbons, P. and Summerfield, P. (2024). Australian human-induced native forest regeneration carbon offset projects have limited impact on changes in woody vegetation cover and carbon removals. *Communications Earth & Environment*, 5, 149. [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x). Compares 182 projects with the land next to them. Finds little regrowth, and that other causes explain most of the change.
-- Moore, T., O'Reilly-Nugent, A., Clarke, K. and Waters, C. (2025). National-scale datasets underestimate vegetation recovery in Australian human-induced native forest regeneration carbon sequestration projects. *Communications Earth & Environment*, 6, 802. [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z). Argues the other side: that national maps of tree cover miss part of the regrowth.
+- Macintosh, A., Butler, D., Larraondo, P., Evans, M. C., Ansell, D., Waschka, M., Fensham, R., Eldridge, D., Lindenmayer, D., Gibbons, P. and Summerfield, P. (2024). Australian human-induced native forest regeneration carbon offset projects have limited impact on changes in woody vegetation cover and carbon removals. *Communications Earth & Environment*, 5, 149. [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x). Compares 182 projects with the land next to them. Finds little regrowth, and that other causes explain most of the change. Four of its authors declare that they advise on carbon markets, the scheme's methods included.
+- Moore, T., O'Reilly-Nugent, A., Clarke, K. and Waters, C. (2025). National-scale datasets underestimate vegetation recovery in Australian human-induced native forest regeneration carbon sequestration projects. *Communications Earth & Environment*, 6, 802. [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z). A comment on the study above. Says that the national maps of tree cover it uses miss part of the regrowth. Its authors declare that they are paid to run and monitor carbon farming projects.
+- Macintosh, A., Evans, M. C., Butler, D., Larraondo, P., Waschka, M., Eldridge, D., Lindenmayer, D., Gibbons, P., Fensham, R. and Ansell, D. (2025). Reply to: National-scale datasets underestimate vegetation recovery in Australian human-induced native forest regeneration carbon sequestration projects. *Communications Earth & Environment*, 6, 803. [doi:10.1038/s43247-025-02726-y](https://doi.org/10.1038/s43247-025-02726-y). The answer to that comment.
 
 ## Related packages
 
 | Package | What it adds |
 |---|---|
-| [aemo](https://github.com/charlescoverdale/aemo) | Electricity prices, demand and generation from the Australian Energy Market Operator |
-| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon markets elsewhere, and voluntary carbon credits |
+| [aemo](https://github.com/charlescoverdale/aemo) | Electricity prices, demand and the output of each generator in eastern and southern Australia |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon markets elsewhere: the European Union, the United Kingdom, California and the north-east of the United States |
 | [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices from daily weather data |
 | [readabs](https://CRAN.R-project.org/package=readabs) | Statistics from the Australian Bureau of Statistics |
 | [ozmaps](https://CRAN.R-project.org/package=ozmaps) | Maps of Australia and its states |

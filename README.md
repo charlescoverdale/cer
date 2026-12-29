@@ -150,10 +150,12 @@ legend("topleft", c("Before the reform", "After"), fill = c("#9fb4c7", "#1f4e79"
 <img src="man/figures/README-bite-1.png" alt="Bar chart of the number of sites above their Safeguard baseline in each year from 2016-17 to 2024-25"  />
 
 They do now. Before the reform at most 35 sites a year were over. In
-2024-25 it was 148. (Before the reform, sites that were held to a
-baseline over several years together had none for a single year, and are
-not counted.) Being over has a price: a site can hand in credits to
-cover the difference, and 13.4 million were handed in for 2024-25. The
+2024-25 it was 148. The CER says 141, which is that number without the 7
+sites that have several years to get under their baseline. (Before the
+reform, sites that were held to a baseline over several years together
+had none for a single year, and are not counted.) Being over has a
+price: a site can hand in credits to cover the difference, and 13.4
+million were handed in for 2024-25. The
 [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html)
 goes further into what changed and what can be compared.
 
@@ -176,8 +178,9 @@ credits[order(-credits$share_pct), ][1:5, ]
 More than half of all the credits issued since the scheme began went to
 vegetation projects. 32 per cent went to one kind, “human-induced
 regeneration” of native forest. How much forest those projects really
-brought back is disputed: see the two studies in *Communications Earth &
-Environment* under [Academic references](#academic-references).
+brought back is disputed: see the study by Macintosh and others, the
+comment on it by Moore and others, and the reply, under [Academic
+references](#academic-references).
 
 ### 4. How dirty is each kind of power?
 
@@ -325,21 +328,31 @@ has a year to claim its certificates, and is counted when it does.
   Environment*, 5, 149.
   [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x).
   Compares 182 projects with the land next to them. Finds little
-  regrowth, and that other causes explain most of the change.
+  regrowth, and that other causes explain most of the change. Four of
+  its authors declare that they advise on carbon markets, the scheme’s
+  methods included.
 - Moore, T., O’Reilly-Nugent, A., Clarke, K. and Waters, C. (2025).
   National-scale datasets underestimate vegetation recovery in
   Australian human-induced native forest regeneration carbon
   sequestration projects. *Communications Earth & Environment*, 6, 802.
   [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z).
-  Argues the other side: that national maps of tree cover miss part of
-  the regrowth.
+  A comment on the study above. Says that the national maps of tree
+  cover it uses miss part of the regrowth. Its authors declare that they
+  are paid to run and monitor carbon farming projects.
+- Macintosh, A., Evans, M. C., Butler, D., Larraondo, P., Waschka, M.,
+  Eldridge, D., Lindenmayer, D., Gibbons, P., Fensham, R. and Ansell, D.
+  (2025). Reply to: National-scale datasets underestimate vegetation
+  recovery in Australian human-induced native forest regeneration carbon
+  sequestration projects. *Communications Earth & Environment*, 6, 803.
+  [doi:10.1038/s43247-025-02726-y](https://doi.org/10.1038/s43247-025-02726-y).
+  The answer to that comment.
 
 ## Related packages
 
 | Package | What it adds |
 |----|----|
-| [aemo](https://github.com/charlescoverdale/aemo) | Electricity prices, demand and generation from the Australian Energy Market Operator |
-| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon markets elsewhere, and voluntary carbon credits |
+| [aemo](https://github.com/charlescoverdale/aemo) | Electricity prices, demand and the output of each generator in eastern and southern Australia |
+| [carbondata](https://github.com/charlescoverdale/carbondata) | Carbon markets elsewhere: the European Union, the United Kingdom, California and the north-east of the United States |
 | [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices from daily weather data |
 | [readabs](https://CRAN.R-project.org/package=readabs) | Statistics from the Australian Bureau of Statistics |
 | [ozmaps](https://CRAN.R-project.org/package=ozmaps) | Maps of Australia and its states |

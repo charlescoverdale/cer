@@ -16,7 +16,8 @@ small renewable systems. Fewer functions can be checked more thoroughly.
 | `cer_nger_scope()`, `cer_nger_climate_active()` | The scope 1 and scope 2 columns of `cer_nger_corporate()` |
 | `cer_lgc_power_stations()` | The CER's [data on large-scale renewables](https://cer.gov.au/markets/reports-and-data/large-scale-renewable-energy-data) |
 | `cer_qcmr()`, `cer_qcmr_reference()`, `cer_reconcile()` | The data workbook of each [Quarterly Carbon Market Report](https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports) |
-| `cer_international_comparator()`, `cer_to_carbondata()` | The carbondata package |
+| `cer_international_comparator()` | The [carbondata](https://github.com/charlescoverdale/carbondata) package, for auction prices in the European Union and California |
+| `cer_to_carbondata()` | `cer_accu_projects()`. It only renamed columns, to match a table that carbondata no longer has |
 | `cer_cite()`, `cer_snapshot()`, `cer_sha256()`, `cer_deposit_zenodo()`, `cer_manifest()`, `cer_manifest_write()`, `cer_manifest_clear()` | Printing a table shows its source and the time it was downloaded |
 | `cer_cache_info()` | `tools::R_user_dir("cer", "cache")` is the folder |
 
@@ -27,8 +28,8 @@ error messages used before without saying so.
 
 These faults are in version 0.2.1:
 
-* `cer_method_determination()` linked 18 of 19 methods to unrelated laws, such as
-  a food standard. The instrument numbers in `cer_accu_methods()` were each opened
+* `cer_method_determination()` linked 17 of 19 methods to unrelated laws, such as
+  a food standard, and one to a number that does not exist. The instrument numbers in `cer_accu_methods()` were each opened
   on the Federal Register of Legislation and match its titles.
 * `cer_accu_relinquishments()` returned all 3,144 projects, not the 21 that had
   given credits back. The dates in `cer_accu_issuances()`, the auction in
@@ -37,18 +38,21 @@ These faults are in version 0.2.1:
 * `cer_lgc_power_stations()` left out every station accredited in the current year.
 * `cer_method_integrity()` sorted methods into tiers and attributed some of that to
   the Independent Review. The tiers were this package's own opinion.
-* `cer_to_carbondata()` counted credits given back to the CER as credits retired.
 * `cer_reconcile()` counted a misspelt column as zero.
-* `cer_international_comparator()` returned prices that had been typed in, with no
-  date or exact source.
+* `cer_international_comparator()` returned one typed-in price for each market, called
+  indicative for 2024, with no exact date or source.
 * `cer_nger_scope()` failed on its default setting for almost every year.
 * `cer_deposit_zenodo()` uploaded a list of the files and not the files.
 
-**References.** Four papers and reports named in the help pages and guides could not
-be traced: "The emperor's new clothes: assessing the integrity of ACCUs", "Response
-to the Chubb Review", "Carbon Market Indicators: methodology and data dictionary", and
-an issues paper for the 2026 ACCU review. `citation("cer")` included the first. If
-you copied one, please take it out.
+**References.** Five papers and reports named in the help pages could not be traced:
+"The emperor's new clothes: assessing the integrity of ACCUs", "Response to the Chubb
+Review", "Carbon Market Indicators: methodology and data dictionary", "Contemporary
+fire regimes of northern Australia: a review of current patterns, impacts and
+challenges", and a "Review of the Safeguard Mechanism" of 2023 by the Climate Change
+Authority. `citation("cer")` included the first. If you copied one, please take it out.
+The Authority's issues paper for its 2026 review of the ACCU Scheme is real, but the
+year and title given were wrong. It is from October 2025, and is called "Enhancing the
+ACCU Scheme to support Australia's 2035 emissions reduction target".
 
 ## Results that were wrong
 
@@ -83,9 +87,9 @@ you copied one, please take it out.
 
 ## When something goes wrong
 
-* A wrong argument stops at once, and the message says what is allowed. A `facility`,
-  `postcode` or `method` that matches nothing gives an empty table with the usual
-  columns, and says so.
+* A wrong argument stops at once, and the message says what is allowed. A `facility` or
+  `postcode` that matches nothing gives an empty table with the usual columns, and a
+  warning.
 * When the CER's website is down, the copy you downloaded last is used, with a warning
   that gives its date. Without a copy, the error says what could not be downloaded and
   from where. It used to say that the dataset did not exist.
