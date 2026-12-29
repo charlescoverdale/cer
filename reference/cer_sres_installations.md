@@ -47,30 +47,26 @@ Licensed under CC BY 4.0. The scheme is set up by the *Renewable Energy
 
 ## Value
 
-A
-[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md).
+A data frame (see
+[`print.cer_tbl()`](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)).
 With `by = "month"` it has one row per postcode and month: `postcode`,
 `month` (its first day) and the figure. With `by = "total"` it has one
 row per postcode: `postcode`, `period_2001_2010` (which the Regulator
 only gives as a total) and the figure for all years.
 
 The name of the figure says what it is: `installations`, `capacity_kw`,
-or for batteries `capacity_kwh`, the energy they can store. For wind and
-hydro, months with no installations anywhere in Australia are left out.
-A few systems are under postcode `"0000"`, which is not a real one.
+or for batteries `capacity_kwh`, the energy that they can store and give
+back. For wind and hydro, months with no installations anywhere in
+Australia are left out. A few systems are under postcode `"0000"`, which
+is not a real one.
 
 ## What the figures count
 
-A system is counted once certificates have been created for it. The
-Regulator says that this includes upgrades and replacements, and that
-systems no longer in use are not taken off, so a total is not the number
-of systems working today. Owners have 12 months to create certificates,
-so figures for this year and last year will go on rising.
-
-## See also
-
-Other renewable energy:
-[`cer_lgc_power_stations()`](https://charlescoverdale.github.io/cer/reference/cer_lgc_power_stations.md)
+A system is counted once certificates have been created for it, which
+its owner has 12 months to do, so figures for this year and last year
+will go on rising. Upgrades and replacements are counted too, and
+systems that are no longer in use are not taken off, so a total is not
+the number of systems working today.
 
 ## Examples
 

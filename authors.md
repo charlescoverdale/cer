@@ -8,28 +8,16 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/charlescoverdale/cer/blob/main/inst/CITATION)
+[`DESCRIPTION`](https://github.com/charlescoverdale/cer/blob/main/DESCRIPTION)
 
-Coverdale, C. (2026). cer: Download and Tidy Australian Clean Energy
-Regulator Data. R package version 0.2.1.9000.
-https://cran.r-project.org/package=cer
+Coverdale C (2026). *cer: Read Data from the Australian Clean Energy
+Regulator*. R package version 0.2.1.9000,
+<https://charlescoverdale.github.io/cer/>.
 
     @Manual{,
-      title = {cer: Download and Tidy Australian Clean Energy Regulator Data},
+      title = {cer: Read Data from the Australian Clean Energy Regulator},
       author = {Charles Coverdale},
       year = {2026},
       note = {R package version 0.2.1.9000},
-      url = {https://cran.r-project.org/package=cer},
-    }
-
-Chubb, I., Bennett, A., Gorring, A. and Hatfield-Dodds, S. (2022).
-Independent Review of ACCUs: Final Report. Department of Climate Change,
-Energy, the Environment and Water, Canberra.
-
-    @TechReport{,
-      title = {Independent Review of ACCUs: Final Report},
-      author = {Ian Chubb and Annabelle Bennett and Ariadne Gorring and Steve Hatfield-Dodds},
-      institution = {Department of Climate Change, Energy, the Environment and Water},
-      year = {2022},
-      url = {https://www.dcceew.gov.au/climate-change/emissions-reduction/independent-review-accus},
+      url = {https://charlescoverdale.github.io/cer/},
     }

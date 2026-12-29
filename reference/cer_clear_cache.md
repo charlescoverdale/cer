@@ -1,9 +1,7 @@
 # Delete the files this package has downloaded
 
-Downloaded files are kept for a day and then downloaded again. Use this
-to get the newest data now, or to free the space. Set another time, in
-hours, with `options(cer.cache_ttl = 1)`, and another folder with
-`options(cer.cache_dir = "data/cer")`.
+Downloaded files are saved and used again for a day. Delete them to get
+the newest data now, or to free the space.
 
 ## Usage
 
@@ -13,17 +11,18 @@ cer_clear_cache()
 
 ## Value
 
-`NULL`, invisibly.
+`NULL`, invisibly. A message says how many files were deleted.
 
 ## Details
 
-Only files that this package wrote are deleted. Anything else in the
-folder is left alone.
+Files are saved in `tools::R_user_dir("cer", "cache")`. Two options
+change that:
 
-## See also
+- `options(cer.cache_ttl = 1)` uses saved files for one hour instead of
+  24;
 
-Other configuration:
-[`cer_cache_info()`](https://charlescoverdale.github.io/cer/reference/cer_cache_info.md)
+- `options(cer.cache_dir = "data/cer")` saves them in a folder of your
+  own. Only files that this package wrote are ever deleted from it.
 
 ## Examples
 

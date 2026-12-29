@@ -1,9 +1,8 @@
 # Emissions and energy use of companies
 
-Scope 1 and scope 2 emissions and energy use of each company, or group
-of companies, that has to publish them under the National Greenhouse and
-Energy Reporting (NGER) scheme. Only those above a threshold are
-published.
+Greenhouse gas emissions and energy use of each company, or group of
+companies, that the National Greenhouse and Energy Reporting (NGER)
+scheme makes public, for one financial year.
 
 ## Usage
 
@@ -15,7 +14,8 @@ cer_nger_corporate(year = NULL)
 
 Clean Energy Regulator, Annual NGER data publication,
 <https://cer.gov.au/markets/reports-and-data/annual-nger-data-publication>.
-Licensed under CC BY 4.0.
+Licensed under CC BY 4.0. The scheme is set up by the *National
+Greenhouse and Energy Reporting Act 2007*.
 
 ## Arguments
 
@@ -26,9 +26,8 @@ Licensed under CC BY 4.0.
 
 ## Value
 
-A
-[cer_tbl](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)
-with one row per company or group:
+A data frame with one row per company or group (see
+[`print.cer_tbl()`](https://charlescoverdale.github.io/cer/reference/print.cer_tbl.md)):
 
 - `organisation_name`;
 
@@ -36,38 +35,50 @@ with one row per company or group:
   spaces;
 
 - `total_scope_1_emissions_t_co2_e`, `total_scope_2_emissions_t_co2_e`:
-  tonnes of carbon dioxide equivalent. Scope 2 is location-based: see
-  [`cer_nger_scope()`](https://charlescoverdale.github.io/cer/reference/cer_nger_scope.md);
+  tonnes of carbon dioxide equivalent. Scope 2 is the location-based
+  figure, which every company has to report;
 
 - `net_energy_consumed_gj`, `total_energy_consumed_gj`: gigajoules, one
   of them missing;
 
-- `important_notes`: the reason, if a company's figures are withheld;
+- `important_notes`: the Regulator's remarks, such as why a figure is
+  withheld;
 
 - `financial_year`.
 
+The Regulator has two more files for recent years, which are not read:
+holders of a reporting transfer certificate, and the market-based scope
+2 emissions that some companies also report.
+
+## Do not add companies up to a national total
+
+Scope 1 emissions come from a company's own sites. Scope 2 emissions
+come from making the electricity that it buys, so they are also the
+scope 1 emissions of a power station, which may belong to another
+company. A joint venture can be in the figures of more than one partner:
+`important_notes` says so for Callide C in 2024-25. The scheme also
+leaves out farming, forestry, homes and private cars.
+
 ## Comparing years
 
-The Regulator has changed the names of the columns several times. This
-function gives every year the same ones. Two things did change:
+Every year has the same columns, though the Regulator has renamed them
+several times. Three things did change:
 
-- up to 2011-12 the energy figure is total energy consumed, and from
-  2012-13 it is net energy consumed, which leaves out energy that was
-  turned into another kind. They are in separate columns. (The 2012-13
-  file calls its figure "total", but the Regulator's page for that year
-  says that it is net, and the figures agree with the page.);
+- a company is only listed if its scope 1 and scope 2 emissions together
+  reach a threshold. It was 125,000 tonnes in 2008-09, 87,500 in 2009-10
+  and has been 50,000 since;
+
+- up to 2011-12 the energy figure is total energy consumed. From 2012-13
+  it is net, which leaves out energy that was turned into another kind.
+  They are in separate columns. (The 2012-13 file calls its figure
+  "total". The Regulator's page for that year says that it is net.);
 
 - company numbers are only given from 2013-14.
 
-Do not add companies up to get a national total. Scope 2 emissions of
-one company are scope 1 emissions of a power station that may belong to
-another.
-
 ## See also
 
-Other nger:
-[`cer_nger_electricity()`](https://charlescoverdale.github.io/cer/reference/cer_nger_electricity.md),
-[`cer_nger_scope()`](https://charlescoverdale.github.io/cer/reference/cer_nger_scope.md)
+Other company and power station emissions:
+[`cer_nger_electricity()`](https://charlescoverdale.github.io/cer/reference/cer_nger_electricity.md)
 
 ## Examples
 

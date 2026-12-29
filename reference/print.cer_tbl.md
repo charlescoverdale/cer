@@ -1,10 +1,10 @@
-# Print a cer_tbl
+# Print a table with its source
 
 The package's functions return data frames of class `cer_tbl`, which
-print with where the data came from: the address of the file, its
-licence, when it was downloaded and the start of its SHA-256 digest. In
-every other way they are ordinary data frames. A selection of rows keeps
-the header; most other operations drop it.
+print with the address of their source, its licence and the date it was
+downloaded. In every other way they are ordinary data frames. A
+selection of rows still prints with its source. Most other operations,
+such as choosing columns, drop it.
 
 ## Usage
 
@@ -17,7 +17,7 @@ print(x, ...)
 
 - x:
 
-  A `cer_tbl`.
+  A table from one of this package's functions.
 
 - ...:
 
@@ -30,5 +30,5 @@ print(x, ...)
 ## Examples
 
 ``` r
-cer_accu_methods(in_force = TRUE)[1:3, c("method", "year")]
+head(cer_accu_methods(in_force = TRUE), 2)
 ```
