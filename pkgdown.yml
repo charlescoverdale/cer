@@ -3,7 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   safeguard-reform: safeguard-reform.html
-last_built: 2026-12-29T20:25Z
+last_built: 2026-12-29T20:40Z
 urls:
   reference: https://charlescoverdale.github.io/cer/reference
   article: https://charlescoverdale.github.io/cer/articles
