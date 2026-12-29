@@ -47,9 +47,9 @@ The files are free, but each has a trap:
 
 - **Emissions are listed more than once.** The power station file for 2024-25 also has a total for each company, and lists a station once for each partner in a joint venture. Add up the column and you get `r fmt(added_up, 1)` million tonnes. The right answer is `r fmt(once, 1)`
 - **Some sites are listed but not covered.** The Safeguard file for 2024-25 has `r sum(latest$eligible_only)` rows for sites that the scheme did not cover that year, but that could still earn credits. The CER leaves them out of its own totals
-- **Names and places change.** Each year's file has its own address, its own headings and its own number of title rows
+- **Names and places change.** Each year's file is at a new address, and the headings, the columns and the lines above them differ between years
 
-`cer` finds the right file, reads it, marks the rows that would mislead you, and gives every year the same columns. If the CER changes a file in a way the package does not know, you get an error or a warning, not a wrong number.
+`cer` finds the right file, reads it, marks the rows that would mislead you, and gives every year the same columns. If the CER changes the layout of a file, you get an error or a warning, not a table with holes in it.
 
 ## How is this different from what already exists?
 
@@ -258,9 +258,9 @@ Batteries joined the scheme in July 2025. By the latest file, `r fmt(sum(month))
 
 ## Academic references
 
-- Best, R., Burke, P. J. and Nishitateno, S. (2019). Evaluating the effectiveness of Australia's Small-scale Renewable Energy Scheme for rooftop solar. *Energy Economics*, 84, 104475. [doi:10.1016/j.eneco.2019.104475](https://doi.org/10.1016/j.eneco.2019.104475). Uses postcode data to measure how much the subsidy raised the number of solar panels.
+- Best, R., Burke, P. J. and Nishitateno, S. (2019). Evaluating the effectiveness of Australia's Small-scale Renewable Energy Scheme for rooftop solar. *Energy Economics*, 84, 104475. [doi:10.1016/j.eneco.2019.104475](https://doi.org/10.1016/j.eneco.2019.104475). Uses postcode data to measure how much the subsidy raised the uptake of solar panels.
 - Brain, T. L., Harris, S. J. and Kelly, B. F. J. (2026). Cap-and-trade frameworks for reducing fossil fuel emissions: insight from Australia's safeguard mechanism and its impact on the coal sector. *Climate Policy*. [doi:10.1080/14693062.2026.2683087](https://doi.org/10.1080/14693062.2026.2683087). Works out how baselines will move for each coal mine, and finds the incentive to cut emissions too weak.
-- Macintosh, A., Butler, D., Larraondo, P., Evans, M. C., Ansell, D., Waschka, M., Fensham, R., Eldridge, D., Lindenmayer, D., Gibbons, P. and Summerfield, P. (2024). Australian human-induced native forest regeneration carbon offset projects have limited impact on changes in woody vegetation cover and carbon removals. *Communications Earth & Environment*, 5, 149. [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x). Compares 182 projects with the land next to them, and finds little sign that the projects caused the regrowth.
+- Macintosh, A., Butler, D., Larraondo, P., Evans, M. C., Ansell, D., Waschka, M., Fensham, R., Eldridge, D., Lindenmayer, D., Gibbons, P. and Summerfield, P. (2024). Australian human-induced native forest regeneration carbon offset projects have limited impact on changes in woody vegetation cover and carbon removals. *Communications Earth & Environment*, 5, 149. [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x). Compares 182 projects with the land next to them. Finds little regrowth, and that other causes explain most of the change.
 - Moore, T., O'Reilly-Nugent, A., Clarke, K. and Waters, C. (2025). National-scale datasets underestimate vegetation recovery in Australian human-induced native forest regeneration carbon sequestration projects. *Communications Earth & Environment*, 6, 802. [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z). Argues the other side: that national maps of tree cover miss part of the regrowth.
 
 ## Related packages

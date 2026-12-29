@@ -50,13 +50,14 @@ The files are free, but each has a trap:
   2024-25 has 19 rows for sites that the scheme did not cover that year,
   but that could still earn credits. The CER leaves them out of its own
   totals
-- **Names and places change.** Each year’s file has its own address, its
-  own headings and its own number of title rows
+- **Names and places change.** Each year’s file is at a new address, and
+  the headings, the columns and the lines above them differ between
+  years
 
 `cer` finds the right file, reads it, marks the rows that would mislead
-you, and gives every year the same columns. If the CER changes a file in
-a way the package does not know, you get an error or a warning, not a
-wrong number.
+you, and gives every year the same columns. If the CER changes the
+layout of a file, you get an error or a warning, not a table with holes
+in it.
 
 ## How is this different from what already exists?
 
@@ -307,7 +308,7 @@ has a year to claim its certificates, and is counted when it does.
   effectiveness of Australia’s Small-scale Renewable Energy Scheme for
   rooftop solar. *Energy Economics*, 84, 104475.
   [doi:10.1016/j.eneco.2019.104475](https://doi.org/10.1016/j.eneco.2019.104475).
-  Uses postcode data to measure how much the subsidy raised the number
+  Uses postcode data to measure how much the subsidy raised the uptake
   of solar panels.
 - Brain, T. L., Harris, S. J. and Kelly, B. F. J. (2026). Cap-and-trade
   frameworks for reducing fossil fuel emissions: insight from
@@ -323,8 +324,8 @@ has a year to claim its certificates, and is counted when it does.
   woody vegetation cover and carbon removals. *Communications Earth &
   Environment*, 5, 149.
   [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x).
-  Compares 182 projects with the land next to them, and finds little
-  sign that the projects caused the regrowth.
+  Compares 182 projects with the land next to them. Finds little
+  regrowth, and that other causes explain most of the change.
 - Moore, T., O’Reilly-Nugent, A., Clarke, K. and Waters, C. (2025).
   National-scale datasets underestimate vegetation recovery in
   Australian human-induced native forest regeneration carbon
