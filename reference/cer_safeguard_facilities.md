@@ -42,8 +42,8 @@ tonne).
 
 - `type_of_baseline`: to 2022-23, in that year's own words;
 
-- `erc`: the emissions reduction contribution, from 2023-24. The
-  baseline is multiplied by it, and it falls each year;
+- `erc`: the emissions reduction contribution, from 2023-24. This is the
+  factor in the formula for the baseline that falls every year;
 
 - `baseline_emissions_number`, `covered_emissions`,
   `borrowing_adjustment_amount`;
@@ -80,7 +80,7 @@ tonne).
   in `notes`;
 
 - `teba_declared`: `TRUE` if the facility has a trade-exposed
-  baseline-adjusted determination for the year, which lets its baseline
+  baseline-adjusted determination for the year, which makes its `erc`
   fall more slowly. This comes from a list in the package. If a
   facility's `erc` says that it should be in the list and it is not,
   this is missing, with a warning.
@@ -105,8 +105,10 @@ Every year has the same columns, so years can be stacked with
 Regulator did not publish in a year are missing throughout. The
 Mechanism was reformed on 1 July 2023, and `regime` says which side of
 that a year is on. Baselines were set by different rules before and
-after. Since the reform a baseline is production times a rate that falls
-each year, so in tonnes it can rise when a site produces more.
+after. Since the reform the formula has a factor that falls every year,
+`erc`. A baseline can still rise, for example when a site produces more.
+See
+[`vignette("safeguard-reform", package = "cer")`](https://charlescoverdale.github.io/cer/articles/safeguard-reform.md).
 
 ## Multi-year monitoring periods
 

@@ -15,9 +15,11 @@ emissions:
 
 - **The Safeguard Mechanism** sets a limit, called a baseline, for
   industrial sites that emit more than 100,000 tonnes a year. Since a
-  reform in July 2023 the limit falls every year for each tonne of
-  product. In tonnes, the baseline of a site that produces more can
-  still rise
+  reform in July 2023 the formula for baselines has a factor that falls
+  every year. A baseline can still rise: in 2024-25 it did at 62 of the
+  185 sites covered in both years. The
+  [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html)
+  says why
 - **National Greenhouse and Energy Reporting (NGER)** makes large
   companies report their emissions and energy each year
 - **The Australian Carbon Credit Unit (ACCU) Scheme** gives a project

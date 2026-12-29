@@ -2,12 +2,12 @@
 
 ## cer (development version)
 
-### What falls each year is the rate, not every baseline
+### Safeguard baselines do not all fall every year
 
-- The README, the guide and the help said that Safeguard baselines fall
-  every year. What falls is the rate for each tonne of product. In
-  tonnes, the baselines of about a third of the sites were higher in
-  2024-25 than the year before, because they produced more.
+- The README, the guide and the help said that they do. What falls every
+  year, at every site, is a factor in the formula (the column `erc`).
+  The baseline itself can still rise, and in 2024-25 it did at 62 of the
+  185 sites covered in both years. The guide says why.
 - There is a warning if no facility in a year since the reform has the
   note that marks those the scheme does not cover.
 

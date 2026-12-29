@@ -2,12 +2,11 @@
 
 The Safeguard Mechanism limits the net emissions of Australia’s largest
 industrial facilities. Each has a limit, called a baseline. The scheme
-began on 1 July 2016 and was reformed on 1 July 2023. Since then a
-baseline is production times a rate, and the rate falls every year. A
-site that produces more can still have a higher baseline than the year
-before: about a third did in 2024-25. A facility that stays below its
-baseline can earn credits. This guide shows what can be compared across
-the reform and what cannot.
+began on 1 July 2016 and was reformed on 1 July 2023. Since then the
+formula for a baseline has a factor that falls every year. That does not
+make every baseline fall: the last section says why. A facility that
+stays below its baseline can earn credits. This guide shows what can be
+compared across the reform and what cannot.
 
 ## Nine years in one table
 
@@ -133,7 +132,7 @@ For 2024-25 that makes 10.8 million ACCUs and 2.6 million SMCs, the
 figures the Regulator gives. The deadline is 1 April after the end of
 the year.
 
-## How fast baselines fall
+## What falls every year, and what can rise
 
 In outline, a baseline is production, times emissions for each unit
 produced, times the *emissions reduction contribution* (ERC). By default
@@ -179,3 +178,32 @@ table(erc = x$erc, trade_exposed = x$teba_declared)
 ```
 
 In 2024-25 the default was 0.902, and 22 facilities had a higher one.
+
+The ERC fell at every facility that is in both years since the reform.
+Baselines did not:
+
+``` r
+
+baselines <- function(year) {
+  x <- covered[covered$financial_year == year & !is.na(covered$baseline_emissions_number), ]
+  tapply(x$baseline_emissions_number, x$facility_name, sum)
+}
+first <- baselines("2023-24")
+second <- baselines("2024-25")
+both <- intersect(names(first), names(second))
+change <- sign(second[both] - first[both])
+table(factor(change, -1:1, c("lower", "the same", "higher")))
+#> 
+#>    lower the same   higher 
+#>      113       10       62
+```
+
+More production raises a baseline. The way that emissions for each unit
+are set can raise it too. A facility that was already operating starts
+from its own emissions, and moves to the default for its product in
+steps: the default had a weight of 10 per cent in 2023-24 and 20 per
+cent in 2024-25, and has 100 per cent from 2029-30 (section 13 of the
+Rule). If a facility emits far less for each unit than the default, that
+step can outweigh the fall in the ERC. Baselines that would come to less
+than 100,000 tonnes are, as a rule, raised to that number, which is why
+some stay the same.
