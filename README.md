@@ -328,17 +328,15 @@ has a year to claim its certificates, and is counted when it does.
   Environment*, 5, 149.
   [doi:10.1038/s43247-024-01313-x](https://doi.org/10.1038/s43247-024-01313-x).
   Compares 182 projects with the land next to them. Finds little
-  regrowth, and that other causes explain most of the change. Four of
-  its authors declare that they advise on carbon markets, the scheme’s
-  methods included.
+  regrowth, and that other causes explain most of the change.
 - Moore, T., O’Reilly-Nugent, A., Clarke, K. and Waters, C. (2025).
   National-scale datasets underestimate vegetation recovery in
   Australian human-induced native forest regeneration carbon
   sequestration projects. *Communications Earth & Environment*, 6, 802.
   [doi:10.1038/s43247-025-02725-z](https://doi.org/10.1038/s43247-025-02725-z).
   A comment on the study above. Says that the national maps of tree
-  cover it uses miss part of the regrowth. Its authors declare that they
-  are paid to run and monitor carbon farming projects.
+  cover it uses miss part of the regrowth. Both articles state their
+  authors’ interests in carbon markets.
 - Macintosh, A., Evans, M. C., Butler, D., Larraondo, P., Waschka, M.,
   Eldridge, D., Lindenmayer, D., Gibbons, P., Fensham, R. and Ansell, D.
   (2025). Reply to: National-scale datasets underestimate vegetation
