@@ -26,8 +26,8 @@ dioxide equivalent, or units (one unit is one tonne).
 \code{responsible_emitter_abn_acn} (to 2022-23), \code{state_territory_of_operation},
 \code{anzsic} (industry, from 2023-24);
 \item \code{type_of_baseline}: to 2022-23, in that year's own words;
-\item \code{erc}: the emissions reduction contribution, from 2023-24. The baseline is
-multiplied by it, and it falls each year;
+\item \code{erc}: the emissions reduction contribution, from 2023-24. This is the factor in
+the formula for the baseline that falls every year;
 \item \code{baseline_emissions_number}, \code{covered_emissions}, \code{borrowing_adjustment_amount};
 \item \code{accus_issued}, \code{accus_deemed_surrendered}, \code{accus_surrendered},
 \code{smcs_surrendered}: Australian carbon credit units (ACCUs) and Safeguard
@@ -49,7 +49,7 @@ emissions by gas, from 2023-24;
 \item \code{eligible_only}: \code{TRUE} for a facility that is only listed because it can earn
 credits (section 58B of the Rule), which the Regulator says in \code{notes};
 \item \code{teba_declared}: \code{TRUE} if the facility has a trade-exposed baseline-adjusted
-determination for the year, which lets its baseline fall more slowly. This comes
+determination for the year, which makes its \code{erc} fall more slowly. This comes
 from a list in the package. If a facility's \code{erc} says that it should be in the
 list and it is not, this is missing, with a warning.
 }
@@ -78,8 +78,9 @@ and 132.8 million tonnes.
 Every year has the same columns, so years can be stacked with \code{rbind()}. Columns that
 the Regulator did not publish in a year are missing throughout. The Mechanism was
 reformed on 1 July 2023, and \code{regime} says which side of that a year is on. Baselines
-were set by different rules before and after. Since the reform a baseline is production
-times a rate that falls each year, so in tonnes it can rise when a site produces more.
+were set by different rules before and after. Since the reform the formula has a factor
+that falls every year, \code{erc}. A baseline can still rise, for example when a site
+produces more. See \code{vignette("safeguard-reform", package = "cer")}.
 }
 
 \section{Multi-year monitoring periods}{

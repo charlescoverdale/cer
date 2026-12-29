@@ -22,6 +22,17 @@ stopifnot(round(once, 1) == 135.8, added_up > 2 * once)  # the CER's Grand Total
 
 latest <- cer_safeguard_facilities("2024-25")
 stopifnot(length(unique(latest$facility_name[!latest$eligible_only])) == 208)  # as the CER says
+
+# The factor fell at every site in both years since the reform, and the baseline did not
+before <- cer_safeguard_facilities("2023-24")
+both <- intersect(before$facility_name, latest$facility_name)
+stopifnot(all(tapply(latest$erc, latest$facility_name, max)[both] < tapply(before$erc, before$facility_name, min)[both]))
+baselines <- lapply(list(before, latest), function(x) {
+  x <- x[!x$eligible_only & !is.na(x$baseline_emissions_number), ]
+  tapply(x$baseline_emissions_number, x$facility_name, sum)
+})
+both <- intersect(names(baselines[[1]]), names(baselines[[2]]))
+rose <- sum(baselines[[2]][both] > baselines[[1]][both])
 ```
 
 # cer
@@ -38,7 +49,7 @@ Which gas plant released the most greenhouse gas last year? Which power station?
 
 They come from the [Clean Energy Regulator](https://cer.gov.au) (CER), which runs the Australian Government's schemes to measure and cut emissions:
 
-- **The Safeguard Mechanism** sets a limit, called a baseline, for industrial sites that emit more than 100,000 tonnes a year. Since a reform in July 2023 the limit falls every year for each tonne of product. In tonnes, the baseline of a site that produces more can still rise
+- **The Safeguard Mechanism** sets a limit, called a baseline, for industrial sites that emit more than 100,000 tonnes a year. Since a reform in July 2023 the formula for baselines has a factor that falls every year. A baseline can still rise: in 2024-25 it did at `r rose` of the `r length(both)` sites covered in both years. The [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html) says why
 - **National Greenhouse and Energy Reporting (NGER)** makes large companies report their emissions and energy each year
 - **The Australian Carbon Credit Unit (ACCU) Scheme** gives a project one credit for each tonne of emissions it avoids or stores
 - **The Small-scale Renewable Energy Scheme** supports rooftop solar, batteries and efficient water heaters, and counts them by postcode
