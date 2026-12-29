@@ -78,7 +78,8 @@ and 132.8 million tonnes.
 Every year has the same columns, so years can be stacked with \code{rbind()}. Columns that
 the Regulator did not publish in a year are missing throughout. The Mechanism was
 reformed on 1 July 2023, and \code{regime} says which side of that a year is on. Baselines
-were set by different rules before and after, and only the newer ones fall each year.
+were set by different rules before and after. Since the reform a baseline is production
+times a rate that falls each year, so in tonnes it can rise when a site produces more.
 }
 
 \section{Multi-year monitoring periods}{

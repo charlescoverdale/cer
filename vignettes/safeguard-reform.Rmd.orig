@@ -17,8 +17,10 @@ fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 
 The Safeguard Mechanism limits the net emissions of Australia's largest
 industrial facilities. Each has a limit, called a baseline. The scheme began on
-1 July 2016 and was reformed on 1 July 2023. Since then baselines fall every year,
-and a facility that stays below its baseline can earn credits. This guide shows
+1 July 2016 and was reformed on 1 July 2023. Since then a
+baseline is production times a rate, and the rate falls every year. A site that
+produces more can still have a higher baseline than the year before: about a third did
+in 2024-25. A facility that stays below its baseline can earn credits. This guide shows
 what can be compared across the reform and what cannot.
 
 ## Nine years in one table

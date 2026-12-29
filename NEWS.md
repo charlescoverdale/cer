@@ -1,5 +1,13 @@
 # cer (development version)
 
+## What falls each year is the rate, not every baseline
+
+* The README, the guide and the help said that Safeguard baselines fall every year. What
+  falls is the rate for each tonne of product. In tonnes, the baselines of about a third of
+  the sites were higher in 2024-25 than the year before, because they produced more.
+* There is a warning if no facility in a year since the reform has the note that marks
+  those the scheme does not cover.
+
 ## Cut to nine functions
 
 The package had 33 functions. It now does one thing: it reads the Clean Energy

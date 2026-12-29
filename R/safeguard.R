@@ -60,7 +60,8 @@ SAFEGUARD_TEXT <- c("facility_name", "responsible_emitter", "responsible_emitter
 #' Every year has the same columns, so years can be stacked with `rbind()`. Columns that
 #' the Regulator did not publish in a year are missing throughout. The Mechanism was
 #' reformed on 1 July 2023, and `regime` says which side of that a year is on. Baselines
-#' were set by different rules before and after, and only the newer ones fall each year.
+#' were set by different rules before and after. Since the reform a baseline is production
+#' times a rate that falls each year, so in tonnes it can rise when a site produces more.
 #'
 #' @section Multi-year monitoring periods:
 #' A facility in such a period is held to its baseline over several years together. For
@@ -127,9 +128,22 @@ cer_safeguard_facilities <- function(year = NULL) {
   df <- safeguard_table(cer_read(file, header = YEARLY$safeguard$header), title)
   df$financial_year <- cer_fy(file$year)
   df$regime <- if (file$year <= 2023L) "pre_reform" else "post_reform"
-  df$eligible_only <- grepl("under (section |s ?)?58B", df$notes, ignore.case = TRUE)
+  df$eligible_only <- safeguard_eligible(df$notes, file$year, title)
   df$teba_declared <- safeguard_teba(df, file$year)
   new_cer_tbl(df, file, title)
+}
+
+# Facilities that are listed only because they can earn credits. Since the reform the
+# Regulator says so in a note, and every year so far has had some.
+safeguard_eligible <- function(notes, year, title) {
+  out <- grepl("under (section |s ?)?58 ?\\(?B", notes, ignore.case = TRUE)
+  if (year > 2023L && !any(out)) {
+    cli::cli_warn(c(
+      "No facility in {title} has the note that marks those the scheme does not cover.",
+      "i" = "The Regulator may have changed its words, so totals may be too high. See the column {.code notes}."
+    ), call = NULL)
+  }
+  out
 }
 
 safeguard_table <- function(df, title) {

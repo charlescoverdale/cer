@@ -43,6 +43,14 @@ test_that("a trade-exposed baseline that the package's list lacks is missing, no
   expect_equal(cer:::safeguard_teba(df[2:3, ], 2025L), c(FALSE, TRUE))
 })
 
+test_that("facilities that the scheme does not cover are found by the note, or there is a warning", {
+  notes <- c("The facility is an eligible facility under 58B.", "Eligible under section 58(B)", NA, "Something else")
+  expect_equal(cer:::safeguard_eligible(notes, 2025L, "x"), c(TRUE, TRUE, FALSE, FALSE))
+  expect_warning(out <- cer:::safeguard_eligible(notes[3:4], 2025L, "x"), "changed its words")
+  expect_equal(out, c(FALSE, FALSE))
+  expect_no_warning(cer:::safeguard_eligible(notes[3:4], 2023L, "x"))
+})
+
 test_that("the default ERC follows section 31 of the Rule", {
   # 4.9 percentage points a year to 2029-30, then 3.285 a year to zero in 2049-50
   erc <- cer:::safeguard_default_erc(2023:2050)
