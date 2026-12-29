@@ -8,13 +8,15 @@ output:
 <!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
-                      dev.args = list(type = "cairo"))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-")
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(width = 100)
 library(cer)
 fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 
-# The three traps under the first heading
+# Adding up a column counts some emissions more than once
 all_rows <- cer_nger_electricity("2024-25", totals = TRUE)
 added_up <- sum(all_rows$total_scope_1_emissions_t_co2_e) / 1e6
 once <- sum(all_rows$total_scope_1_emissions_t_co2_e[all_rows$type == "F" & !all_rows$repeated]) / 1e6
@@ -23,44 +25,28 @@ stopifnot(round(once, 1) == 135.8, added_up > 2 * once)  # the CER's Grand Total
 latest <- cer_safeguard_facilities("2024-25")
 stopifnot(length(unique(latest$facility_name[!latest$eligible_only])) == 208)  # as the CER says
 
-# The factor fell at every site in both years since the reform, and the baseline did not
-before <- cer_safeguard_facilities("2023-24")
-both <- intersect(before$facility_name, latest$facility_name)
-stopifnot(all(tapply(latest$erc, latest$facility_name, max)[both] < tapply(before$erc, before$facility_name, min)[both]))
-baselines <- lapply(list(before, latest), function(x) {
-  x <- x[!x$eligible_only & !is.na(x$baseline_emissions_number), ]
-  tapply(x$baseline_emissions_number, x$facility_name, sum)
-})
-both <- intersect(names(baselines[[1]]), names(baselines[[2]]))
-rose <- sum(baselines[[2]][both] > baselines[[1]][both])
 ```
 
 # cer
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/cer)](https://CRAN.R-project.org/package=cer) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/cer)](https://cran.r-project.org/package=cer) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/cer)](https://CRAN.R-project.org/package=cer) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/cer)](https://CRAN.R-project.org/package=cer) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/cer)](https://cran.r-project.org/package=cer) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/cer)](https://CRAN.R-project.org/package=cer) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
+
+**This package is experimental.** It reads files whose addresses and layouts change, so a function can stop working until the package is updated.
 
 Read the Australian Clean Energy Regulator's data on emissions, carbon credits and small renewable systems into R.
 
-## Australia names its biggest emitters, one site at a time
+## About the data
 
-Which gas plant released the most greenhouse gas last year? Which power station? Who earned the carbon credits, and for doing what? In Australia the answers are public, with names attached.
+The [Clean Energy Regulator](https://cer.gov.au) (CER) runs the Australian Government's schemes to measure and cut emissions. The package covers four of them:
 
-They come from the [Clean Energy Regulator](https://cer.gov.au) (CER), which runs the Australian Government's schemes to measure and cut emissions:
+- The Safeguard Mechanism, which sets limits for industrial sites that emit more than 100,000 tonnes a year
+- National Greenhouse and Energy Reporting, under which large companies report their emissions and energy use
+- The Australian Carbon Credit Unit Scheme, which gives projects a credit for each tonne of emissions they avoid or store
+- The Small-scale Renewable Energy Scheme, which supports rooftop solar, batteries and efficient water heaters
 
-- **The Safeguard Mechanism** sets a limit, called a baseline, for industrial sites that emit more than 100,000 tonnes a year. Since a reform in July 2023 the formula for baselines has a factor that falls every year. A baseline can still rise: in 2024-25 it did at `r rose` of the `r length(both)` sites covered in both years. The [guide](https://charlescoverdale.github.io/cer/articles/safeguard-reform.html) says why
-- **National Greenhouse and Energy Reporting (NGER)** makes large companies report their emissions and energy each year
-- **The Australian Carbon Credit Unit (ACCU) Scheme** gives a project one credit for each tonne of emissions it avoids or stores
-- **The Small-scale Renewable Energy Scheme** supports rooftop solar, batteries and efficient water heaters, and counts them by postcode
-
-The files are free, but each has a trap:
-
-- **Emissions are listed more than once.** The power station file for 2024-25 also has a total for each company, and lists a station once for each partner in a joint venture. Add up the column in the CSV file and you get `r fmt(added_up, 1)` million tonnes. The right answer is `r fmt(once, 1)`
-- **Some sites are listed but not covered.** The Safeguard file for 2024-25 has `r sum(latest$eligible_only)` rows for sites that the scheme did not cover that year, but that could still earn credits. The CER leaves them out of its own totals
-- **Names and places change.** Each year's file is at a new address, and the headings, the columns and the lines above them differ between years
-
-`cer` finds the right file, reads it, marks the rows that would mislead you, and gives every year the same columns. If the CER changes the layout of a file, you get an error or a warning, not a table with holes in it.
+The files are free. `cer` finds them, reads them, and returns the same columns for every year. Some files contain totals and repeated rows, so that adding up a column gives the wrong answer. The package marks those rows. If the layout of a file has changed, you get an error or a warning.
 
 ## How is this different from what already exists?
 
@@ -121,21 +107,32 @@ The largest is Gorgon, a gas project in Western Australia. An airline is on the 
 
 Every year has the same columns, so you can stack them and count the sites that emitted more than their baseline:
 
-```{r bite, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Bar chart of the number of sites above their Safeguard baseline in each year from 2016-17 to 2024-25"}
+```{r}
 years <- do.call(rbind, lapply(2017:2025, cer_safeguard_facilities))
 over <- years[!years$eligible_only & !is.na(years$baseline_emissions_number) &
                 years$covered_emissions > years$baseline_emissions_number, ]
 sites_over <- tapply(over$facility_name, over$financial_year, function(x) length(unique(x)))
-
-par(mar = c(2.5, 4, 2.5, 0.5), las = 1, bty = "l")
-at <- barplot(sites_over, col = rep(c("#9fb4c7", "#1f4e79"), c(7, 2)), border = NA,
-              ylim = c(0, 180), ylab = "Number of sites", axisnames = FALSE)
-axis(1, at, names(sites_over), tick = FALSE, line = -0.5, cex.axis = 0.9)
-box()
-text(at, sites_over, sites_over, pos = 3)
-title("Sites that emitted more than their baseline", adj = 0, font.main = 1)
-legend("topleft", c("Before the reform", "After"), fill = c("#9fb4c7", "#1f4e79"), border = NA, bty = "n")
 ```
+
+```{r bite, echo = FALSE, fig.cap = "", fig.alt = "Bar chart of the number of sites above their Safeguard baseline in each year from 2016-17 to 2024-25"}
+local({
+  bars <- data.frame(year = factor(names(sites_over)), n = as.numeric(sites_over), after = rep(c(FALSE, TRUE), c(7, 2)))
+  ggplot(bars, aes(year, n, fill = after)) +
+    geom_col(width = 0.72) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_text(aes(label = n), vjust = -0.6, family = face, fontface = "bold", colour = ink, size = 4.1) +
+    annotate("segment", x = 7.5, xend = 7.5, y = 0, yend = 172, colour = muted, linewidth = 0.5, linetype = "42") +
+    tag(7.4, 162, "Reform of July 2023", muted, hjust = 1, bold = FALSE) +
+    scale_fill_manual(values = c(`FALSE` = "#9db8d2", `TRUE` = blue)) +
+    scale_y_continuous(breaks = seq(0, 150, 50), limits = c(0, 172), expand = c(0, 0)) +
+    words("Many more sites go over their emissions limit since the 2023 reform",
+          "Number of industrial sites that emitted more than their Safeguard Mechanism baseline",
+          "Clean Energy Regulator, Safeguard facility data") +
+    theme_readme()
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/cer/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 stopifnot(length(sites_over) == 9, max(sites_over[1:7]) < 40, min(sites_over[8:9]) > 140)
@@ -191,18 +188,29 @@ Coal made `r fmt(coal_power)` per cent of the electricity that these companies r
 
 ### 5. How fast are batteries spreading?
 
-```{r batteries, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Bar chart of batteries installed each month under the Small-scale Renewable Energy Scheme since July 2025"}
+```{r}
 batteries <- cer_sres_installations("battery")
 month <- tapply(batteries$installations, format(batteries$month, "%Y-%m"), sum)
 month <- month[month > 0]
+```
 
-par(mar = c(2.5, 4, 2.5, 0.5), las = 1, bty = "l")
-at <- barplot(month / 1000, col = "#4f7942", border = NA, axisnames = FALSE,
-              ylim = c(0, 1.15 * max(month) / 1000), ylab = "Thousand a month")
-box()
-show <- substr(names(month), 6, 7) %in% c("01", "04", "07", "10")
-axis(1, at[show], format(as.Date(paste0(names(month)[show], "-01")), "%b %Y"), tick = FALSE, line = -0.5)
-title("Batteries installed under the scheme, by month of installation", adj = 0, font.main = 1)
+```{r batteries, echo = FALSE, fig.cap = "", fig.alt = "Bar chart of batteries installed each month under the Small-scale Renewable Energy Scheme since July 2025"}
+local({
+  bars <- data.frame(date = as.Date(paste0(names(month), "-01")), k = as.numeric(month) / 1000)
+  top <- bars[which.max(bars$k), ]
+  stopifnot(format(top$date, "%Y-%m") == "2026-04")
+  ggplot(bars, aes(date, k, fill = date == top$date)) +
+    geom_col(width = 24) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    tag(top$date, top$k + 4, sprintf("%.0f,000 in %s", top$k, format(top$date, "%B")), green, hjust = 0.5) +
+    scale_fill_manual(values = c(`FALSE` = "#a5cbbb", `TRUE` = green)) +
+    scale_y_continuous(breaks = seq(0, 80, 20), limits = c(0, 100), expand = c(0, 0)) +
+    scale_x_date(date_breaks = "3 months", date_labels = "%b %Y") +
+    words("Battery installations in Australia peaked in April 2026",
+          "Batteries installed under the Small-scale Renewable Energy Scheme, thousand a month. The latest months will rise as more claims are processed",
+          "Clean Energy Regulator") +
+    theme_readme()
+})
 ```
 
 ```{r, include = FALSE}
