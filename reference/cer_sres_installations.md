@@ -57,7 +57,7 @@ only gives as a total) and the figure for all years.
 The name of the figure says what it is: `installations`, `capacity_kw`,
 or for batteries `capacity_kwh`, the energy that they can store and give
 back. For wind and hydro, months with no installations anywhere in
-Australia are left out. A few systems are under postcode `"0000"`, which
+Australia are left out. Some systems are under postcode `"0000"`, which
 is not a real one.
 
 ## What the figures count
