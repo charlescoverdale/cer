@@ -38,7 +38,7 @@ Regulator only gives as a total) and the figure for all years.
 
 The name of the figure says what it is: \code{installations}, \code{capacity_kw}, or for batteries
 \code{capacity_kwh}, the energy that they can store and give back. For wind and hydro, months
-with no installations anywhere in Australia are left out. A few systems are under postcode
+with no installations anywhere in Australia are left out. Some systems are under postcode
 \code{"0000"}, which is not a real one.
 }
 \description{

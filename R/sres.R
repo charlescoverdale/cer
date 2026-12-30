@@ -34,7 +34,7 @@ SRES_SHEET <- c(solar_pv = "SGU-Solar", swh = "SWH-Solar", heat_pump = "SWH-Air 
 #'
 #'   The name of the figure says what it is: `installations`, `capacity_kw`, or for batteries
 #'   `capacity_kwh`, the energy that they can store and give back. For wind and hydro, months
-#'   with no installations anywhere in Australia are left out. A few systems are under postcode
+#'   with no installations anywhere in Australia are left out. Some systems are under postcode
 #'   `"0000"`, which is not a real one.
 #'
 #' @source Clean Energy Regulator, Small-scale installation postcode data,
