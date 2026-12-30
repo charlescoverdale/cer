@@ -6,8 +6,10 @@
 
 [`rbind()`](https://rdrr.io/r/base/cbind.html) of two tables kept only
 the first one’s heading, with the wrong number of rows and the wrong
-source. The heading now names all sources and the dates they are for.
-With rows from elsewhere the result is a plain data frame.
+source. The heading now names both tables, or the first and how many
+others, says how many sources there are, and gives the days they were
+downloaded. All addresses are in `attr(x, "cer_source")`. With rows from
+elsewhere the result is a plain data frame.
 
 ### Safeguard baselines do not all fall every year
 

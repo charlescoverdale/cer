@@ -40,7 +40,7 @@
 <h2 class="pkg-version" data-toc-text="development version" id="cer-development-version">cer (development version)<a class="anchor" aria-label="anchor" href="#cer-development-version"></a></h2>
 <div class="section level3">
 <h3 id="headings-of-stacked-tables-development-version">Headings of stacked tables<a class="anchor" aria-label="anchor" href="#headings-of-stacked-tables-development-version"></a></h3>
-<p><code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> of two tables kept only the first one’s heading, with the wrong number of rows and the wrong source. The heading now names all sources and the dates they are for. With rows from elsewhere the result is a plain data frame.</p>
+<p><code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> of two tables kept only the first one’s heading, with the wrong number of rows and the wrong source. The heading now names both tables, or the first and how many others, says how many sources there are, and gives the days they were downloaded. All addresses are in <code>attr(x, "cer_source")</code>. With rows from elsewhere the result is a plain data frame.</p>
 </div>
 <div class="section level3">
 <h3 id="safeguard-baselines-do-not-all-fall-every-year-development-version">Safeguard baselines do not all fall every year<a class="anchor" aria-label="anchor" href="#safeguard-baselines-do-not-all-fall-every-year-development-version"></a></h3>

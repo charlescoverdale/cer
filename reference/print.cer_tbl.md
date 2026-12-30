@@ -3,9 +3,10 @@
 The package's functions return data frames of class `cer_tbl`, which
 print with the address of their source, its licence and the date it was
 downloaded. In every other way they are ordinary data frames. A
-selection of rows still prints with its source, and tables stacked with
-[`rbind()`](https://rdrr.io/r/base/cbind.html) print with the sources of
-all of them. Most other operations, such as choosing columns, drop it.
+selection of rows still prints with its source. Tables stacked with
+[`rbind()`](https://rdrr.io/r/base/cbind.html) print with the first
+source and the number of others, and `attr(x, "cer_source")` has them
+all. Most other operations, such as choosing columns, drop it.
 
 ## Usage
 
