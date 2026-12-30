@@ -39,6 +39,10 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="cer-development-version">cer (development version)<a class="anchor" aria-label="anchor" href="#cer-development-version"></a></h2>
 <div class="section level3">
+<h3 id="headings-of-stacked-tables-development-version">Headings of stacked tables<a class="anchor" aria-label="anchor" href="#headings-of-stacked-tables-development-version"></a></h3>
+<p><code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> of two tables kept only the first one’s heading, with the wrong number of rows and the wrong source. The heading now names all sources and the dates they are for. With rows from elsewhere the result is a plain data frame.</p>
+</div>
+<div class="section level3">
 <h3 id="safeguard-baselines-do-not-all-fall-every-year-development-version">Safeguard baselines do not all fall every year<a class="anchor" aria-label="anchor" href="#safeguard-baselines-do-not-all-fall-every-year-development-version"></a></h3>
 <ul><li>The README, the guide and the help said that they do. What falls every year, at every site, is a factor in the formula (the column <code>erc</code>). The baseline itself can still rise, and in 2024-25 it did at 62 of the 185 sites covered in both years. The guide says why.</li>
 <li>There is a warning if no facility in a year since the reform has the note that marks those the scheme does not cover.</li>
