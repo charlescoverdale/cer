@@ -1,5 +1,11 @@
 # cer (development version)
 
+## Headings of stacked tables
+
+`rbind()` of two tables kept only the first one's heading, with the wrong number of rows
+and the wrong source. The heading now names all sources and the dates they are for. With
+rows from elsewhere the result is a plain data frame.
+
 ## Safeguard baselines do not all fall every year
 
 * The README, the guide and the help said that they do. What falls every year, at every

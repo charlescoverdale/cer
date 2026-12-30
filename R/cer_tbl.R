@@ -16,7 +16,8 @@ new_cer_tbl <- function(df, file, title) {
 #' The package's functions return data frames of class `cer_tbl`, which print with
 #' the address of their source, its licence and the date it was downloaded. In every
 #' other way they are ordinary data frames. A selection of rows still prints with its
-#' source. Most other operations, such as choosing columns, drop it.
+#' source, and tables stacked with `rbind()` print with the sources of all of them. Most
+#' other operations, such as choosing columns, drop it.
 #'
 #' @param x A table from one of this package's functions.
 #' @param ... Passed on to the method for data frames.
@@ -28,9 +29,11 @@ print.cer_tbl <- function(x, ...) {
   if (!is.null(attr(x, "cer_title"))) {
     line <- function(label, value) cat("# ", formatC(label, width = -11), value, "\n", sep = "")
     line("Title:", attr(x, "cer_title"))
-    line("Source:", attr(x, "cer_source"))
+    urls <- attr(x, "cer_source")
+    more <- length(urls) - 1L
+    line("Source:", paste0(urls[1L], if (more > 0L) paste0(" and ", more, " more")))
     line("Licence:", attr(x, "cer_licence"))
-    line("Retrieved:", format(attr(x, "cer_retrieved"), "%Y-%m-%d"))
+    line("Retrieved:", paste(unique(range(format(attr(x, "cer_retrieved"), "%Y-%m-%d"))), collapse = " to "))
     line("Size:", sprintf("%s rows, %d columns", format(nrow(x), big.mark = ","), ncol(x)))
     cat("\n")
   }
@@ -38,6 +41,33 @@ print.cer_tbl <- function(x, ...) {
   class(y) <- setdiff(class(y), "cer_tbl")
   print(y, ...)
   invisible(x)
+}
+
+# rbind() would leave the first table's title and address on top of all the rows.
+#' @export
+rbind.cer_tbl <- function(..., deparse.level = 1, make.row.names = TRUE,
+                          stringsAsFactors = FALSE, factor.exclude = TRUE) {
+  out    <- rbind.data.frame(..., make.row.names = make.row.names,
+                             stringsAsFactors = stringsAsFactors,
+                             factor.exclude = factor.exclude)
+  tables <- Filter(length, list(...))
+  titles <- lapply(tables, attr, "cer_title")
+  if (any(vapply(titles, is.null, NA))) {
+    # Rows that did not come from this package
+    for (a in c("cer_title", "cer_source", "cer_licence", "cer_retrieved")) attr(out, a) <- NULL
+    class(out) <- setdiff(class(out), "cer_tbl")
+    return(out)
+  }
+  titles <- unique(unlist(titles))
+  attr(out, "cer_title") <- if (length(titles) > 2L) {
+    paste0(titles[1L], " and ", length(titles) - 1L, " other tables")
+  } else {
+    paste(titles, collapse = " + ")
+  }
+  attr(out, "cer_source") <- unique(unlist(lapply(tables, attr, "cer_source")))
+  days <- unlist(lapply(tables, function(x) format(attr(x, "cer_retrieved"), "%Y-%m-%d")))
+  attr(out, "cer_retrieved") <- as.Date(range(days))
+  out
 }
 
 # --- Tables that come with the package ---------------------------------------

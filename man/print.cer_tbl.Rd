@@ -18,7 +18,8 @@
 The package's functions return data frames of class \code{cer_tbl}, which print with
 the address of their source, its licence and the date it was downloaded. In every
 other way they are ordinary data frames. A selection of rows still prints with its
-source. Most other operations, such as choosing columns, drop it.
+source, and tables stacked with \code{rbind()} print with the sources of all of them. Most
+other operations, such as choosing columns, drop it.
 }
 \examples{
 head(cer_accu_methods(in_force = TRUE), 2)
